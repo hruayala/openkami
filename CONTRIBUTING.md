@@ -2,6 +2,9 @@
 
 Thanks for helping. This page says what is useful, how to set up, and what to check before you open a pull request.
 
+New to OpenKami? See the [first-time contributor guide](docs/CONTRIBUTOR_GUIDE.md) for a walkthrough of the
+contribution workflow.
+
 ## The one rule
 
 **Never attach, paste or commit anything that comes from the game**: no data files, extracted assets, textures,
@@ -90,6 +93,3 @@ keep or edit out.
 
 Ask in an issue. Be civil, assume good faith, and stick to the work. The maintainer may close discussions that are
 not.
-
-New to OpenKami? See the [first-time contributor guide](docs/CONTRIBUTOR_GUIDE.md)
-for a walkthrough of the contribution workflow.
