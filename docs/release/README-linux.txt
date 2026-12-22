@@ -75,8 +75,8 @@ Messages you may see:
 Saves and settings
 ------------------
 Everything OpenKami writes is in the user/ folder next to openkami: saves (user/saves), settings, trophies,
-openkami.ini and logs (user/logs). To back up, copy the user/ folder. To update OpenKami, unpack a new release over
-this folder: user/ is kept.
+openkami.ini and logs (user/logs). To back up, copy the user/ folder. To update OpenKami, unpack the
+new release and, before you start it, copy the user/ folder from the old folder into the new one.
 
 If the program folder cannot be written, or if you delete portable.txt, the user folder is
 $XDG_DATA_HOME/openkami (usually ~/.local/share/openkami) instead.

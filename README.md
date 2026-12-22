@@ -57,7 +57,8 @@ There is no native Linux version of the original game. Install the Windows versi
 compatibility layer and point OpenKami at that folder; it reads the files and does not run them.
 
 Saves, settings and logs are written to a `user` folder next to the program (portable mode). To back up, copy that
-folder. To update, unpack a new release over the old folder; `user` is kept.
+folder. To update, unpack the new release and, before you start it, copy the `user` folder from the old folder
+into the new one.
 
 ## Options
 
@@ -81,7 +82,6 @@ stay on the game's own Display Settings page.
 - 60 Hz has not had a complete start-to-finish play-through. If something behaves differently from 30 Hz, switch
   the frame rate to 30, compare, and report what you saw.
 - The options menus open at the original speed.
-- The trophy book opened from the title screen shows no bead pictures. In game it does.
 - Building the game needs a Windows PC (see [Building](#building)).
 - No macOS build. x86-64 only: the movie and sound code, and other parts still machine-translated from
   the original, only run on x86.
@@ -133,7 +133,7 @@ translation of the two libraries named above, because the game cannot start with
 | 1.0.x | Fixes for what players report |
 | 1.1 | Build anywhere: no dependency on old MSVC objects, Linux-only build from a clean clone, builds on GitHub for both platforms |
 | 1.2 | Own movie and sound players in place of the CRI library. Readable code: names and structure for lifted code, with behaviour locked by tests; a contributor guide |
-| 1.3 | Engine review: frame pipeline, instant menus, trophy pictures on the title screen |
+| 1.3 | Engine review: frame pipeline, instant menus |
 | 2.0 | macOS (Intel first, running on Apple Silicon through Rosetta) |
 
 Not planned: frame rates above 60 Hz, frame interpolation, recorded replays.
