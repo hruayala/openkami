@@ -217,6 +217,9 @@ bool TrophyToastCanShow();
 // UI self-test (UiSelfTest.cpp, OPENKAMI_UI_SELFTEST=book|toast[:frames]; off unless set).
 void UiSelfTestFrame();        // start of the game's frame step (0x1804ba500)
 bool UiSelfTestTakeLaunch();   // the OpenKami page: open Trophies now (once)
+void TrophyIconOpen();         // the OpenKami page opens: request the trophies' picture
+void TrophyIconFrame();        // start of the game's frame step
+void TrophyIconClose();        // the OpenKami page closes: release it
 int UiSelfTestTakeMove();      // the trophy view: 0 nothing, 1 one Right, 2 one Down, 3 one Back (once per request)
 int UiSelfTestTakeSwitch();    // the root / OpenKami page procs: switch to this page now (-1: nothing; once)
 

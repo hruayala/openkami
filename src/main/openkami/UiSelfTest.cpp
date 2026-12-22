@@ -23,7 +23,7 @@
 //           the root page, F12, leave Options, F12, close (5 shots). The scroll cues log their state when it changes
 //           ("scroll cue:"; expected "none (no hidden rows)"). Every frame while a transition runs it logs the curtain
 //           (+0x22 closing, +0x23 opening, +0x24 covered, +0x25 busy, +0x29 step), the parent state, DAT_180b6b2ac
-//           bit 7, the file loader's queued count (+0x12c8) and loading-screen flag (+0x12d4); a loading screen start
+//           bit 7, the file loader's queued count (+0x12c8) and loading-screen flag; a loading screen start
 //           is logged as "LOADING SCREEN" (expected: none). N: frames before each shot (default 30).
 // quittitle[:N] Skip Intro forced on. As toast up to the HUD (loads the first save), then waits for the
 //           return to the title BY HAND (Escape / the game's own menu, interactive run). From the first frame without
@@ -55,7 +55,8 @@ extern u8 DAT_180b6ad40[];   // menu-active flag the title sets with its states
 extern u8 DAT_180b6b2ac[];   // game state flags (bit 14: title screen)
 extern u8 DAT_180b6b2b0[];   // bit 19: Options open
 extern u8 DAT_1807a9c20[];   // the Options curtain (pointer)
-extern u8 DAT_18079a4b0[];   // the file loader (FileLoader.h: +0x12c8 queued, +0x12d4 loading screen shown)
+extern u8 DAT_18079a4b0[];   // the file loader (FileLoader.h: +0x12c8 queued)
+extern u8 DAT_180b31980[];   // 1 while the loading screen runs
 extern u8 DAT_180b6b318[];   // clear colour (FUN_1804b6ea0: r g b << 8)
 extern u8 DAT_180b6b240[];   // current map (0xc00: title)
 void FUN_18014a500();        // open Options at a page (parent, page); in play as the game's own Options key does
@@ -620,7 +621,7 @@ void LogCurtainFrame()
     const u8* p = Parent();
     const u8* l = ext::DAT_18079a4b0;
     int queued = *(const int*)(l + 0x12c8);
-    int busy = l[0x12d4];
+    int busy = ext::DAT_180b31980[0];
     bool bit7 = ((*(u32*)ext::DAT_180b6b2ac >> 7) & 1) != 0;
     if (busy != 0) {
         if (g_loaderBusyFrames++ == 0)
@@ -765,7 +766,7 @@ void QuitLogFrame()
     UiLog("selftest: frame %d clear %02x%02x%02x | loader queued %d loading screen %d | curtain %d%d%d%d step %d |"
           " b2ac bit7 %d | options %d parent state %d | map %04x title %d state %d step %d sub %d | skip pending %d",
           g_frame, (clear >> 24) & 0xff, (clear >> 16) & 0xff, (clear >> 8) & 0xff, *(const int*)(l + 0x12c8),
-          l[0x12d4], c ? c[0x22] : 0, c ? c[0x23] : 0, c ? c[0x24] : 0, c ? c[0x25] : 0, c ? c[0x29] : 0,
+          ext::DAT_180b31980[0], c ? c[0x22] : 0, c ? c[0x23] : 0, c ? c[0x24] : 0, c ? c[0x25] : 0, c ? c[0x29] : 0,
           (int)((*(u32*)ext::DAT_180b6b2ac >> 7) & 1), OptionsOpen() ? 1 : 0, *(const int*)(Parent() + 0xa84),
           *(const u16*)ext::DAT_180b6b240, InTitle() ? 1 : 0, t[0x14], t[0x15], t[0x16], TitleSkipIntroPending() ? 1 : 0);
 }
@@ -777,7 +778,7 @@ void QuitTitleStep()
     bool titleWaits = InTitle() && ((t[0x14] == 4 && t[0x15] == 2) || t[0x14] == 5);
     switch (g_step) {
     case kQuitWatch:
-        if (!g_quitLoadShot && ext::DAT_18079a4b0[0x12d4] != 0) {
+        if (!g_quitLoadShot && ext::DAT_180b31980[0] != 0) {
             g_quitLoadShot = true;
             Go(kQuitLoadShot);
         } else if (titleWaits) {
