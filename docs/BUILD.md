@@ -238,14 +238,14 @@ under `build\release_logs\` (override with `--log-dir`):
    (`SHIPPED ORIGINAL BYTES: 0`). These counts cover code and data taken from the original files as they are. They do
    not cover the compiled translation of the CRI Middleware and Microsoft libraries, which the packages contain
    ([THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)).
-5. **`tools/package_release.py`** — stages `build\release\OpenKami-1.0.0-win64\` from a strict allow-list, checks every
-   file against `orig\`/`okami\` hashes and the zero-store-name rule, and writes `build\release\OpenKami-1.0.0-win64.zip`
-   plus `OpenKami-1.0.0-win64.zip.sha256` (`PACKAGE PASSED`).
+5. **`tools/package_release.py`** — stages `build\release\OpenKami-<version>-win64\` from a strict allow-list, checks every
+   file against `orig\`/`okami\` hashes and the zero-store-name rule, and writes `build\release\OpenKami-<version>-win64.zip`
+   plus `OpenKami-<version>-win64.zip.sha256` (`PACKAGE PASSED`).
 6. **Optional Linux tarball audit (`--linux-tarball <path>`)** — unpacks a Linux release archive into
    `build\linux_audit\` (without printing file bytes) and runs the matching allow-list, zero-game-data,
    zero-store-name, ELF `RUNPATH $ORIGIN` / `glibc <= 2.34`, and `.desktop` checks:
    ```powershell
-   python -I tools/release.py --skip-build --linux-tarball path\to\OpenKami-1.0.0-linux-x86_64.tar.gz
+   python -I tools/release.py --skip-build --linux-tarball path\to\OpenKami-<version>-linux-x86_64.tar.gz
    ```
 
 `tools/release.py` ends with a summary table of all gates, the SHA-256 digest of each package, and `RELEASE PASSED`.
@@ -412,7 +412,7 @@ screen) is done by running `./openkami` from the unpacked folder.
 Copy the tarball to the PC (into `build\release\`) and run the check from section 5:
 
 ```powershell
-python -I tools/release.py --skip-build --linux-tarball build\release\OpenKami-1.0.0-linux-x86_64.tar.gz
+python -I tools/release.py --skip-build --linux-tarball build\release\OpenKami-<version>-linux-x86_64.tar.gz
 ```
 
 
