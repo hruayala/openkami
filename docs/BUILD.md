@@ -108,7 +108,7 @@ components compile and link purely from OpenKami's own source:
    Outputs: `build\port\p4\gpu11\flower_kernel.dll` and `build\port\p4\gpu11\SDL3.dll`.
 
 2. **Launcher Win32 resources (`build\res\okami.res`)**:
-   Generated from OpenKami's own icon (`assets\icon.png`, sized by `tools\app_icon.py`), manifest, title strings, and `config\version.txt` (`1.0.0`):
+   Generated from OpenKami's own icon (`assets\icon.png`, sized by `tools\app_icon.py`), manifest, title strings, and `config\version.txt` (for example `1.0.1`):
    ```powershell
    python -I tools/extract_res.py - build/res/okami.res
    ```
@@ -216,7 +216,7 @@ python -I tools/f6unit.py
 
 ## 5. Building the Release Package (`tools/release.py`)
 
-The single version number (`1.0.0`) lives in `config\version.txt` and feeds `OpenKami.exe` resources, `README.txt`, and
+The single version number (for example `1.0.1`) lives in `config\version.txt` and feeds `OpenKami.exe` resources, `README.txt`, and
 the release archive filename.
 
 Run the full Windows release pipeline with one command:

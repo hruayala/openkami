@@ -61,8 +61,8 @@ everything OpenKami writes lives in the user\ folder next to OpenKami.exe:
 - user\logs\import.log   first-start import log (paths and verification status only, no game data)
 - user\logs\resources.txt  engine and graphics resource counts from the last session
 
-To back up your progress, copy the user\ folder. To update OpenKami, unzip a newer release over this folder:
-user\ is kept.
+To back up your progress, copy the user\ folder. To update OpenKami, unzip the new release and,
+before you start it, copy the user\ folder from the old folder into the new one.
 
 On the first start, settings and saves found in %APPDATA%\OKAMI HD are copied once into user\. Your original files
 are never modified, moved or deleted (user\migrated.txt records what was copied). Saves kept anywhere else are NOT

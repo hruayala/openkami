@@ -14,8 +14,8 @@ body:
     id: version
     attributes:
       label: OpenKami version
-      description: From the download name, for example 1.0.0.
-      placeholder: "1.0.0"
+      description: From the download name, for example 1.0.1.
+      placeholder: "1.0.1"
     validations:
       required: true
   - type: dropdown

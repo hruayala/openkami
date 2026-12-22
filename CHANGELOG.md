@@ -5,6 +5,11 @@ Changes that players, builders or contributors notice. The format follows
 
 ## Unreleased
 
+## 1.0.1 - 2026-12-22
+
+### Added
+- A [guide for first-time contributors](docs/CONTRIBUTOR_GUIDE.md), by NA0MI7.
+
 ### Changed
 - README, build guide, notices and release notes say exactly what the downloads contain: no game files, but a compiled
   translation of the audio/video library and the C++ runtime that the game's `main.dll` includes.
@@ -13,6 +18,11 @@ Changes that players, builders or contributors notice. The format follows
 - `OpenKami.exe` names its own debug file, `OpenKami.pdb`, instead of the original program's.
 
 ### Fixed
+- At 60 Hz, bones no longer twist for a single frame between two poses of an animation. Animations that also misplace a
+  bone between two poses are not fixed yet.
+- At 60 Hz, very short particle bursts no longer start twice, and an effect that ends no longer shows extra particles in
+  its last moments.
+- The trophy book shows its bead pictures. In 1.0.0 they were missing, on the title screen and in game.
 - The self-test of `tools/public_audit.py` failed on two outdated examples.
 
 ## 1.0.0 - 2026-12-21
