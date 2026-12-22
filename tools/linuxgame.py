@@ -504,7 +504,7 @@ def _tier(obj: Path) -> int | None:
         return 0
     if rel.startswith("main/draft/"):
         return 2
-    if rel.startswith(("main/lifted/", "main/lifted_cri/")):
+    if rel.startswith("main/lifted/"):
         return 3
     return 1
 

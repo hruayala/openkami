@@ -5,6 +5,10 @@ Changes that players, builders or contributors notice. The format follows
 
 ## Unreleased
 
+### Changed
+- The build no longer translates CRI's audio and video library. `main.dll` uses the library's original code, which comes
+  from your own copy of the game.
+
 ## 1.0.1 - 2026-12-22
 
 ### Added

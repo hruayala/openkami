@@ -118,7 +118,7 @@ def check_switch_tables(pe, mf, sym_to_rva, fn_rvas, fields_path: Path):
 
     # switch tables a lifted replacement reads (`ext::DAT_<table>`, same rule as tools/s3link.py Split.extra)
     lifted_read = set()
-    for d in ("lifted", "lifted_cri", "lifted_shadow"):
+    for d in ("lifted", "lifted_shadow"):
         dd = ROOT / "src" / "main" / d
         if not dd.exists():
             continue
@@ -159,7 +159,7 @@ def check_switch_tables(pe, mf, sym_to_rva, fn_rvas, fields_path: Path):
         )
 
     # (b) Every lifted switch in src/main/lifted* must have every in-bounds entry matching a `case` label
-    lifted_dirs = [ROOT / "src" / "main" / d for d in ("lifted", "lifted_cri", "lifted_shadow")]
+    lifted_dirs = [ROOT / "src" / "main" / d for d in ("lifted", "lifted_shadow")]
     for d in lifted_dirs:
         if not d.exists():
             continue

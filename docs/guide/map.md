@@ -55,7 +55,7 @@ Inside `src\main`:
 | `readable` | readable translations that passed the acceptance tests |
 | `lifted` | machine-translated code. It behaves correctly but is hard to read. |
 | `lifted_shadow` | lifted copies that the play build uses instead of some hand-written functions |
-| `lifted_cri`, `lifted_crt` | lifted code for the audio and video middleware, and for Microsoft's support library. Not in the repository: the build generates both from your own `main.dll` (`tools\gen_library_code.py`) |
+| `lifted_crt` | lifted code for Microsoft's support library. Not in the repository: the build generates it from your own `main.dll` (`tools\gen_library_code.py`) |
 | `system`, `m2` | saves, trophies, file loading, window and graphics settings |
 | `openkami` | OpenKami's own options page, settings and trophies |
 | `auto`, `verified`, `fix` | accepted machine drafts, and hand-fixed ones |

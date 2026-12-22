@@ -2,20 +2,21 @@
 """Generate the translated library code of main.dll from your own copy of the game.
 
 main.dll contains two libraries that are not part of Okami: CRI Middleware's audio and video library and Microsoft's
-Visual C++ runtime. They belong to their owners, so this repository does not contain them in any form. This tool
-translates them from orig/main.dll (tools/import_assets.py puts it there) into C++ files that only your build uses:
+Visual C++ runtime. They belong to their owners, so this repository does not contain them in any form.
 
-    src/main/lifted_cri    CRI's audio and video library
+CRI's library is not translated: main.dll keeps the original block (tools/s3extract.py), and a download gets it from
+the player's own copy at the first start. Microsoft's runtime is translated by this tool from orig/main.dll
+(tools/import_assets.py puts it there) into C++ files that only your build uses:
+
     src/main/lifted_crt    Microsoft's runtime
 
-Git ignores both folders. tools/build.py, tools/clangbuild.py and tools/linuxgame.py run this for you.
+Git ignores the folder. tools/build.py, tools/clangbuild.py and tools/linuxgame.py run this for you.
 
     python -I tools/gen_library_code.py            generate what is missing or out of date
     python -I tools/gen_library_code.py --check    generate in memory and compare with the recorded checksums
     python -I tools/gen_library_code.py --update   record new checksums (after a change to tools/lift.py)
 
-config/library_code.json lists the functions, the checksum of every generated file, and the instruction fields that
-hold an address relative to the image start (the translator cannot tell that from the function alone).
+config/library_code.json lists the functions and the checksum of every generated file.
 """
 import argparse
 import hashlib
@@ -29,6 +30,22 @@ sys.path.insert(0, str(ROOT / "tools"))
 CONFIG = ROOT / "config" / "library_code.json"
 SRC = ROOT / "src" / "main"
 BUCKET = 16   # address bits per file
+# Folders that earlier versions generated. The linkers take every object file they find, so what is left of these (the
+# sources and their objects) has to go before a build.
+RETIRED = ("lifted_cri",)
+
+
+def remove_retired():
+    for name in RETIRED:
+        for folder in (SRC / name, *(ROOT / "build").glob(f"*/obj/main/{name}"), ROOT / "build" / "obj" / "main" / name,
+                       ROOT / "build" / "clang" / "MAIN" / "obj" / name):
+            if not folder.is_dir():
+                continue
+            for p in folder.iterdir():
+                if p.suffix in (".cpp", ".obj", ".o", ".d"):
+                    p.unlink()
+            folder.rmdir()
+            print(f"gen_library_code: removed {folder.relative_to(ROOT).as_posix()} (no longer used)")
 
 
 def sha(data):
@@ -49,7 +66,7 @@ def current(spec):
 def translate(spec):
     """folder -> {file name: contents}."""
     import lift
-    prog = lift.Prog(fields={int(k, 16): int(v, 16) for k, v in spec["image_base_fields"].items()})
+    prog = lift.Prog(fields={})
     out = {}
     for name, part in spec["folders"].items():
         files = {}
@@ -79,18 +96,19 @@ def verify(spec, out):
 
 def ensure():
     """Make the folders current. False (with a note) without orig/main.dll: the rest of main.dll still compiles."""
+    remove_retired()
     spec = json.loads(CONFIG.read_text(encoding="utf-8"))
     if current(spec):
         return True
     if not (ROOT / "orig" / "main.dll").exists():
-        print("gen_library_code: no orig/main.dll, so the code of its libraries is left out; linking needs it "
+        print("gen_library_code: no orig/main.dll, so the code of its C runtime is left out; linking needs it "
               "(tools/import_assets.py)")
         return False
     try:
         out = translate(spec)
     except ModuleNotFoundError as e:
         raise SystemExit(f"gen_library_code: the Python package that provides '{e.name}' is missing. Install pefile and "
-                         "iced-x86 (docs/BUILD.md, section 1.3), or copy src/main/lifted_cri and src/main/lifted_crt "
+                         "iced-x86 (docs/BUILD.md, section 1.3), or copy src/main/lifted_crt "
                          "from a build of the same commit on another machine (section 7.4).")
     verify(spec, out)
     for name, files in out.items():

@@ -218,6 +218,13 @@ def link_from_data(a):
             if s.section > 0 and s.storage == 2:
                 defs_obj.setdefault(s.name, (o, s))
 
+    # CRI's library (the first library range) stays the player's own code: none of our objects may define a function of it
+    cri_lo, cri_hi = mf["library"][0]
+    for name, (o, s) in defs_obj.items():
+        m = PLACEHOLDER_RE.search(name)
+        if m and o.sections[s.section].is_code and cri_lo <= int(m.group(1), 16) < cri_hi:
+            raise SystemExit(f"s3link --from-data: {Path(o.path).name} defines {name}, a function of the CRI library")
+
     # Map annotations -> compiled procs (mirrors compare.py map_annotations)
     procs = []
     for o in objs:

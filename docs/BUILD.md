@@ -118,9 +118,9 @@ components compile and link purely from OpenKami's own source:
    python -I tools/build.py EXE MAIN
    python -I tools/clangbuild.py MAIN
    ```
-   Two folders are left out at this stage: `src\main\lifted_cri` and `src\main\lifted_crt`, the CRI and Microsoft
-   libraries inside `main.dll`. They are not part of this repository. Once `orig\main.dll` is there, the same commands
-   first generate them from it (`tools/gen_library_code.py`, about 20 seconds, checked against recorded checksums).
+   One folder is left out at this stage: `src\main\lifted_crt`, Microsoft's runtime inside `main.dll`. It is not part of
+   this repository. Once `orig\main.dll` is there, the same commands first generate it from that file
+   (`tools/gen_library_code.py`, checked against recorded checksums).
 
 ### 2.2 Exact boundary where your Okami HD files are required (and where they go)
 
@@ -192,9 +192,9 @@ python -I tools/bufcheck.py
 ### How the play `main.dll` is linked
 
 The comparison build only checks code. The `main.dll` you play is linked from OpenKami's own objects plus the parts of
-your original `main.dll` that have no replacement: data tables and text of the game, about 250 very small functions, and the data of the audio and
-video library and of Microsoft's C runtime. The code of those two libraries is generated before that, by
-`tools/gen_library_code.py` (section 2.1). `tools/check.py` does this in steps:
+your original `main.dll` that have no replacement: data tables and text of the game, about 250 very small functions, CRI's
+audio and video library (code and data), and the data of Microsoft's C runtime. The code of that runtime is generated
+before that, by `tools/gen_library_code.py` (section 2.1). `tools/check.py` does this in steps:
 
 1. `tools/s3rvas.py` and `tools/s3fields.py` list every place in the original that depends on an address (jump tables,
    exception tables, type information, calls). Those places become relocations, so that the parts can move.
@@ -348,9 +348,9 @@ Windows PC and copy them to the same paths in the repository folder on the Linux
 | `port/gen/kernel_tags`, `port/gen/gpu11/gpu11_blobmap.inc` | the `port\` CMake configure (section 2.1) | open-source shader tags; shader checksums and names |
 | `port/shaders/gx_shaders/gx_shaders.h`, `port/shaders/gpu11_shaders/gpu11_shaders.h` | the `port\` build with `dxc` (section 1.2) | OpenKami's own HLSL compiled to SPIR-V |
 
-Also copy the folders `src/main/lifted_cri` and `src/main/lifted_crt` to the same place on the Linux machine. They hold
-the library code that the Windows build generated from your `orig/main.dll` (section 2.1), and git ignores them. Without
-them `tools/linuxgame.py` generates them itself, which needs the packages `pefile` and `iced-x86` (section 1.3).
+Also copy the folder `src/main/lifted_crt` to the same place on the Linux machine. It holds the runtime code that the
+Windows build generated from your `orig/main.dll` (section 2.1), and git ignores it. Without it `tools/linuxgame.py`
+generates it itself, which needs the packages `pefile` and `iced-x86` (section 1.3).
 
 All of these must come from a Windows build of the same commit. Then run sections 7.5 to 7.8 on the Linux
 machine.
