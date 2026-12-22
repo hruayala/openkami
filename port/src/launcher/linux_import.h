@@ -30,6 +30,11 @@ struct StartPaths {
 // process exit code.
 int Prepare(const StartOptions& opt, StartPaths* out);
 
+// Makes the pages with the original's code (CRI's library and small functions) read-only and executable. They are
+// writable and not executable until then, so no page is ever both. After Prepare, before any of that code runs. False:
+// the system refused (the player has been told).
+bool SealCode();
+
 // --install-desktop (true) / --uninstall-desktop (false): the applications-menu entry
 // ($XDG_DATA_HOME/applications/openkami.desktop, ~/.local/share by default) that starts this unpacked folder's
 // `openkami`, and its icons (icons/openkami-<size>.png next to the executable -> icons/hicolor/<size>x<size>/apps/

@@ -633,7 +633,9 @@ def main(argv=None):
             "  xorl %eax, %eax",
             "  ret",
             "",
-            '.section .orig.data,"awx",@progbits',
+            # Plain data for the linker: the pages [__ImageBase, __s3_code_end) hold the original's code pieces and
+            # become read-only and executable at start (port/src/launcher/linux_import.cpp SealCode).
+            '.section .orig.data,"aw",@progbits',
             ".p2align 12",
             ".globl __ImageBase",
             "__ImageBase:",
@@ -679,6 +681,7 @@ def main(argv=None):
                     iat_elf_syms.append(["__s3_noop", "<dropped>", "<noop>", nva])
 
     elf_bss_bytes = 0
+    code_open = is_elf  # still in the code pieces (.orig$a1*), which come first
     blob_slices = {"orig_blobs.bin": [], "user_tables.bin": []}
     for ki in emit_order:
         name, s_va, e_va, ch = pieces[ki]
@@ -691,6 +694,14 @@ def main(argv=None):
         if is_elf:
             asm_lines.append(f"# piece {name} ({s_va:#x}..{e_va:#x}, {plen} bytes)")
             asm_lines.append(f".p2align {p2al}")
+            is_code = name.startswith(".orig$a1")
+            if code_open and not is_code:
+                if p2al != 12:
+                    raise SystemExit(f"s3extract: {name} follows the code and does not start on a page of its own")
+                asm_lines += [".globl __s3_code_end", "__s3_code_end:"]
+                code_open = False
+            elif is_code and not code_open:
+                raise SystemExit(f"s3extract: code piece {name} after the first data piece")
             asm_lines.append(f".globl {psym}")
             asm_lines.append(f"{psym}:")
         else:

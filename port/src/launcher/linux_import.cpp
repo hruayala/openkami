@@ -959,7 +959,7 @@ bool ApplyPatch(const char* gameDir, char* why, size_t whySize)
             if (ph[k].type == 1 && e[i].dst >= ph[k].offset && e[i].dst + (uint64_t)e[i].len <= ph[k].offset + ph[k].filesz)
                 seg = &ph[k];  // PT_LOAD
         }
-        if (!seg || !(seg->flags & 2)) {  // PF_W: the original-data segment is writable (and executable)
+        if (!seg || !(seg->flags & 2)) {  // PF_W: the original's segment is writable until SealCode
             snprintf(why, whySize, "The OpenKami executable has an unexpected layout (patch range %u).", i);
             return false;
         }
@@ -1723,6 +1723,21 @@ done:
     }
     return -1;
 }
+
+#if defined(OPENKAMI_MSABI_ELF)
+extern "C" char __ImageBase[];    // the first page of the original's code (tools/s3extract.py --format elf)
+extern "C" char __s3_code_end[];  // the first page of its data
+
+bool SealCode()
+{
+    const int kProtRead = 1, kProtExec = 4;
+    if (mprotect(__ImageBase, (size_t)(__s3_code_end - __ImageBase), kProtRead | kProtExec) == 0)
+        return true;
+    Notice("The system did not allow OpenKami to prepare the game's code in memory. A security setting of this system "
+           "(SELinux, for example) may forbid it.");
+    return false;
+}
+#endif
 
 void Notice(const char* text)
 {
