@@ -9,6 +9,7 @@ Steps (any failure stops, nothing is packed):
      trip checked);
   3. audit: 0 original bytes left in the base (as main.base.dll on Windows), a byte scan of every shipped binary
      for windows of the user's main.dll (the patched ranges, and main.dll's game code outside CRI / CRT),
+     tools/leak_audit.py (every byte that could be the original's),
      RUNPATH $ORIGIN, only SDL3 and the C library as dependencies, every shipped ELF needs glibc 2.34 at most;
   4. stage build/release/OpenKami-<version>-linux-x86_64/ from an allow-list (plus openkami.desktop and the icons
      drawn by tools/app_icon.py); refuse any file that comes from okami/
@@ -43,6 +44,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import leak_audit  # noqa: E402
 from main_patch import pe_sections, read_rva  # noqa: E402
 from app_icon import icon_png  # noqa: E402
 from public_audit import built_paths  # noqa: E402
@@ -342,6 +344,9 @@ def main() -> int:
         if hits:
             problems.append(f"store-platform names in {n}: {hits}")
     problems += scan_original_bytes(stage / "openkami", ROOT / "orig" / "main.dll", stage / "openkami.patch", manifest)
+    leaks, counts = leak_audit.audit_linux(stage / "openkami")
+    print(f"   leak audit: {leak_audit.summary(counts)}; {len(leaks)} leaks")
+    problems += [f"leak audit: {p}" for p in leaks[:20]]
     needed, runpath, rpath, glibc, _ = elf_dynamic((stage / "openkami").read_bytes())
     print(f"   openkami: NEEDED {needed}, RUNPATH {runpath}, needs glibc {glibc} or newer")
     if runpath != ["$ORIGIN"] or rpath:

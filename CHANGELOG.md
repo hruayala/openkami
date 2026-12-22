@@ -5,6 +5,9 @@ Changes that players, builders or contributors notice. The format follows
 
 ## Unreleased
 
+### Added
+- `tools/leak_audit.py`: every release is checked byte by byte for parts of the original `main.dll`.
+
 ### Changed
 - The build no longer translates CRI's audio and video library. `main.dll` uses the library's original code, which comes
   from your own copy of the game.

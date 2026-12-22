@@ -236,13 +236,16 @@ under `build\release_logs\` (override with `--log-dir`):
 4. **`tools/binary_audit.py --release`** — verifies `0` original code functions, `0` original DXBC blobs, `0` inline
    game-data bytes, and `0` shipped original bytes across `OpenKami.exe`, `flower_kernel.dll`, and `main.base.dll`
    (`SHIPPED ORIGINAL BYTES: 0`). These counts cover code and data taken from the original files as they are. They do
-   not cover the compiled translation of the CRI Middleware and Microsoft libraries, which the packages contain
+   not cover the compiled translation of Microsoft's C runtime, which the packages contain
    ([THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)).
-5. **`tools/package_release.py`** — stages `build\release\OpenKami-<version>-win64\` from a strict allow-list, checks every
+5. **`tools/leak_audit.py --self-test`** — goes through every part of the original that `main.dll` keeps and asks for each
+   byte of `main.base.dll` that is not zero why it is there. Only padding and values made by our own build are accepted. It
+   also plants original bytes in a copy in memory and has to find them (`LEAK AUDIT PASSED`).
+6. **`tools/package_release.py`** — stages `build\release\OpenKami-<version>-win64\` from a strict allow-list, checks every
    file against `orig\`/`okami\` hashes and the zero-store-name rule, and writes `build\release\OpenKami-<version>-win64.zip`
    plus `OpenKami-<version>-win64.zip.sha256` (`PACKAGE PASSED`).
-6. **Optional Linux tarball audit (`--linux-tarball <path>`)** — unpacks a Linux release archive into
-   `build\linux_audit\` (without printing file bytes) and runs the matching allow-list, zero-game-data,
+7. **Optional Linux tarball audit (`--linux-tarball <path>`)** — unpacks a Linux release archive into
+   `build\linux_audit\` (without printing file bytes) and runs the matching allow-list, zero-game-data, leak,
    zero-store-name, ELF `RUNPATH $ORIGIN` / `glibc <= 2.34`, and `.desktop` checks:
    ```powershell
    python -I tools/release.py --skip-build --linux-tarball path\to\OpenKami-<version>-linux-x86_64.tar.gz
