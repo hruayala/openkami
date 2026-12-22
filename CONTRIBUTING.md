@@ -58,8 +58,18 @@ If you cannot run the check (no Windows PC, or a documentation-only change), say
 - New source files start with `// SPDX-License-Identifier: GPL-3.0-or-later` (`#` in scripts). By contributing you
   agree that your work is licensed under the GPL, version 3 or later, with the additional permission in
   [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md#what-the-license-covers).
-- One logical change per pull request. Files use LF line endings.
+- Files use LF line endings.
 - No code from other decompilation projects, leaked sources, or anything you are not allowed to copy.
+
+## Branches and commits
+
+- `main` must always build. Releases are tags on `main` (`v1.0.0`).
+- Work on a short-lived branch named after the change: `fix/particle-bursts`, `feature/...`, `docs/...`, `build/...`.
+- One logical change per pull request, and one per commit. Keep reformatting apart from changes in behaviour.
+- Commit subject: what the commit does, as an instruction, about 60 characters ("Fix particle bursts that start twice at
+  60 Hz"). Use the body for the reason and for how you checked it. Name the issue it closes ("Fixes #13").
+- Add a line to [CHANGELOG.md](CHANGELOG.md) under "Unreleased" if players, builders or contributors will notice the
+  change.
 
 ## Reporting bugs
 
