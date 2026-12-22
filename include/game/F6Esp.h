@@ -8,6 +8,17 @@ extern unsigned char DAT_180799b50[];
 void FUN_18019a120();
 }
 
+// A burst of two-frame particles: the EST record's window (+0xc0 start, +0xc2 end) is one frame long and the frame
+// limit is 2. One spawn of particles that live two 30 Hz frames, so emitter and particles both keep to the 30 Hz
+// instants. Counting every tick would spawn twice, with an overlap of double brightness. (With limit 1, two spawns
+// of one tick each are exactly the original's one frame, so those stay on every tick.)
+static inline bool F6EstRecIsTwoFrameBurst(const unsigned char *rec, short lim)
+{
+  short start = *(const short *)(rec + 0xc0);
+  short end = *(const short *)(rec + 0xc2);
+  return lim == 2 && end >= 1 && end - start == 1;
+}
+
 // Same predicate as EspStep.cpp: an effect whose lifetime (+0x262) is in 1..2, or whose slot-9 limit (+0x266) is in
 // 1..2 AND actually expires ((flags +0x150 & 0x1000) == 0 — bit 12 means hold/loop forever, never expires), ages on
 // every 60 Hz tick.
@@ -16,16 +27,21 @@ static inline bool F6EspObjOneFrame(unsigned long long self)
   unsigned short life = *(const unsigned short *)(self + 0x262);
   short limit = *(const short *)(self + 0x266);
   unsigned int flags = *(const unsigned int *)(self + 0x150);
-  return (life != 0 && life <= 2) || ((flags & 0x1000u) == 0 && limit > 0 && limit <= 2);
+  if (life != 0 && life <= 2)
+    return true;
+  if ((flags & 0x1000u) != 0 || limit <= 0 || limit > 2)
+    return false;
+  const unsigned char *rec = *(const unsigned char *const *)(self + 0x138);   // the EST record it was made from
+  return rec == 0 || !F6EstRecIsTwoFrameBurst(rec, limit);
 }
 
 // One 0x2f0-byte EST record is a 1..2-frame expiring effect iff lim (+0x0c) is in 1..2 and rec+4 bit 26
-// (copied to espBase +0x150 bit 12 = no-expire/loop) is clear.
+// (copied to espBase +0x150 bit 12 = no-expire/loop) is clear, and it is no two-frame burst.
 static inline bool F6EstRecIsOneFrame(const unsigned char *rec)
 {
   short lim = *(const short *)(rec + 0x0c);
   unsigned int f1 = *(const unsigned int *)(rec + 0x04);
-  return ((f1 >> 26) & 1u) == 0 && lim > 0 && lim <= 2;
+  return ((f1 >> 26) & 1u) == 0 && lim > 0 && lim <= 2 && !F6EstRecIsTwoFrameBurst(rec, lim);
 }
 
 // Inspect the loaded EST block for (bank, id) via FUN_18019a120(&DAT_180799b50, bank, id).
