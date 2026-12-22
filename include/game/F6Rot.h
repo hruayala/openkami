@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // F6: bone rotations of a motion on the frames between two whole frames (OPENKAMI_FPS=60).
 //
 // The motions were fitted to whole frames only: between two of them the three angle curves of a bone may overshoot, or
