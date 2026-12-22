@@ -50,6 +50,7 @@ write only to `build/` unless their description says otherwise.
 | `int3check.py` | Checks that no code in the linked `main.dll` can jump into removed code. |
 | `superseded_check.py` | Checks that functions marked `SUPERSEDED` (known to be wrong) are never used in a build. |
 | `binary_audit.py` | Counts how many functions and bytes of the built programs still come from the original files. |
+| `leak_audit.py` | Looks at every byte of a release file that could be the original's and fails if one is. `release.py` runs it. |
 | `p4abi.py` | Checks that the portable `flower_kernel.dll` exports everything the game imports. |
 
 ## Run the tests

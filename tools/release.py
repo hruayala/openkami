@@ -9,10 +9,12 @@ audits a Linux release tarball (`--linux-tarball`) under the same zero-game-data
   2. check.py       the main check (must print `CHECK PASSED`)
   3. main_patch.py  split `main.dll` into `main.base.dll` (0 original bytes) + `main.patch` (`MAIN PATCH PASSED`)
   4. binary_audit   `tools/binary_audit.py --release` (`SHIPPED ORIGINAL BYTES: 0`)
-  5. package        `tools/package_release.py` -> `build/release/OpenKami-<ver>-win64.zip` + `.sha256` (`PACKAGE PASSED`)
-  6. linux_audit    (when `--linux-tarball <path>` is passed) unpack into `build/linux_audit/` without printing
+  5. leak_audit     `tools/leak_audit.py --self-test`: every byte of `main.base.dll` that could be the original's
+                    (`LEAK AUDIT PASSED`)
+  6. package        `tools/package_release.py` -> `build/release/OpenKami-<ver>-win64.zip` + `.sha256` (`PACKAGE PASSED`)
+  7. linux_audit    (when `--linux-tarball <path>` is passed) unpack into `build/linux_audit/` without printing
                     any file bytes, and audit allow-list, 0 game files / hashes / cipher secrets / nonzero patched
-                    ranges, 0 store-platform names, ELF dynamic metadata (`RUNPATH $ORIGIN`, glibc <= 2.34), and
+                    ranges, the leak audit, 0 store-platform names, ELF dynamic metadata (`RUNPATH $ORIGIN`, glibc <= 2.34), and
                     desktop entry metadata.
 
 Ends with one summary table (gate, result) and the SHA-256 of each package.
@@ -38,6 +40,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+import leak_audit  # noqa: E402
 import main_patch  # noqa: E402
 import package_linux  # noqa: E402
 import public_audit  # noqa: E402
@@ -445,6 +448,14 @@ def audit_linux_tarball(
                 except (SystemExit, Exception) as exc:
                     problems.append(f"openkami original-byte window scan failed: {exc}")
 
+            # Every byte that could be the original's. This one is not optional: without its inputs the audit fails.
+            try:
+                l_probs, l_counts = leak_audit.audit_linux(exe_p)
+                log(f"leak_audit: {leak_audit.summary(l_counts)}")
+                problems.extend(f"leak audit: {p}" for p in l_probs[:20])
+            except (SystemExit, Exception) as exc:
+                problems.append(f"leak audit failed: {exc!r} (build/s3/data_elf has to be from the package's commit)")
+
     sdl_p = top_root / "libSDL3.so.0"
     if sdl_p.is_file():
         sdl_bytes = sdl_p.read_bytes()
@@ -572,7 +583,7 @@ def main(argv: list[str] | None = None) -> int:
     rows: list[tuple[str, str, float, str]] = []
     packages: list[tuple[str, Path, str]] = []
     overall_ok = True
-    total_steps = 5 + (1 if a.linux_tarball else 0)
+    total_steps = 6 + (1 if a.linux_tarball else 0)
 
     # Gate 1: Build SDL_GPU kernel (auto-configure port/ if CMakeCache.txt is missing)
     if a.skip_build:
@@ -656,13 +667,28 @@ def main(argv: list[str] | None = None) -> int:
         if not ok:
             overall_ok = False
 
-    # Gate 5: tools/package_release.py (--skip-build since Gates 1-2 just built and checked everything)
+    # Gate 5: tools/leak_audit.py
     if overall_ok:
         ok, dt, detail = run_guarded(
             f"[5/{total_steps}]",
+            "tools/leak_audit.py",
+            py + ["tools/leak_audit.py", "--self-test"],
+            log_dir / "05_leak_audit.txt",
+            timeout_sec=min(a.timeout, 180),
+            heartbeat_sec=a.heartbeat,
+            expect="LEAK AUDIT PASSED",
+        )
+        rows.append(("tools/leak_audit.py", "PASS" if ok else "FAIL", dt, detail))
+        if not ok:
+            overall_ok = False
+
+    # Gate 6: tools/package_release.py (--skip-build since Gates 1-2 just built and checked everything)
+    if overall_ok:
+        ok, dt, detail = run_guarded(
+            f"[6/{total_steps}]",
             "tools/package_release.py",
             py + ["tools/package_release.py", "--version", a.version, "--skip-build"],
-            log_dir / "05_package_release.txt",
+            log_dir / "06_package_release.txt",
             timeout_sec=min(a.timeout, 300),
             heartbeat_sec=a.heartbeat,
             expect="PACKAGE PASSED",
@@ -678,7 +704,7 @@ def main(argv: list[str] | None = None) -> int:
         else:
             overall_ok = False
 
-    # Gate 6 (optional): --linux-tarball audit
+    # Gate 7 (optional): --linux-tarball audit
     if a.linux_tarball:
         lt_path = Path(a.linux_tarball)
         if not lt_path.is_absolute():
@@ -687,7 +713,7 @@ def main(argv: list[str] | None = None) -> int:
             lt_path,
             a.version,
             Path(a.linux_audit_dir),
-            log_dir / "06_linux_tarball_audit.txt",
+            log_dir / "07_linux_tarball_audit.txt",
         )
         rows.append(("linux tarball audit", "PASS" if ok else "FAIL", dt, detail))
         if lt_sha:

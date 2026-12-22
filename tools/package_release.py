@@ -6,11 +6,12 @@ Steps (any failure stops, nothing is zipped):
      tools/check.py (builds and links OpenKami.exe and main.dll; must print CHECK PASSED);
   2. tools/main_patch.py: main.base.dll + main.patch from the main.dll just linked (round trip checked);
   3. tools/binary_audit.py --release: 0 original code functions and 0 original data bytes in every shipped binary;
-  4. stage build/release/OpenKami-<version>-win64/ from an allow-list; refuse any file that comes from okami/ or
+  4. tools/leak_audit.py: every byte of main.base.dll that could be the original's has another reason to be there;
+  5. stage build/release/OpenKami-<version>-win64/ from an allow-list; refuse any file that comes from okami/ or
      orig/, that has the hash of a file there, or whose name is not on the list; no store-platform names in
      OpenKami.exe, main.base.dll or the README (SDL3.dll is third-party and not checked: its controller drivers
      name a store's controller);
-  5. zip it with one top folder OpenKami-<version>/ and write <zip>.sha256.
+  6. zip it with one top folder OpenKami-<version>/ and write <zip>.sha256.
 
 The zip holds no game file and no original byte: main.dll is created on the player's PC at the first start
 (src/exe/Importer.cpp) from main.base.dll, main.patch and the player's own copy.
@@ -96,6 +97,7 @@ def main() -> int:
     run("tools/main_patch.py", py + ["tools/main_patch.py"], expect="MAIN PATCH PASSED", log="main_patch.txt")
     run("tools/binary_audit.py --release", py + ["tools/binary_audit.py", "--release"],
         expect="SHIPPED ORIGINAL BYTES: 0", log="binary_audit.txt")
+    run("tools/leak_audit.py", py + ["tools/leak_audit.py"], expect="LEAK AUDIT PASSED", log="leak_audit.txt")
 
     name = f"OpenKami-{a.version}"
     rel = ROOT / "build" / "release"
