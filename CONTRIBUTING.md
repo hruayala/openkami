@@ -80,3 +80,6 @@ keep or edit out.
 
 Ask in an issue. Be civil, assume good faith, and stick to the work. The maintainer may close discussions that are
 not.
+
+New to OpenKami? See the [first-time contributor guide](docs/CONTRIBUTOR_GUIDE.md)
+for a walkthrough of the contribution workflow.
