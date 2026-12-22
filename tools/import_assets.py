@@ -13,7 +13,6 @@ ever go into folders that Git ignores, and their contents are never printed.
 """
 import argparse
 import hashlib
-import json
 import os
 import shutil
 import subprocess
@@ -21,15 +20,10 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-HASHES_PATH = ROOT / "config" / "hashes.json"
+sys.path.insert(0, str(ROOT / "tools"))
+from verify_baseline import accepted_hashes  # noqa: E402
 
-# Expected filename in orig/ -> candidate filenames in the user's Okami HD install folder
-INSTALL_CANDIDATES = {
-    "main.dll": ["main.dll"],
-    "flower_kernel.dll": ["flower_kernel.dll"],
-    "okami.exe": ["okami.exe"],
-    "okami.signed.exe": ["okami.signed.exe"],
-}
+REQUIRED = ("main.dll", "flower_kernel.dll", "okami.exe")   # the program files, by their names in the game folder
 
 
 def sha256_file(path: Path) -> str:
@@ -77,52 +71,30 @@ def run_step(desc: str, cmd: list[str], cwd: Path = ROOT, env=None) -> None:
         raise SystemExit(f"FAILED ({r.returncode}): {desc}")
 
 
-def validate_and_import_binaries(game_dir: Path, orig_dir: Path, root: Path, allow_signed_okami: bool) -> dict:
-    expected = {k: v for k, v in json.loads((root / "config" / "hashes.json").read_text(encoding="utf-8")).items() if not k.startswith("_")}
+def validate_and_import_binaries(game_dir: Path, orig_dir: Path, root: Path) -> dict:
     ensure_under_ignored(orig_dir, root)
     orig_dir.mkdir(parents=True, exist_ok=True)
 
     results = {}
-    required = ("main.dll", "flower_kernel.dll", "okami.exe")
-    for name, info in expected.items():
-        # Search candidate filenames in game_dir
-        src = None
-        for cand in INSTALL_CANDIDATES.get(name, [name]):
-            p = game_dir / cand
-            if p.exists():
-                src = p
-                break
-        if src is None:
-            # If the okami.exe of the game folder is the signed launcher, it is okami.signed.exe
-            if name == "okami.signed.exe" and (game_dir / "okami.exe").exists():
-                d_exe = sha256_file(game_dir / "okami.exe")
-                if d_exe == info["sha256"]:
-                    src = game_dir / "okami.exe"
-            if src is None:
-                if name in required:
-                    print(f"  [MISSING] {name} in {game_dir}")
-                    results[name] = "missing"
-                else:
-                    print(f"  [optional] {name} not present (skipped)")
-                    results[name] = "optional_missing"
-                continue
+    accepted = accepted_hashes()
+    for name in REQUIRED:
+        src = game_dir / name
+        if not src.exists():
+            print(f"  [MISSING] {name} in {game_dir}")
+            results[name] = "missing"
+            continue
         digest = sha256_file(src)
-        if digest != info["sha256"]:
-            # Special case: okami.exe may match okami.signed.exe's hash (same .rsrc section!)
-            if name == "okami.exe" and allow_signed_okami and digest == expected["okami.signed.exe"]["sha256"]:
-                print(f"  [OK] {name} is the signed launcher (usable for resource extraction)")
-            else:
-                print(f"  [MISMATCH] {name}: got {digest[:16]}..., expected {info['sha256'][:16]}...")
-                results[name] = "mismatch"
-                continue
-        else:
-            print(f"  [OK] {name}")
+        if digest not in accepted[name]:
+            print(f"  [MISMATCH] {name}: got {digest[:16]}..., not a supported version (config/hashes.json)")
+            results[name] = "mismatch"
+            continue
+        print(f"  [OK] {name}")
         dst = orig_dir / name
         if not dst.exists() or sha256_file(dst) != digest:
             shutil.copy2(src, dst)
         results[name] = "ok"
 
-    bad = [k for k in required if results.get(k) != "ok"]
+    bad = [k for k in REQUIRED if results.get(k) != "ok"]
     if bad:
         raise SystemExit(f"Validation failed for required binaries: {', '.join(bad)}")
     return results
@@ -201,20 +173,19 @@ def main(argv=None) -> int:
     orig_dir = root / "orig"
     if a.only_validate:
         # Validate in-place without copying
-        expected = {k: v for k, v in json.loads(HASHES_PATH.read_text(encoding="utf-8")).items() if not k.startswith("_")}
-        for name in ("main.dll", "flower_kernel.dll", "okami.exe"):
+        accepted = accepted_hashes()
+        for name in REQUIRED:
             p = game_dir / name
             if not p.exists():
                 raise SystemExit(f"MISSING: {p}")
             d = sha256_file(p)
-            ok = (d == expected[name]["sha256"]) or (name == "okami.exe" and d == expected["okami.signed.exe"]["sha256"])
-            if not ok:
+            if d not in accepted[name]:
                 raise SystemExit(f"MISMATCH: {p} ({d[:16]}...)")
             print(f"  [OK] {name}")
         print("Validation PASSED.")
         return 0
 
-    validate_and_import_binaries(game_dir, orig_dir, root, allow_signed_okami=True)
+    validate_and_import_binaries(game_dir, orig_dir, root)
 
     if not a.no_link_data:
         link_dir(root / "okami" / "data_pc", data_pc, root)

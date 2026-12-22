@@ -1,15 +1,12 @@
 {
-  "_comment": "Checksums of the supported program files (Okami HD PC build of 2021-07-07). okami.exe is accepted in either of the two forms listed here.",
+  "_comment": "Checksums of the supported program files (Okami HD PC build of 2021-07-07).",
   "main.dll": {
     "sha256": "a81974c1e87a7fc28f87bb343a3246b232e126d3b06c08470403d11c4ff88e8f"
   },
   "flower_kernel.dll": {
     "sha256": "8a0a82357986867eff62606af99a56382fca4994c9b718a3aeb62c3db6fd3fd7"
   },
-  "okami.signed.exe": {
-    "sha256": "02cf18e7703ca75127e8ad5e2110c7c3412830cc1cba9e11ae3a9f8c00dd3575"
-  },
   "okami.exe": {
-    "sha256": "50c5ef40aafa82e253628d67732de2d3321371d12cf55f0c0e58a5b52b17c258"
+    "sha256": "02cf18e7703ca75127e8ad5e2110c7c3412830cc1cba9e11ae3a9f8c00dd3575"
   }
 }

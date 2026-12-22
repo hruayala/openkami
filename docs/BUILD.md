@@ -138,7 +138,7 @@ Game files are required starting at the **reference extraction, linking, compari
 |---|---|---|
 | `main.dll` | `orig\main.dll` | `check.py` comparer, `mkimplib.py` import library, `build\s3\data\` extraction (`s3rvas.py`, `s3fields.py`, `s3extract.py`), and `main_patch.py` zero-original-byte split + round-trip check. |
 | `flower_kernel.dll` | `orig\flower_kernel.dll` | Reference D3D11 DXBC shader extraction (`extract_blobs.py KERNEL` -> `build\gen\kernel\`), `mkimplib.py` import library, and `check.py` comparer. *(Not embedded in the shipped SDL_GPU `flower_kernel.dll`.)* |
-| `okami.exe` | `orig\okami.exe` | `check.py` comparer for `EXE` (and optional `--orig-icon` developer resource extraction). |
+| `okami.exe` | `orig\okami.exe` | Version check only: its code section is encrypted, so `check.py` builds `EXE` without comparing it. (Optional: `--orig-icon` developer resource extraction.) |
 | `data_pc\` | `okami\data_pc` *(directory junction, no 27 GB copy)* | Runtime game archives when running a local `build\dist\` developer build. Never read by `check.py` or `release.py`. |
 
 ---

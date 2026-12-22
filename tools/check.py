@@ -291,8 +291,8 @@ def known_compiler_diffs(module):
 def launcher_is_encrypted():
     """True when the code section of orig/okami.exe is encrypted, so nothing can be compared."""
     exe = ROOT / "orig" / "okami.exe"
-    signed = json.loads((ROOT / "config" / "hashes.json").read_text(encoding="utf-8"))["okami.signed.exe"]["sha256"]
-    return exe.exists() and hashlib.sha256(exe.read_bytes()).hexdigest() == signed
+    encrypted = json.loads((ROOT / "config" / "hashes.json").read_text(encoding="utf-8"))["okami.exe"]["sha256"]
+    return exe.exists() and hashlib.sha256(exe.read_bytes()).hexdigest() == encrypted
 
 
 def matched_set(module):
