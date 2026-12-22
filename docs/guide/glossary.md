@@ -64,7 +64,7 @@ The script is `tools\s3link.py`; [../BUILD.md](../BUILD.md) explains more.
 Example: `LINK MAIN (clang): ok ... (unresolved 160)`.
 
 **Kept piece.** A part copied from your original `main.dll` that the play build still needs, because we have no
-replacement yet. Examples are the data of the audio and video library, and some tables and text of the game.
+replacement yet. Examples are the audio and video library, and some tables and text of the game.
 These parts are why you must never share a built `main.dll`.
 
 **Hollowed.** When our function replaces an original one, the original's bytes are emptied. The empty space is filled

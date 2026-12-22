@@ -83,8 +83,8 @@ stay on the game's own Display Settings page.
   the frame rate to 30, compare, and report what you saw.
 - The options menus open at the original speed.
 - Building the game needs a Windows PC (see [Building](#building)).
-- No macOS build. x86-64 only: the movie and sound code, and other parts still machine-translated from
-  the original, only run on x86.
+- No macOS build. x86-64 only: the movie and sound code comes from your copy of the game, and other
+  parts are still machine-translated from the original. Both only run on x86.
 - Frame rates above 60 Hz, frame interpolation and touch input are not supported.
 - Only one copy of OpenKami runs at a time.
 
@@ -116,15 +116,16 @@ the 1.2 release. A folder of the code (`src/main/readable/`) already holds funct
 structure.
 
 The original `main.dll` also contains two libraries that are not Capcom's: CRI Middleware's audio and video library and
-Microsoft's C++ runtime. Their code is not in this repository. The build translates them from your own `main.dll`
+Microsoft's C++ runtime. Their code is not in this repository. The CRI library stays as it is in your own `main.dll`;
+the build takes it from there. The Microsoft part is translated from your `main.dll` by the build
 (`tools/gen_library_code.py`). Replacing both with open code is planned: the Microsoft part in 1.1, the CRI part in 1.2
 with our own movie and sound players.
 
-The release packages contain no game files. What the program still needs from the original `main.dll` (tables, text, and
-about 250 very small functions that have not been rewritten yet) is left out and filled in from your own copy at the
-first start: on Windows into a `main.dll` next to the program, on Linux in memory. The packages do contain a compiled
-translation of the two libraries named above, because the game cannot start without them; see
-[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+The release packages contain no game files. What the program still needs from the original `main.dll` (tables, text, the
+CRI library, and about 250 very small functions that have not been rewritten yet) is left out and filled in from your own
+copy: on Windows at the first start, into a `main.dll` next to the program; on Linux at every start, in memory.
+The packages do contain a compiled translation of the Microsoft runtime functions named above, because the game cannot
+start without them; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Roadmap
 

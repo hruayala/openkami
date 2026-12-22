@@ -15,9 +15,10 @@ anything that belongs to someone else:
   `src/main` (`lifted`, `lifted_shadow`, and drafts in `auto`, `verified`, `fix` and `readable`) were translated from the
   original machine code by a tool. Capcom's rights in the original are not affected by OpenKami's license.
 - **CRI Middleware's audio and video library and Microsoft's Visual C++ runtime**, which the original `main.dll`
-  contains. The source repository does not include their code: the build translates it from the builder's own copy of
-  the game. The finished downloads do contain a compiled form of that translation, because the game cannot start
-  without it. All rights in those libraries stay with their owners.
+  contains. The source repository does not include their code. The CRI library is not in the finished downloads either:
+  OpenKami takes it from the player's own copy of the game when it starts. The Microsoft runtime functions are
+  translated by the build from the builder's own copy of the game. The finished downloads do contain a compiled form of
+  that translation, because the game cannot start without it. All rights in those libraries stay with their owners.
 
 **Additional permission under section 7 of the GNU GPL, version 3.** If you modify OpenKami, or any covered work, by
 linking or combining it with the files of Okami HD, with the libraries those files contain (CRI Middleware's libraries
@@ -134,5 +135,5 @@ Okami HD (`okami.exe`, `flower_kernel.dll`, `main.dll`, and `data_pc/`) is copyr
 also contains middleware libraries of CRI Middleware Co., Ltd. and Microsoft's Visual C++ runtime, which belong to
 their owners.
 No proprietary assets, decrypted files, keys, or program files of the game are stored in or distributed with OpenKami. Users supply
-their own legal copy locally via `tools/import_assets.py`. For the compiled translation in the finished downloads, see
-[What the License Covers](#what-the-license-covers).
+their own legal copy locally via `tools/import_assets.py`. For the compiled translation of Microsoft's runtime
+functions in the finished downloads, see [What the License Covers](#what-the-license-covers).
