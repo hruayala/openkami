@@ -1,0 +1,14 @@
+{
+ "_comment": "Functions of config/baseline.json that another release of the Visual C++ 2015 compiler translates a little differently. The baseline was made with 19.00.24210; 19.00.24247 is the 'MSVC v140' component of the current Visual Studio installer. check.py does not count them as lost with that compiler.",
+ "compilers": {
+  "19.00.24247": {
+   "KERNEL": [
+    "0x18001e620"
+   ],
+   "MAIN": [
+    "0x180169660",
+    "0x180231510"
+   ]
+  }
+ }
+}

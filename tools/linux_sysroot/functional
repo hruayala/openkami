@@ -1,0 +1,14 @@
+#pragma once
+namespace std {
+template <class Sig> class function;
+template <class R, class... Args>
+class function<R(Args...)> {
+    R (*fn_)(Args...) = nullptr;
+public:
+    function() = default;
+    function(R (*f)(Args...)) : fn_(f) {}
+    template <class F> function(F&&) : fn_(nullptr) {}
+    explicit operator bool() const { return fn_ != nullptr; }
+    R operator()(Args... a) const { return fn_(a...); }
+};
+}

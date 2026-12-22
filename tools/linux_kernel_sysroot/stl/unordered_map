@@ -1,0 +1,70 @@
+#pragma once
+#include <stddef.h>
+#include <utility>
+#include <vector>
+namespace std {
+template <class T> struct hash {
+    size_t operator()(const T& v) const noexcept { return (size_t)v; }
+};
+template <class T> struct equal_to {
+    bool operator()(const T& a, const T& b) const { return a == b; }
+};
+template <class K, class V, class H = hash<K>, class Eq = equal_to<K>, class Alloc = void>
+class unordered_map {
+    vector<pair<K, V>, Alloc> items_;
+    Eq eq_{};
+public:
+    typedef pair<K, V> value_type;
+    typedef value_type* iterator;
+    typedef const value_type* const_iterator;
+    size_t size() const { return items_.size(); }
+    bool empty() const { return items_.empty(); }
+    void clear() { items_.clear(); }
+    iterator begin() { return items_.begin(); }
+    iterator end() { return items_.end(); }
+    const_iterator begin() const { return items_.begin(); }
+    const_iterator end() const { return items_.end(); }
+    iterator find(const K& k) {
+        for (auto it = items_.begin(); it != items_.end(); ++it)
+            if (eq_(it->first, k)) return it;
+        return items_.end();
+    }
+    const_iterator find(const K& k) const {
+        for (auto it = items_.begin(); it != items_.end(); ++it)
+            if (eq_(it->first, k)) return it;
+        return items_.end();
+    }
+    V& operator[](const K& k) {
+        auto it = find(k);
+        if (it != end()) return it->second;
+        items_.push_back(pair<K, V>(k, V{}));
+        return items_.back().second;
+    }
+    template <class... Args>
+    pair<iterator, bool> emplace(const K& k, Args&&... args) {
+        auto it = find(k);
+        if (it != end()) return {it, false};
+        items_.push_back(pair<K, V>(k, V(static_cast<Args&&>(args)...)));
+        return {items_.end() - 1, true};
+    }
+    size_t erase(const K& k) {
+        for (size_t i = 0; i < items_.size(); ++i) {
+            if (eq_(items_[i].first, k)) {
+                items_[i] = move(items_.back());
+                items_.pop_back();
+                return 1;
+            }
+        }
+        return 0;
+    }
+    iterator erase(iterator it) {
+        size_t idx = (size_t)(it - items_.begin());
+        if (idx < items_.size()) {
+            items_[idx] = move(items_.back());
+            items_.pop_back();
+            return items_.begin() + idx;
+        }
+        return items_.end();
+    }
+};
+}

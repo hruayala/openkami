@@ -1,0 +1,21 @@
+[project]
+name = "openkami-tools"
+version = "0.0.0"
+description = "Tooling for the OpenKami matching decompilation (not the game itself)"
+requires-python = "==3.12.*"
+dependencies = [
+    "pefile",
+    "lief",
+    "capstone",
+    "iced-x86",
+    "pyghidra",
+    "reccmp @ git+https://github.com/isledecomp/reccmp@v0.1.7",
+    "numpy>=2.5.4",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+# PyGhidra is installed from the copy bundled with the local Ghidra install so versions always agree.
+pyghidra = { path = "ghidra/Ghidra/Features/PyGhidra/pypkg/dist/pyghidra-3.1.0-py3-none-any.whl" }

@@ -1,0 +1,7 @@
+# Annotations clang emits no function for, bound to a compiled function with the same behaviour (tools/compare.py
+# map_annotations, R13). Reviewed against the original's bytes: annotation name <TAB> target name <TAB> why.
+# ??_G X -> ??_E X needs no line here (general rule).
+??1cOption@@UEAA@XZ	??1cOptionBase@@UEAA@XZ	original 0x180145a40 = 0x180145a50: store vftable 0x1806727f0, ret
+??1cOptionCalibration@@UEAA@XZ	??1cOptionBase@@UEAA@XZ	original 0x180145a60 = 0x180145a50
+??1cOptionEx@@UEAA@XZ	??1cOptionBase@@UEAA@XZ	original 0x180145a70 = 0x180145a50
+??1?$Handler@XPEAX@hdlr@@UEAA@XZ	??1HandlerBase@hdlr@@UEAA@XZ	original 0x180131f00 = 0x180131f10: store vftable 0x180671bd0, ret

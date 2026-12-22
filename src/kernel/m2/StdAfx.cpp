@@ -1,0 +1,526 @@
+// The kernel's precompiled-header object (run #13): it includes every public header, so it emits all
+// the dllexport inline members (accessors, implicit copy/assignment, template instantiations) and the
+// linker keeps these copies, because this object precedes the users of most of the classes.
+// The file name is a guess; it only has to sort between m2/Platform.cpp and m2/Utility.cpp.
+#include "flower_api.h"
+#include "hx/Core.h"
+#include "hx/Endian.h"
+#include "hx/File.h"
+#include "hx/FileBMP.h"
+#include "hx/FileDDS.h"
+#include "hx/GXPacket.h"
+#include "hx/Math.h"
+#include "hx/Memory.h"
+#include "hx/Rect.h"
+#include "hx/RefCounter.h"
+#include "hx/Region.h"
+#include "hx/Singleton.h"
+#include "hx/Size.h"
+#include "hx/Storage.h"
+#include "hx/Stream.h"
+#include "hx/String.h"
+#include "hx/Texture.h"
+#include "hx/b32.h"
+#include "hx/render/Format.h"
+#include "hx/render/Types.h"
+#include "hx/sync/CriticalSection.h"
+#include "m2/LargeBitValue.h"
+#include "m2/Platform.h"
+#include "m2/System.h"
+#include "m2/Utility.h"
+#include "m2/input/ControllerManager.h"
+#include "m2/input/InputDevice.h"
+#include "m2/input/JoyActIdx.h"
+#include "m2/input/KeyBinding.h"
+#include "m2/input/KeyCode.h"
+#include "m2/json/JsonReader.h"
+#include "m2/render/Buffer.h"
+#include "m2/render/Context.h"
+#include "m2/render/Device.h"
+#include "m2/render/IResource.h"
+#include "m2/render/RenderBase.h"
+#include "m2/render/Sampler.h"
+#include "m2/render/Scaler.h"
+#include "m2/render/SwapChain.h"
+#include "m2/render/Texture.h"
+#include "m2/render/Texture2D.h"
+#include "m2/sync/SyncObject.h"
+#include "m2/system/ConfigManager.h"
+#include "wk/Math.h"
+#include "wk/OS.h"
+#include "wk/mem/Heap.h"
+#include "wk/mem/New.h"
+
+// The action bit set is exported with all its members (and its word bases).
+template class KERNEL_API m2::LargeBitElement<JOY_ACTIDX, 0>;
+template class KERNEL_API m2::LargeBitElement<JOY_ACTIDX, 1>;
+template class KERNEL_API m2::LargeBitElement<JOY_ACTIDX, 2>;
+template class KERNEL_API m2::LargeBitValue<JOY_ACTIDX, 121>;
+
+// Header-inline members emitted here (decorated names; generated from the export list).
+// FUNCTION: KERNEL 0x180016590 ??0?$KernelSingletonObject@VConfigManager@system@m2@@@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x1800165b0 ??0?$KernelSingletonObject@VControllerManager@input@m2@@@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x1800165d0 ??0?$KernelSingletonObject@VRender@system@m2@@@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x1800165f0 ??0?$KernelSingletonObject@VTextureLoadASyncManager@hx@@@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180016610 ??0?$KernelSingletonObject@VcSystemEvent@wk@@@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180016630 ??0?$KernelSingletonObject@VcSystemEvent@wk@@@hx@@QEAA@XZ
+// FUNCTION: KERNEL 0x180016660 ??0?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180016670 ??0?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAA@UAnd@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x180016680 ??0?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAA@UEmpty@LargeBitOperator@1@@Z
+// FUNCTION: KERNEL 0x180016690 ??0?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAA@UInvert@LargeBitOperator@1@AEBV01@@Z
+// FUNCTION: KERNEL 0x1800166a0 ??0?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAA@UOr@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x1800166b0 ??0?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAA@UXor@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x1800166c0 ??0?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAA@W4JOY_ACTIDX@@@Z
+// FUNCTION: KERNEL 0x1800166f0 ??0?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x180016700 ??0?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180016720 ??0?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAA@UAnd@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x180016740 ??0?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAA@UEmpty@LargeBitOperator@1@@Z
+// FUNCTION: KERNEL 0x180016750 ??0?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAA@UInvert@LargeBitOperator@1@AEBV01@@Z
+// FUNCTION: KERNEL 0x180016770 ??0?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAA@UOr@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x180016790 ??0?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAA@UXor@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x1800167b0 ??0?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAA@W4JOY_ACTIDX@@@Z
+// FUNCTION: KERNEL 0x180016810 ??0?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x180016820 ??0?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180016830 ??0?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAA@UAnd@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x180016840 ??0?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAA@UEmpty@LargeBitOperator@1@@Z
+// FUNCTION: KERNEL 0x180016850 ??0?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAA@UInvert@LargeBitOperator@1@AEBV01@@Z
+// FUNCTION: KERNEL 0x180016860 ??0?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAA@UOr@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x180016870 ??0?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAA@UXor@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x180016880 ??0?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAA@W4JOY_ACTIDX@@@Z
+// FUNCTION: KERNEL 0x180016890 ??0?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x1800168a0 ??0?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x1800168c0 ??0?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAA@UAnd@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x1800168e0 ??0?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAA@UEmpty@LargeBitOperator@1@@Z
+// FUNCTION: KERNEL 0x1800168f0 ??0?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAA@UInvert@LargeBitOperator@1@AEBV01@@Z
+// FUNCTION: KERNEL 0x180016910 ??0?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAA@UOr@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x180016930 ??0?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAA@UXor@LargeBitOperator@1@AEBV01@1@Z
+// FUNCTION: KERNEL 0x180016950 ??0?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAA@W4JOY_ACTIDX@@@Z
+// FUNCTION: KERNEL 0x1800169b0 ??0?$SingletonObject@VOSThreadCloseManager@wk@@@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x1800169d0 ??0?$SingletonObject@VOSThreadCloseManager@wk@@@hx@@QEAA@XZ
+// FUNCTION: KERNEL 0x180016af0 ??0BasicLockObject@sync@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180016b20 ??0Buffer@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180016b80 ??0ConfigManager@system@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180016c70 ??0Context@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180017140 ??0ControllerManager@input@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180017560 ??0Core@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180017590 ??0CriticalSection@sync@hx@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x1800175d0 ??0Desc@Sampler@render@m2@@QEAA@AEBU0123@@Z
+// FUNCTION: KERNEL 0x180017630 ??0Device@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x1800177c0 ??0EventLockObject@sync@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x1800177e0 ??0Header@FileDDS@hx@@QEAA@XZ
+// FUNCTION: KERNEL 0x1800177f0 ??0HeaderDXT10@FileDDS@hx@@QEAA@XZ
+// FUNCTION: KERNEL 0x180017800 ??0IResource@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180017830 ??0IResource@render@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x180017860 ??0InputDevice@input@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180017d90 ??0Matrix44@math@hx@@QEAA@AEBUMatrix@2@@Z
+// FUNCTION: KERNEL 0x180017e10 ??0Matrix44@math@hx@@QEAA@MMMMMMMMMMMMMMMM@Z
+// FUNCTION: KERNEL 0x180017ee0 ??0OSThreadCloseManager@wk@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180017fb0 ??0OSTick@wk@@QEAA@T_LARGE_INTEGER@@@Z
+// FUNCTION: KERNEL 0x180017fc0 ??0OSTick@wk@@QEAA@_K@Z
+// FUNCTION: KERNEL 0x180017fd0 ??0PixelFormat@FileDDS@hx@@QEAA@XZ
+// FUNCTION: KERNEL 0x180017fe0 ??0RefCounter@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180018000 ??0Render@system@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018020 ??0RenderBase@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018050 ??0Sampler@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x1800180e0 ??0Scaler@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018110 ??0SpinLockObject@sync@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018130 ??0StagePS@Context@render@m2@@QEAA@AEBV0123@@Z
+// FUNCTION: KERNEL 0x1800184d0 ??0Stream@hx@@QEAA@$$QEAV01@@Z
+// FUNCTION: KERNEL 0x180018500 ??0Stream@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180018530 ??0StreamBuffer@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180018580 ??0StreamFile@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x1800185c0 ??0SwapChain@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018640 ??0SyncObject@sync@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018660 ??0SyncObject@sync@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018680 ??0Texture2D@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018730 ??0Texture@hx@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018750 ??0Texture@render@m2@@QEAA@$$QEAV012@@Z
+// FUNCTION: KERNEL 0x180018790 ??0Texture@render@m2@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x1800187d0 ??0Texture@render@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018800 ??0TextureLoadASyncManager@hx@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x1800188d0 ??0b32@hx@@QEAA@AEBUb32_@1@@Z
+// FUNCTION: KERNEL 0x1800188e0 ??0cDefiniteHeap@mem@wk@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018940 ??0cDefiniteHeap@mem@wk@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018990 ??0cHeap@mem@wk@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018af0 ??0cHeapExpandable@mem@wk@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018b40 ??0cHeapExpandable@mem@wk@@QEAA@I@Z
+// FUNCTION: KERNEL 0x180018be0 ??0cHeapExtended@mem@wk@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018c40 ??0cHeapExtended@mem@wk@@QEAA@I@Z
+// FUNCTION: KERNEL 0x180018ce0 ??0cSystemEvent@wk@@QEAA@AEBV01@@Z
+// FUNCTION: KERNEL 0x180018d00 ??0cSystemEvent@wk@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018d20 ??0cVec@math@wk@@QEAA@AEBT__m128@@@Z
+// FUNCTION: KERNEL 0x180018d30 ??0cVec@math@wk@@QEAA@AEBUsVec@12@@Z
+// FUNCTION: KERNEL 0x180018d60 ??0cVec@math@wk@@QEAA@AEBV012@@Z
+// FUNCTION: KERNEL 0x180018d90 ??0cVec@math@wk@@QEAA@QEBM@Z
+// FUNCTION: KERNEL 0x180018da0 ??0cVec@math@wk@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018de0 ??1?$KernelSingletonObject@VConfigManager@system@m2@@@hx@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018df0 ??1?$KernelSingletonObject@VControllerManager@input@m2@@@hx@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018e00 ??1?$KernelSingletonObject@VRender@system@m2@@@hx@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018e10 ??1?$KernelSingletonObject@VcSystemEvent@wk@@@hx@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018e20 ??1?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018e30 ??1?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018e40 ??1?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018e50 ??1?$SingletonObject@VOSThreadCloseManager@wk@@@hx@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018e60 ??1IResource@render@m2@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018e70 ??1InputDevice@input@m2@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018e80 ??1Region@hx@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018e90 ??1StageRS@Context@render@m2@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018ea0 ??1SyncObject@sync@m2@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018eb0 ??1Texture@hx@@QEAA@XZ
+// FUNCTION: KERNEL 0x180018ed0 ??1Texture@render@m2@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018ee0 ??1cDefiniteHeap@mem@wk@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018ef0 ??1cHeapExpandable@mem@wk@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018f10 ??1cHeapExtended@mem@wk@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018f30 ??1cSystemEvent@wk@@UEAA@XZ
+// FUNCTION: KERNEL 0x180018f40 ??4?$KernelSingletonObject@VConfigManager@system@m2@@@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180018f50 ??4?$KernelSingletonObject@VControllerManager@input@m2@@@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180018f60 ??4?$KernelSingletonObject@VRender@system@m2@@@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180018f70 ??4?$KernelSingletonObject@VTextureLoadASyncManager@hx@@@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180018f80 ??4?$KernelSingletonObject@VcSystemEvent@wk@@@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180018f90 ??4?$LE@G@endian@hx@@QEAAAEAU012@$$QEAU012@@Z
+// FUNCTION: KERNEL 0x180018fa0 ??4?$LE@G@endian@hx@@QEAAAEAU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x180018fb0 ??4?$LE@H@endian@hx@@QEAAAEAU012@$$QEAU012@@Z
+// FUNCTION: KERNEL 0x180018fc0 ??4?$LE@H@endian@hx@@QEAAAEAU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x180018fd0 ??4?$LE@I@endian@hx@@QEAAAEAU012@$$QEAU012@@Z
+// FUNCTION: KERNEL 0x180018fe0 ??4?$LE@I@endian@hx@@QEAAAEAU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x180019010 ??4?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180019020 ??4?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180019040 ??4?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180019050 ??4?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180019070 ??4?$SingletonObject@VOSThreadCloseManager@wk@@@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180019200 ??4Buffer@render@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x180019240 ??4ConfigManager@system@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x1800192c0 ??4ControllerManager@input@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x180019610 ??4Core@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180019620 ??4CriticalSection@sync@hx@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x180019650 ??4CursorData@input@m2@@QEAAAEAU012@$$QEAU012@@Z
+// FUNCTION: KERNEL 0x180019670 ??4CursorData@input@m2@@QEAAAEAU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x180019690 ??4Desc@Sampler@render@m2@@QEAAAEAU0123@AEBU0123@@Z
+// FUNCTION: KERNEL 0x1800196e0 ??4Device@render@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x180019890 ??4FileBMP@hx@@QEAAAEAV01@$$QEAV01@@Z
+// FUNCTION: KERNEL 0x1800198e0 ??4FileBMP@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180019920 ??4FileDDS@hx@@QEAAAEAV01@$$QEAV01@@Z
+// FUNCTION: KERNEL 0x180019940 ??4FileDDS@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180019950 ??4GXPacket@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x180019a20 ??4Header@FileDDS@hx@@QEAAAEAU012@$$QEAU012@@Z
+// FUNCTION: KERNEL 0x180019ae0 ??4Header@FileDDS@hx@@QEAAAEAU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x180019b40 ??4HeaderDXT10@FileDDS@hx@@QEAAAEAU012@$$QEAU012@@Z
+// FUNCTION: KERNEL 0x180019b70 ??4HeaderDXT10@FileDDS@hx@@QEAAAEAU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x180019b90 ??4IResource@render@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x180019bb0 ??4InputDevice@input@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a0e0 ??4InputDeviceInfo@input@m2@@QEAAAEAU012@$$QEAU012@@Z
+// FUNCTION: KERNEL 0x18001a110 ??4InputDeviceInfo@input@m2@@QEAAAEAU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x18001a130 ??4Matrix44@math@hx@@QEAAAEAU012@$$QEAU012@@Z
+// FUNCTION: KERNEL 0x18001a160 ??4Matrix44@math@hx@@QEAAAEAU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x18001a190 ??4Matrix@hx@@QEAAAEAU01@$$QEAU01@@Z
+// FUNCTION: KERNEL 0x18001a1c0 ??4Matrix@hx@@QEAAAEAU01@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001a1f0 ??4OSThread@wk@@QEAAAEAU01@$$QEAU01@@Z
+// FUNCTION: KERNEL 0x18001a240 ??4OSThread@wk@@QEAAAEAU01@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001a270 ??4OSThreadCloseManager@wk@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001a2d0 ??4OSThreadLink@wk@@QEAAAEAU01@$$QEAU01@@Z
+// FUNCTION: KERNEL 0x18001a2f0 ??4OSThreadLink@wk@@QEAAAEAU01@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001a300 ??4OSTick@wk@@QEAAAEAU01@$$QEAU01@@Z
+// FUNCTION: KERNEL 0x18001a310 ??4OSTick@wk@@QEAAAEAU01@AEBT_LARGE_INTEGER@@@Z
+// FUNCTION: KERNEL 0x18001a320 ??4OSTick@wk@@QEAAAEAU01@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001a330 ??4OSTick@wk@@QEAAAEAU01@AEB_K@Z
+// FUNCTION: KERNEL 0x18001a340 ??4PixelFormat@FileDDS@hx@@QEAAAEAU012@$$QEAU012@@Z
+// FUNCTION: KERNEL 0x18001a380 ??4PixelFormat@FileDDS@hx@@QEAAAEAU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x18001a3a0 ??4RefCounter@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001a3b0 ??4Region@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001a3d0 ??4Render@system@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a3e0 ??4RenderBase@render@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a3f0 ??4Sampler@render@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a460 ??4Scaler@render@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a470 ??4Size@hx@@QEAAAEAU01@$$QEAU01@@Z
+// FUNCTION: KERNEL 0x18001a490 ??4Size@hx@@QEAAAEAU01@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001a4a0 ??4SpinLockObject@sync@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a4b0 ??4Stream@hx@@QEAAAEAV01@$$QEAV01@@Z
+// FUNCTION: KERNEL 0x18001a4c0 ??4Stream@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001a4d0 ??4StreamBuffer@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001a510 ??4StreamFile@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001a530 ??4SwapChain@render@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a580 ??4SyncObject@sync@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a590 ??4Texture2D@render@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a620 ??4Texture@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001a640 ??4Texture@render@m2@@QEAAAEAV012@$$QEAV012@@Z
+// FUNCTION: KERNEL 0x18001a660 ??4Texture@render@m2@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a680 ??4TextureLoadASyncManager@hx@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001a740 ??4Vector3@hx@@QEAAAEAU01@$$QEAU01@@Z
+// FUNCTION: KERNEL 0x18001a760 ??4Vector3@hx@@QEAAAEAU01@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001a770 ??4Vector4@hx@@QEAAAEAU01@$$QEAU01@@Z
+// FUNCTION: KERNEL 0x18001a790 ??4Vector4@hx@@QEAAAEAU01@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001a7a0 ??4b32@hx@@QEAAAEAU01@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001a7b0 ??4cDefiniteHeap@mem@wk@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a810 ??4cHeap@mem@wk@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a920 ??4cHeapCommon@mem@wk@@QEAAAEAV012@$$QEAV012@@Z
+// FUNCTION: KERNEL 0x18001a930 ??4cHeapCommon@mem@wk@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a940 ??4cMatrix@math@wk@@QEAAAEAV012@$$QEAV012@@Z
+// FUNCTION: KERNEL 0x18001a970 ??4cMatrix@math@wk@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a9a0 ??4cSystemEvent@wk@@QEAAAEAV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001a9b0 ??4cVec@math@wk@@QEAAAEAV012@AEBUsVec@12@@Z
+// FUNCTION: KERNEL 0x18001a9d0 ??4cVec@math@wk@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001a9f0 ??7?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEBA_NXZ
+// FUNCTION: KERNEL 0x18001aa10 ??8?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEBA_NAEBV01@@Z
+// FUNCTION: KERNEL 0x18001aa20 ??8?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEBA_NAEBV01@@Z
+// FUNCTION: KERNEL 0x18001aa40 ??8?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEBA_NAEBV01@@Z
+// FUNCTION: KERNEL 0x18001aa50 ??8?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEBA_NAEBV01@@Z
+// FUNCTION: KERNEL 0x18001aa70 ??8Size@hx@@QEAA?AUb32@1@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001aaa0 ??8cVec@math@wk@@QEBA_NAEBV012@@Z
+// FUNCTION: KERNEL 0x18001aaf0 ??9?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEBA_NAEBV01@@Z
+// FUNCTION: KERNEL 0x18001ab00 ??9?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEBA_NAEBV01@@Z
+// FUNCTION: KERNEL 0x18001ab20 ??9?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEBA_NAEBV01@@Z
+// FUNCTION: KERNEL 0x18001ab30 ??9?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEBA_NAEBV01@@Z
+// FUNCTION: KERNEL 0x18001ab50 ??9cVec@math@wk@@QEBA_NAEBV012@@Z
+// FUNCTION: KERNEL 0x18001aba0 ??A?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAAAEA_K_K@Z
+// FUNCTION: KERNEL 0x18001abd0 ??A?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEBAAEB_K_K@Z
+// FUNCTION: KERNEL 0x18001abf0 ??A?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAAAEA_K_K@Z
+// FUNCTION: KERNEL 0x18001ac30 ??A?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEBAAEB_K_K@Z
+// FUNCTION: KERNEL 0x18001ac60 ??A?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAAAEA_K_K@Z
+// FUNCTION: KERNEL 0x18001ac80 ??A?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEBAAEB_K_K@Z
+// FUNCTION: KERNEL 0x18001ac90 ??A?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAAAEA_K_K@Z
+// FUNCTION: KERNEL 0x18001acd0 ??A?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEBAAEB_K_K@Z
+// FUNCTION: KERNEL 0x18001ad00 ??B?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEBA_NXZ
+// FUNCTION: KERNEL 0x18001ad20 ??BOSTick@wk@@QEBA?AT_LARGE_INTEGER@@XZ
+// FUNCTION: KERNEL 0x18001ad30 ??BOSTick@wk@@QEBA_KXZ
+// FUNCTION: KERNEL 0x18001ad40 ??BcVec@math@wk@@QEAAAEAY03MXZ
+// FUNCTION: KERNEL 0x18001ad50 ??DcVec@math@wk@@QEBA?AV012@AEBVcMatrix@12@@Z
+// FUNCTION: KERNEL 0x18001adf0 ??DcVec@math@wk@@QEBA?AV012@M@Z
+// FUNCTION: KERNEL 0x18001ae40 ??GCursorData@input@m2@@QEBA?AU012@AEBU012@@Z
+// FUNCTION: KERNEL 0x18001ae70 ??GOSTick@wk@@QEBA?AU01@AEBH@Z
+// FUNCTION: KERNEL 0x18001ae90 ??GOSTick@wk@@QEBA?AU01@AEBI@Z
+// FUNCTION: KERNEL 0x18001aeb0 ??GOSTick@wk@@QEBA?AU01@AEB_J@Z
+// FUNCTION: KERNEL 0x18001aec0 ??GOSTick@wk@@QEBA?AU01@AEB_K@Z
+// FUNCTION: KERNEL 0x18001aed0 ??GcVec@math@wk@@QEBA?AV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001af20 ??HVector3@hx@@QEBA?AU01@AEBU01@@Z
+// FUNCTION: KERNEL 0x18001af70 ??HcVec@math@wk@@QEBA?AV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001afc0 ??KcVec@math@wk@@QEBA?AV012@M@Z
+// FUNCTION: KERNEL 0x18001b020 ??XcVec@math@wk@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001b060 ??XcVec@math@wk@@QEAAAEAV012@AEBVcMatrix@12@@Z
+// FUNCTION: KERNEL 0x18001b080 ??XcVec@math@wk@@QEAAAEAV012@M@Z
+// FUNCTION: KERNEL 0x18001b0c0 ??YcVec@math@wk@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001b100 ??YcVec@math@wk@@QEAAAEAV012@M@Z
+// FUNCTION: KERNEL 0x18001b170 ??ZcVec@math@wk@@QEAAAEAV012@AEBV012@@Z
+// FUNCTION: KERNEL 0x18001b1a0 ??ZcVec@math@wk@@QEAAAEAV012@M@Z
+// FUNCTION: KERNEL 0x18001b1f0 ??_0cVec@math@wk@@QEAAAEAV012@M@Z
+// FUNCTION: KERNEL 0x18001b240 ??_4?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b250 ??_4?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b270 ??_4?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b280 ??_4?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b2a0 ??_5?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b2b0 ??_5?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b2d0 ??_5?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b2e0 ??_5?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b300 ??_6?$LargeBitElement@W4JOY_ACTIDX@@$00@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b310 ??_6?$LargeBitElement@W4JOY_ACTIDX@@$01@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b330 ??_6?$LargeBitElement@W4JOY_ACTIDX@@$0A@@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001b340 ??_6?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@m2@@QEAAAEBV01@AEBV01@@Z
+// FUNCTION: KERNEL 0x18001c810 ??_FEventLockObject@sync@m2@@QEAAXXZ
+// FUNCTION: KERNEL 0x18001c820 ??_FFileBMP@hx@@QEAAXXZ
+// FUNCTION: KERNEL 0x18001c830 ??_FFileDDS@hx@@QEAAXXZ
+// FUNCTION: KERNEL 0x18001c840 ??_FStreamBuffer@hx@@QEAAXXZ
+// FUNCTION: KERNEL 0x18001d330 ?Add@cVec@math@wk@@SAXAEAV123@AEBV123@1@Z
+// FUNCTION: KERNEL 0x18001d340 ?AddXYZ@cVec@math@wk@@SAXAEAV123@AEBV123@1@Z
+// FUNCTION: KERNEL 0x18001d370 ?Cross@cVec@math@wk@@SAXAEAV123@AEBV123@1@Z
+// FUNCTION: KERNEL 0x18001d3b0 ?Divide@cVec@math@wk@@SAXAEAV123@AEBV123@1@Z
+// FUNCTION: KERNEL 0x18001d3c0 ?DivideXYZ@cVec@math@wk@@SAXAEAV123@AEBV123@1@Z
+// FUNCTION: KERNEL 0x18001d3f0 ?Dot@cVec@math@wk@@SAMAEBV123@0@Z
+// FUNCTION: KERNEL 0x18001d420 ?DotSame@cVec@math@wk@@SAMAEBV123@@Z
+// FUNCTION: KERNEL 0x18001d450 ?FtoI@cVec@math@wk@@SAXAEAV123@AEBV123@@Z
+// FUNCTION: KERNEL 0x18001d480 ?GetActionSetHandle@ControllerManager@input@m2@@QEBA_KW4ActionSet@23@@Z
+// FUNCTION: KERNEL 0x18001d490 ?GetAnalogActionHandle@ControllerManager@input@m2@@QEBA_KW4AnalogAction@23@@Z
+// FUNCTION: KERNEL 0x18001d4a0 ?GetD3DResource@Buffer@render@m2@@UEBAPEAUID3D11Resource@@XZ
+// FUNCTION: KERNEL 0x18001d4b0 ?GetD3DResource@Texture2D@render@m2@@UEBAPEAUID3D11Resource@@XZ
+// FUNCTION: KERNEL 0x18001d4c0 ?GetD3DResource@Texture@render@m2@@UEBAPEAUID3D11Resource@@XZ
+// FUNCTION: KERNEL 0x18001d4d0 ?GetDS4TouchPadScaleX@ControllerManager@input@m2@@QEBAMXZ
+// FUNCTION: KERNEL 0x18001d4e0 ?GetDS4TouchPadScaleY@ControllerManager@input@m2@@QEBAMXZ
+// FUNCTION: KERNEL 0x18001d4f0 ?GetDeviceFlag@InputDevice@input@m2@@UEBA?AW4M2_PAD_DEVICE_FLAG@23@XZ
+// FUNCTION: KERNEL 0x18001d500 ?GetDeviceType@InputDevice@input@m2@@UEBA?AW4M2_PAD_DEVICE_TYPE@23@XZ
+// FUNCTION: KERNEL 0x18001d510 ?GetDigitalActionHandle@ControllerManager@input@m2@@QEBA_KW4DigitalAction@23@@Z
+// FUNCTION: KERNEL 0x18001d520 ?GetDistance@cVec@math@wk@@SAMAEBV123@0@Z
+// FUNCTION: KERNEL 0x18001d550 ?GetDistanceXZ@cVec@math@wk@@SAMAEBV123@0@Z
+// FUNCTION: KERNEL 0x18001d580 ?GetIdentity@cVec@math@wk@@SAPEBUsVec@23@XZ
+// FUNCTION: KERNEL 0x18001d590 ?GetInputDeviceMethod@InputDevice@input@m2@@UEBA?AW4InputDeviceMethod@23@XZ
+// FUNCTION: KERNEL 0x18001d5a0 ?GetLength@cVec@math@wk@@SAMAEBV123@@Z
+// FUNCTION: KERNEL 0x18001d5d0 ?GetLengthXZ@cVec@math@wk@@SAMAEBV123@@Z
+// FUNCTION: KERNEL 0x18001d5f0 ?GetMargedOld@InputDevice@input@m2@@QEBA?AV?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@3@XZ
+// FUNCTION: KERNEL 0x18001d610 ?GetMargedOn@InputDevice@input@m2@@QEBA?AV?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@3@XZ
+// FUNCTION: KERNEL 0x18001d630 ?GetMargedPadData@InputDevice@input@m2@@QEBAAEBUM2PadData@23@XZ
+// FUNCTION: KERNEL 0x18001d640 ?GetMargedPush@InputDevice@input@m2@@QEBA?AV?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@3@XZ
+// FUNCTION: KERNEL 0x18001d660 ?GetMargedRelease@InputDevice@input@m2@@QEBA?AV?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@3@XZ
+// FUNCTION: KERNEL 0x18001d680 ?GetOld@InputDevice@input@m2@@QEBA?AV?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@3@XZ
+// FUNCTION: KERNEL 0x18001d6a0 ?GetOldActionData@InputDevice@input@m2@@QEBA?AV?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@3@XZ
+// FUNCTION: KERNEL 0x18001d6c0 ?GetOn@InputDevice@input@m2@@QEBA?AV?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@3@XZ
+// FUNCTION: KERNEL 0x18001d6e0 ?GetOtherTouchPadScaleX@ControllerManager@input@m2@@QEBAMXZ
+// FUNCTION: KERNEL 0x18001d6f0 ?GetOtherTouchPadScaleY@ControllerManager@input@m2@@QEBAMXZ
+// FUNCTION: KERNEL 0x18001d700 ?GetPadData@InputDevice@input@m2@@QEBAAEBUM2PadData@23@XZ
+// FUNCTION: KERNEL 0x18001d710 ?GetProduct@InputDevice@input@m2@@QEBA?AW4M2_PAD_PRODUCT@23@XZ
+// FUNCTION: KERNEL 0x18001d720 ?GetPush@InputDevice@input@m2@@QEBA?AV?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@3@XZ
+// FUNCTION: KERNEL 0x18001d740 ?GetRelease@InputDevice@input@m2@@QEBA?AV?$LargeBitValue@W4JOY_ACTIDX@@$0HJ@@3@XZ
+// FUNCTION: KERNEL 0x18001d760 ?GetSquareDistance@cVec@math@wk@@SAMAEBV123@0@Z
+// FUNCTION: KERNEL 0x18001d790 ?GetSquareDistanceXZ@cVec@math@wk@@SAMAEBV123@0@Z
+// FUNCTION: KERNEL 0x18001d7b0 ?GetSquareLength@cVec@math@wk@@SAMAEBV123@@Z
+// FUNCTION: KERNEL 0x18001d7e0 ?GetSquareLengthXZ@cVec@math@wk@@SAMAEBV123@@Z
+// FUNCTION: KERNEL 0x18001d800 ?GetUID@InputDevice@input@m2@@QEBAHXZ
+// FUNCTION: KERNEL 0x18001d810 ?Identity@cVec@math@wk@@SAXAEAV123@@Z
+// FUNCTION: KERNEL 0x18001d830 ?ItoF@cVec@math@wk@@SAXAEAV123@AEBV123@@Z
+// FUNCTION: KERNEL 0x18001d870 ?MakeScaling@cMatrix@math@wk@@SAXAEAV123@AEBVcVec@23@@Z
+// FUNCTION: KERNEL 0x18001d8b0 ?MakeTrans@cMatrix@math@wk@@SAXAEAV123@AEBVcVec@23@@Z
+// FUNCTION: KERNEL 0x18001d8f0 ?MemClearHeap@mem@wk@@YAXAEAVcHeap@12@@Z
+// FUNCTION: KERNEL 0x18001d900 ?Multiply@cVec@math@wk@@SAXAEAV123@AEBV123@1@Z
+// FUNCTION: KERNEL 0x18001d910 ?MultiplyXYZ@cVec@math@wk@@SAXAEAV123@AEBV123@1@Z
+// FUNCTION: KERNEL 0x18001d940 ?Normalize4@cVec@math@wk@@SAXAEAV123@AEBV123@@Z
+// FUNCTION: KERNEL 0x18001d9c0 ?Normalize@cVec@math@wk@@SAXAEAV123@AEBV123@@Z
+// FUNCTION: KERNEL 0x18001daa0 ?Scale@cVec@math@wk@@SAXAEAV123@AEBV123@M@Z
+// FUNCTION: KERNEL 0x18001dac0 ?ScaleXYZ@cVec@math@wk@@SAXAEAV123@AEBV123@M@Z
+// FUNCTION: KERNEL 0x18001daf0 ?SetLength@cVec@math@wk@@SAXAEAV123@AEBV123@M@Z
+// FUNCTION: KERNEL 0x18001dbe0 ?SetTrans@cMatrix@math@wk@@SAXAEAV123@AEBVcVec@23@@Z
+// FUNCTION: KERNEL 0x18001dc00 ?Subtract@cVec@math@wk@@SAXAEAV123@AEBV123@1@Z
+// FUNCTION: KERNEL 0x18001dc10 ?SubtractXYZ@cVec@math@wk@@SAXAEAV123@AEBV123@1@Z
+// FUNCTION: KERNEL 0x18001dcc0 ?_MemoryFree@mem@wk@@YAXPEAX@Z
+// FUNCTION: KERNEL 0x18001dce0 ?_MemoryFreeHeap@mem@wk@@YAXPEAXAEAVcHeap@12@@Z
+// FUNCTION: KERNEL 0x18001dd00 ?_MemoryRealloc@mem@wk@@YAPEAXPEAXIIAEAVcHeap@12@@Z
+// FUNCTION: KERNEL 0x18001dd20 ?addCount@Texture@hx@@QEAAXXZ
+// FUNCTION: KERNEL 0x18001ddd0 ?crossProduct@cVec@math@wk@@SA?AV123@AEBV123@0@Z
+// FUNCTION: KERNEL 0x18001dec0 ?dotProduct@cVec@math@wk@@SAMAEBV123@0@Z
+// FUNCTION: KERNEL 0x18001def0 ?freeFromHeap@cHeap@mem@wk@@SAXPEAX@Z
+// FUNCTION: KERNEL 0x18001df10 ?getAllowQualityDecayLevel@Texture2D@render@m2@@QEBAHXZ
+// FUNCTION: KERNEL 0x18001df20 ?getAlphaKill@Texture2D@render@m2@@QEBA?AUb32@hx@@XZ
+// FUNCTION: KERNEL 0x18001df30 ?getArea@Region@hx@@QEAAHXZ
+// FUNCTION: KERNEL 0x18001df40 ?getBackColor@GXPacket@hx@@QEBAIXZ
+// FUNCTION: KERNEL 0x18001df50 ?getBufferDataType@Buffer@render@m2@@UEBA?AW4BUFFER_DATA_TYPE@@XZ
+// FUNCTION: KERNEL 0x18001df60 ?getBufferSize@StreamBuffer@hx@@QEBA_KXZ
+// FUNCTION: KERNEL 0x18001df70 ?getCurrentRenderTarget@GXPacket@hx@@QEBA?AW4RENDER_TARGET@12@XZ
+// FUNCTION: KERNEL 0x18001df80 ?getCurrentVertexBufferIndex@GXPacket@hx@@QEBAIXZ
+// FUNCTION: KERNEL 0x18001df90 ?getD3DDepthStencilView@Texture2D@render@m2@@QEBAPEAUID3D11DepthStencilView@@XZ
+// FUNCTION: KERNEL 0x18001dfa0 ?getD3DPlacementBuffer@Buffer@render@m2@@UEBAXPEAPEAUID3D11Buffer@@PEAPEAX@Z
+// FUNCTION: KERNEL 0x18001dfb0 ?getD3DRenderTargetView@Texture2D@render@m2@@QEBAPEAUID3D11RenderTargetView@@XZ
+// FUNCTION: KERNEL 0x18001dfc0 ?getD3DShaderResourceView@Texture2D@render@m2@@QEBAPEAUID3D11ShaderResourceView@@XZ
+// FUNCTION: KERNEL 0x18001dfd0 ?getD3DTexture2D@Texture2D@render@m2@@QEBAPEAUID3D11Texture2D@@XZ
+// FUNCTION: KERNEL 0x18001dfe0 ?getFreeSizeHDDKB@Region@hx@@QEAAHXZ
+// FUNCTION: KERNEL 0x18001dff0 ?getHeapAddr@cDefiniteHeap@mem@wk@@QEAAPEAXXZ
+// FUNCTION: KERNEL 0x18001e000 ?getHeapAddr@cHeap@mem@wk@@QEBAPEAXXZ
+// FUNCTION: KERNEL 0x18001e010 ?getHeapPtr@cHeap@mem@wk@@SAPEAV123@PEAX@Z
+// FUNCTION: KERNEL 0x18001e020 ?getHeapType@cHeapCommon@mem@wk@@QEBA?AW4eType@123@XZ
+// FUNCTION: KERNEL 0x18001e030 ?getMappedD3DContext@IResource@render@m2@@QEBAPEAUID3D11DeviceContext@@XZ
+// FUNCTION: KERNEL 0x18001e040 ?getModelInvProjectionMatrix@GXPacket@hx@@QEAAPEAUMatrix44@math@2@XZ
+// FUNCTION: KERNEL 0x18001e050 ?getModelLocalWorldMatrix@GXPacket@hx@@QEAAPEAUMatrix44@math@2@XZ
+// FUNCTION: KERNEL 0x18001e060 ?getModelViewProjectionMatrix@GXPacket@hx@@QEAAPEAUMatrix44@math@2@XZ
+// FUNCTION: KERNEL 0x18001e070 ?getMultiSampleMode@GXPacket@hx@@QEBA?AW4ERESOLVE_MODE@12@XZ
+// FUNCTION: KERNEL 0x18001e080 ?getParentDevice@Context@render@m2@@QEBAPEBVDevice@23@XZ
+// FUNCTION: KERNEL 0x18001e090 ?getResolveMultiSample@GXPacket@hx@@QEBAIXZ
+// FUNCTION: KERNEL 0x18001e0a0 ?getRevision@Region@hx@@QEAAHXZ
+// FUNCTION: KERNEL 0x18001e0b0 ?getSalesMarket@Region@hx@@QEAAHXZ
+// FUNCTION: KERNEL 0x18001e0c0 ?getSingletonInstance@?$SingletonObject@VOSThreadCloseManager@wk@@@hx@@SAPEAVOSThreadCloseManager@wk@@XZ
+// FUNCTION: KERNEL 0x18001e170 ?getSingletonInstance@Region@hx@@SAPEAV12@XZ
+// FUNCTION: KERNEL 0x18001e180 ?getSwapCount@GXPacket@hx@@QEBAIXZ
+// FUNCTION: KERNEL 0x18001e190 ?isBindErrorEnable@Region@hx@@QEAA_NXZ
+// FUNCTION: KERNEL 0x18001e1a0 ?isDebug@Region@hx@@QEAA_NXZ
+// FUNCTION: KERNEL 0x18001e1b0 ?isDecodeSerial@Region@hx@@QEAA_NXZ
+// FUNCTION: KERNEL 0x18001e1c0 ?isDrawSkip@Device@render@m2@@QEBA_NXZ
+// FUNCTION: KERNEL 0x18001e1d0 ?isInitialize@Texture@hx@@QEBA_NXZ
+// FUNCTION: KERNEL 0x18001e1e0 ?isMenuEnable@Region@hx@@QEAA_NXZ
+// FUNCTION: KERNEL 0x18001e1f0 ?isReductionBuffer@GXPacket@hx@@QEBA_NXZ
+// FUNCTION: KERNEL 0x18001e200 ?isTrophyEnable@Region@hx@@QEAA_NXZ
+// FUNCTION: KERNEL 0x18001e210 ?isValid@Texture@hx@@QEBA_NXZ
+// FUNCTION: KERNEL 0x18001e220 ?isValid@cHeap@mem@wk@@QEBA_NXZ
+// FUNCTION: KERNEL 0x18001e230 ?isVisibleRevision@Region@hx@@QEAA_NXZ
+// FUNCTION: KERNEL 0x18001e240 ?isWideMonitor@GXPacket@hx@@QEBA_NXZ
+// FUNCTION: KERNEL 0x18001e250 ?magnitude@cVec@math@wk@@QEBAMXZ
+// FUNCTION: KERNEL 0x18001e280 ?normalize@cVec@math@wk@@QEBA?AV123@XZ
+// FUNCTION: KERNEL 0x18001e2c0 ?onPostDraw@Buffer@render@m2@@UEAAXXZ
+// FUNCTION: KERNEL 0x18001e2d0 ?onPostExecuteCommandList@Buffer@render@m2@@UEAAXPEAVContext@23@@Z
+// FUNCTION: KERNEL 0x18001e2e0 ?onPreDraw@Buffer@render@m2@@UEAAXXZ
+// FUNCTION: KERNEL 0x18001e2f0 ?onSetBufferGpu@Buffer@render@m2@@UEAAXXZ
+// FUNCTION: KERNEL 0x18001e300 ?releaseTextureBuffer@GXPacket@hx@@QEAAXPEAVTexture2D@render@m2@@@Z
+// FUNCTION: KERNEL 0x18001e330 ?remove@cSystemEvent@wk@@QEAAXH@Z
+// FUNCTION: KERNEL 0x18001e340 ?setArea@Region@hx@@QEAAXH@Z
+// FUNCTION: KERNEL 0x18001e350 ?setBackColor@GXPacket@hx@@QEAAXI@Z
+// FUNCTION: KERNEL 0x18001e360 ?setCurrentVertexBufferIndex@GXPacket@hx@@QEAAXI@Z
+// FUNCTION: KERNEL 0x18001e370 ?setDepthStencil@GXPacket@hx@@QEAAXPEAVTexture2D@render@m2@@@Z
+// FUNCTION: KERNEL 0x18001e380 ?setDepthStencilID@GXPacket@hx@@QEAAXW4DEPTHRENDER_TARGET@12@@Z
+// FUNCTION: KERNEL 0x18001e3a0 ?setFrameTexture@Texture@hx@@QEAAXI@Z
+// FUNCTION: KERNEL 0x18001e3b0 ?setFreeSizeHDDKB@Region@hx@@QEAAXH@Z
+// FUNCTION: KERNEL 0x18001e3c0 ?setInvProjectionMatrix@GXPacket@hx@@QEAAXAEBUMatrix44@math@2@@Z
+// FUNCTION: KERNEL 0x18001e400 ?setLocalWorldMatrix@GXPacket@hx@@QEAAXAEBUMatrix44@math@2@@Z
+// FUNCTION: KERNEL 0x18001e430 ?setMappedD3DContext@IResource@render@m2@@QEAAXPEAUID3D11DeviceContext@@@Z
+// FUNCTION: KERNEL 0x18001e440 ?setModelInvProjectionMatrix@GXPacket@hx@@QEAAXAEBUMatrix44@math@2@@Z
+// FUNCTION: KERNEL 0x18001e480 ?setModelLocalWorldMatrix@GXPacket@hx@@QEAAXAEBUMatrix44@math@2@@Z
+// FUNCTION: KERNEL 0x18001e4b0 ?setModelViewProjectionMatrix@GXPacket@hx@@QEAAXAEBUMatrix44@math@2@@Z
+// FUNCTION: KERNEL 0x18001e4e0 ?setMultiSampleMode@GXPacket@hx@@QEAAXW4ERESOLVE_MODE@12@@Z
+// FUNCTION: KERNEL 0x18001e4f0 ?setTexture2D@Texture@hx@@QEAAXPEAVTexture2D@render@m2@@@Z
+// FUNCTION: KERNEL 0x18001e500 ?setViewProjectionMatrix@GXPacket@hx@@QEAAXAEBUMatrix44@math@2@@Z
+// FUNCTION: KERNEL 0x18001e530 ?setViewports@StageRS@Context@render@m2@@QEAAXHUViewport@3hx@@@Z
+// FUNCTION: KERNEL 0x18001e540 ?setXY@cVec@math@wk@@QEAAXMM@Z
+// FUNCTION: KERNEL 0x18001e550 ?setXYZ@cVec@math@wk@@QEAAXMMM@Z
+// FUNCTION: KERNEL 0x18001e570 ?setXYZW@cVec@math@wk@@QEAAXMMMM@Z
+// FUNCTION: KERNEL 0x18001e590 ?squareMag@cVec@math@wk@@QEBAMXZ
+// FUNCTION: KERNEL 0x18001e5c0 ?subXZ@cVec@math@wk@@QEAA?AV123@AEBV123@@Z
+// FUNCTION: KERNEL 0x18001e610 ?update@cSystemEvent@wk@@QEAAXXZ
+
+// Vector deleting destructors (vftable slot 0) of the exported classes, emitted here.
+// FUNCTION: KERNEL 0x18001b420 ??_E?$KernelSingletonObject@VConfigManager@system@m2@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001b4d0 ??_E?$KernelSingletonObject@VControllerManager@input@m2@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001b580 ??_E?$KernelSingletonObject@VRender@system@m2@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001b630 ??_E?$KernelSingletonObject@VcSystemEvent@wk@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001b6e0 ??_E?$SingletonObject@VOSThreadCloseManager@wk@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001b790 ??_EBasicLockObject@sync@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001b840 ??_EBuffer@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001b8f0 ??_EConfigManager@system@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001b9a0 ??_EContext@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001ba50 ??_EControllerManager@input@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001bb00 ??_EDesc@Sampler@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001bbb0 ??_EDevice@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001bc60 ??_EEventLockObject@sync@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001bd10 ??_EIResource@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001bdc0 ??_EInputDevice@input@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001be60 ??_EOSThreadCloseManager@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001bf10 ??_ERender@system@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001bfc0 ??_ERenderBase@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c070 ??_ESampler@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c120 ??_EScaler@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c1d0 ??_ESpinLockObject@sync@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c280 ??_ESwapChain@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c330 ??_ESyncObject@sync@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c3d0 ??_ETexture2D@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c480 ??_ETexture@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c530 ??_EcDefiniteHeap@mem@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c5e0 ??_EcHeapExpandable@mem@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c6a0 ??_EcHeapExtended@mem@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c760 ??_EcSystemEvent@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c850 ??_G?$KernelSingletonObject@VConfigManager@system@m2@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c890 ??_G?$KernelSingletonObject@VControllerManager@input@m2@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c8d0 ??_G?$KernelSingletonObject@VRender@system@m2@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c910 ??_G?$KernelSingletonObject@VTextureLoadASyncManager@hx@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c950 ??_G?$KernelSingletonObject@VcSystemEvent@wk@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c990 ??_G?$SingletonObject@VOSThreadCloseManager@wk@@@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001c9d0 ??_GBasicLockObject@sync@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001ca20 ??_GBuffer@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001ca70 ??_GConfigManager@system@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cac0 ??_GContext@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cb10 ??_GControllerManager@input@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cb60 ??_GCore@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cba0 ??_GCriticalSection@sync@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cbf0 ??_GDesc@Sampler@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cc40 ??_GDevice@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cc90 ??_GEventLockObject@sync@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cce0 ??_GIResource@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cd30 ??_GInputDevice@input@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cd60 ??_GOSThreadCloseManager@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cdb0 ??_GRender@system@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001ce00 ??_GRenderBase@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001ce50 ??_GSampler@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cea0 ??_GScaler@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cef0 ??_GSpinLockObject@sync@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cf40 ??_GStream@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cf80 ??_GStreamBuffer@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001cfd0 ??_GStreamFile@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d020 ??_GSwapChain@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d070 ??_GSyncObject@sync@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d0a0 ??_GTexture2D@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d0f0 ??_GTexture@render@m2@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d140 ??_GTextureLoadASyncManager@hx@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d190 ??_GcDefiniteHeap@mem@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d1d0 ??_GcHeap@mem@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d230 ??_GcHeapExpandable@mem@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d290 ??_GcHeapExtended@mem@wk@@UEAAPEAXI@Z
+// FUNCTION: KERNEL 0x18001d2f0 ??_GcSystemEvent@wk@@UEAAPEAXI@Z

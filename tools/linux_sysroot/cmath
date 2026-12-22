@@ -1,0 +1,9 @@
+#pragma once
+#include <math.h>
+namespace std {
+using ::sin; using ::sinf; using ::cos; using ::cosf; using ::tan; using ::tanf;
+using ::asin; using ::asinf; using ::acos; using ::acosf; using ::atan; using ::atanf;
+using ::atan2; using ::atan2f; using ::sqrt; using ::sqrtf; using ::fabs; using ::fabsf;
+using ::floor; using ::floorf; using ::ceil; using ::ceilf; using ::fmod; using ::fmodf;
+using ::pow; using ::powf; using ::exp; using ::expf; using ::log; using ::logf;
+}

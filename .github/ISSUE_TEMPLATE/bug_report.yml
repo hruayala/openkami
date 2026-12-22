@@ -1,0 +1,112 @@
+name: Bug report
+description: Something in OpenKami does not work, or differs from the original game
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Do not upload game files**: no data files, extracted assets, saves, keys or parts of
+        the original `main.dll`, `flower_kernel.dll` or `okami.exe`. The log files asked for below contain paths and
+        counts only.
+
+        Please look through the open issues first. Several known limitations are already listed there.
+  - type: input
+    id: version
+    attributes:
+      label: OpenKami version
+      description: From the download name, for example 1.0.0.
+      placeholder: "1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux (x86-64)
+        - Other (say which below)
+    validations:
+      required: true
+  - type: input
+    id: os_detail
+    attributes:
+      label: OS version or Linux distribution
+      placeholder: "Windows 11 23H2, or Ubuntu 24.04 with Wayland"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: GPU and driver version
+      placeholder: "for example: model name, driver 560.94, or Mesa 24.2"
+    validations:
+      required: true
+  - type: dropdown
+    id: renderer
+    attributes:
+      label: Renderer (Windows only)
+      description: The Renderer row on the OpenKami options page. Linux always uses Vulkan.
+      options:
+        - Auto
+        - Direct3D 12
+        - Vulkan
+        - Not applicable (Linux)
+    validations:
+      required: true
+  - type: dropdown
+    id: fps
+    attributes:
+      label: Frame Rate setting
+      options:
+        - 60 (default)
+        - 30
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected to see. If it differs from the original game, say how.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Where in the game you were and what you did. Say whether it happens every time. If it does not happen at 30 Hz, say so.
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Log files
+      description: |
+        Paste the contents of `import.log` and `resources.txt` (they hold paths and counts only). They are in the
+        `user/logs` folder next to the program: `user\logs` next to `OpenKami.exe` on Windows, `user/logs` next to
+        `openkami` on Linux. If the program folder was not writable, or `portable.txt` was removed, look in
+        `%APPDATA%\OpenKami\logs` (Windows) or `~/.local/share/openkami/logs` (Linux). If `exit_hang.txt` is there,
+        paste it too. On Linux, if you started OpenKami from a terminal, paste the terminal output as well. There is
+        no crash dump file.
+      render: text
+    validations:
+      required: false
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots of the running game are fine. Do not attach game files or saves.
+    validations:
+      required: false
+  - type: checkboxes
+    id: confirm
+    attributes:
+      label: Checks
+      options:
+        - label: I am not attaching game files, extracted assets, saves or keys.
+          required: true

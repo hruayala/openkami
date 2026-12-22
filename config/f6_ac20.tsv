@@ -1,0 +1,21 @@
+# AC20 (0x180B6AC20, the tick counter) reads in the play build that are right at any rate, with the reason
+# (tools/f6playcheck.py: every other read must be converted). address	text on the line	reason
+0x1801a3ca0	M32((u64)ext::DAT_180b6ac20)	once-per-tick latch (`if (last != AC20) last = AC20`): per tick by design
+0x1801ac250	M32((u64)ext::DAT_180b6ac20)	once-per-tick latch: per tick by design
+0x180551ce0	DAT_180b6ac20	once-per-tick latch (obj+0x54): per tick by design
+0x180551d50	M32((u64)ext::DAT_180b6ac20)	once-per-tick latch (obj+0x58): per tick by design
+0x180551de0	M32((u64)ext::DAT_180b6ac20)	once-per-tick latch (obj+0x50): per tick by design
+0x1801b5380	M8((u64)ext::DAT_180b6ac20)	Capcom's 60 Hz sprite parity store (AC45 == 1); its reader 0x1801b2a50 uses F6_SPRITE_TICK (N30 off 60 Hz)
+0x1803b2cf0	M32((u64)ext::DAT_180b6ac20)	`AC20 % (AC44 >> 1) == 0`: twice a second counted in ticks of the current fps (AC44): rate-correct; the &7 gates are F6LEvery
+0x180437120	DAT_180b6ac20	loading screen: elapsed ticks, windows counted in ticks (F6CTicks60, M3 part 2)
+0x180437130	M32((u64)ext::DAT_180b6ac20)	loading screen: elapsed ticks against a window in ticks (F6CTicks60, M3 part 2)
+0x180437360	M32((u64)ext::DAT_180b6ac20)	loading screen: tick timestamp for the tick windows
+0x1804376c0	M32((u64)ext::DAT_180b6ac20)	loading screen: `AC20 - t0 < F6CTicks60(0x1e0)` (M3 part 2)
+0x1804398a0	DAT_180b6ac20	tick timestamp (obj+0x30); the only AC20 readers are listed here, none compares it in 30 Hz frames
+0x180439d60	DAT_180b6ac20	tick timestamp (obj+0x2c), as 0x1804398a0
+0x180439e90	DAT_180b6ac20	tick timestamp (obj+0x30), as 0x1804398a0
+0x1804b63b0	DAT_180b6ac20	flower_tick: the counter's increment (the clock T is F6ClockTick's)
+0x1804b6850	DAT_180b6ac20	game init: memset of the system block
+0x18035b1e0	DAT_180b6ac20	objScroll: AC20 + 1 / - 1 around a sub-update (restored); converted gates read F30 off 30 Hz
+0x1803d4830	uVar3 = (u32)((*(u32*)ext::DAT_180b6ac20));	feeds the original branches of the F6(...) forms below (GxWobbleA)
+0x1803d4a40	uVar3 = (u32)((*(u32*)ext::DAT_180b6ac20));	feeds the original branches of the F6(...) forms below (GxWobbleB)

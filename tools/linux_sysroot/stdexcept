@@ -1,0 +1,42 @@
+#pragma once
+namespace std {
+class exception {
+    const char* msg_ = "std::exception";
+public:
+    exception() noexcept = default;
+    explicit exception(const char* m) noexcept : msg_(m ? m : "std::exception") {}
+    virtual ~exception() noexcept = default;
+    virtual const char* what() const { return msg_; }
+};
+class bad_alloc : public exception {
+public:
+    bad_alloc() noexcept : exception("std::bad_alloc") {}
+};
+class logic_error : public exception {
+    const char* msg_;
+public:
+    explicit logic_error(const char* m) : msg_(m) {}
+    const char* what() const noexcept override { return msg_; }
+};
+class out_of_range : public logic_error {
+public:
+    explicit out_of_range(const char* m) : logic_error(m) {}
+};
+class length_error : public logic_error {
+public:
+    explicit length_error(const char* m) : logic_error(m) {}
+};
+class runtime_error : public exception {
+    const char* msg_;
+public:
+    explicit runtime_error(const char* m) : msg_(m) {}
+    const char* what() const noexcept override { return msg_; }
+};
+class overflow_error : public runtime_error {
+public:
+    explicit overflow_error(const char* m) : runtime_error(m) {}
+};
+void _Xlength_error(const char*);
+void _Xout_of_range(const char*);
+}
+extern "C" void _invalid_parameter_noinfo_noreturn(void);

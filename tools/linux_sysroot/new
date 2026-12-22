@@ -1,0 +1,17 @@
+#pragma once
+#include <stddef.h>
+namespace std {
+struct nothrow_t {};
+extern const nothrow_t nothrow;
+void _Xbad_alloc();
+}
+void *operator new(size_t);
+void *operator new[](size_t);
+void operator delete(void *) noexcept;
+void operator delete[](void *) noexcept;
+void operator delete(void *, size_t) noexcept;
+void operator delete[](void *, size_t) noexcept;
+inline void *operator new(size_t, void *p) noexcept { return p; }
+inline void *operator new[](size_t, void *p) noexcept { return p; }
+inline void operator delete(void *, void *) noexcept {}
+inline void operator delete[](void *, void *) noexcept {}

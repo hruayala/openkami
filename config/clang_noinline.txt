@@ -1,0 +1,12 @@
+# Sources clang-cl compiles with /Ob0 (no inlining), tools/clangbuild.py (R13, 2026-11-16).
+# Their annotated COMDAT/inline functions (STL members, destructors, deleting destructors) are otherwise inlined
+# everywhere and never emitted, so the clang main.dll had to keep the original's code for them. Behaviour is the
+# same; only these files lose inlining. List: build/port/clang_inlined.tsv (annotations with no clang function).
+src/main/game/SceneObjList.cpp
+src/main/game/cOptionCalibration.cpp
+src/main/m2/ResourceReadConfig.cpp
+src/main/m2/RespectControl.cpp
+src/main/m2/WindowControl.cpp
+src/main/system/FileLoader.cpp
+src/main/system/dbClass.cpp
+src/main/system/flowerCipher.cpp

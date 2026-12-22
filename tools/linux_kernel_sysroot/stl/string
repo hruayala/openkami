@@ -1,0 +1,101 @@
+#pragma once
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+namespace std {
+template <class C> struct char_traits {
+    typedef C char_type;
+    static size_t length(const C* s) { size_t n = 0; while (s && s[n]) ++n; return n; }
+};
+template <> struct char_traits<char> {
+    typedef char char_type;
+    static size_t length(const char* s) { return s ? strlen(s) : 0; }
+};
+template <class C, class Traits = char_traits<C>, class Alloc = void>
+class basic_string {
+    C* data_ = nullptr;
+    size_t size_ = 0;
+    size_t cap_ = 0;
+    static const C empty_c_[1];
+    void grow(size_t need) {
+        if (need <= cap_) return;
+        size_t nc = cap_ ? cap_ * 2 : 32;
+        while (nc < need) nc *= 2;
+        C* p = (C*)malloc((nc + 1) * sizeof(C));
+        if (data_) { memcpy(p, data_, size_ * sizeof(C)); free(data_); }
+        p[size_] = C(0);
+        data_ = p;
+        cap_ = nc;
+    }
+public:
+    static const size_t npos = (size_t)-1;
+    typedef C value_type;
+    typedef size_t size_type;
+    basic_string() = default;
+    basic_string(const C* s) { assign(s ? s : empty_c_, s ? Traits::length(s) : 0); }
+    basic_string(const C* s, size_t n) { assign(s, n); }
+    basic_string(const basic_string& o) { assign(o.c_str(), o.size_); }
+    basic_string(basic_string&& o) noexcept : data_(o.data_), size_(o.size_), cap_(o.cap_) { o.data_ = nullptr; o.size_ = o.cap_ = 0; }
+    ~basic_string() { if (data_) free(data_); }
+    basic_string& operator=(const basic_string& o) { if (this != &o) assign(o.c_str(), o.size_); return *this; }
+    basic_string& operator=(basic_string&& o) noexcept {
+        if (this != &o) { if (data_) free(data_); data_ = o.data_; size_ = o.size_; cap_ = o.cap_; o.data_ = nullptr; o.size_ = o.cap_ = 0; }
+        return *this;
+    }
+    basic_string& operator=(const C* s) { assign(s ? s : empty_c_, s ? Traits::length(s) : 0); return *this; }
+    void assign(const C* s, size_t n) {
+        if (n == 0) { clear(); return; }
+        grow(n);
+        memcpy(data_, s, n * sizeof(C));
+        size_ = n;
+        data_[size_] = C(0);
+    }
+    void clear() { size_ = 0; if (data_) data_[0] = C(0); }
+    void push_back(C c) { grow(size_ + 1); data_[size_++] = c; data_[size_] = C(0); }
+    void append(const C* s, size_t n) {
+        if (!n) return;
+        grow(size_ + n);
+        memcpy(data_ + size_, s, n * sizeof(C));
+        size_ += n;
+        data_[size_] = C(0);
+    }
+    void append(const C* s) { if (s) append(s, Traits::length(s)); }
+    basic_string& operator+=(const C* s) { append(s); return *this; }
+    basic_string& operator+=(const basic_string& o) { append(o.c_str(), o.size_); return *this; }
+    basic_string& operator+=(C c) { push_back(c); return *this; }
+    const C* c_str() const { return data_ ? data_ : empty_c_; }
+    const C* data() const { return c_str(); }
+    C* data() { return data_ ? data_ : const_cast<C*>(empty_c_); }
+    size_t size() const { return size_; }
+    size_t length() const { return size_; }
+    bool empty() const { return size_ == 0; }
+    C& operator[](size_t i) { return data_[i]; }
+    const C& operator[](size_t i) const { return c_str()[i]; }
+    basic_string substr(size_t pos = 0, size_t len = npos) const {
+        if (pos >= size_) return basic_string();
+        size_t rem = size_ - pos;
+        return basic_string(c_str() + pos, len < rem ? len : rem);
+    }
+    size_t find(C c, size_t pos = 0) const {
+        const C* p = c_str();
+        for (size_t i = pos; i < size_; ++i) if (p[i] == c) return i;
+        return npos;
+    }
+    size_t rfind(C c, size_t pos = npos) const {
+        if (size_ == 0) return npos;
+        const C* p = c_str();
+        size_t i = pos < size_ ? pos : size_ - 1;
+        for (;; --i) { if (p[i] == c) return i; if (i == 0) break; }
+        return npos;
+    }
+    bool operator==(const basic_string& o) const { return size_ == o.size_ && memcmp(c_str(), o.c_str(), size_ * sizeof(C)) == 0; }
+    bool operator!=(const basic_string& o) const { return !(*this == o); }
+    bool operator==(const C* s) const { size_t n = s ? Traits::length(s) : 0; return size_ == n && memcmp(c_str(), s ? s : empty_c_, n * sizeof(C)) == 0; }
+    bool operator!=(const C* s) const { return !(*this == s); }
+};
+template <class C, class Traits, class Alloc>
+const C basic_string<C, Traits, Alloc>::empty_c_[1] = { C(0) };
+
+typedef basic_string<char> string;
+typedef basic_string<wchar_t> wstring;
+}

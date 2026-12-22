@@ -1,0 +1,170 @@
+{
+  "EXE": {
+    "image": "okami.exe",
+    "src": "src/exe",
+    "obj": "build/obj/exe",
+    "symbols": "config/symbols_exe.csv",
+    "link": {
+      "out": "OpenKami.exe",
+      "objs": [
+        "hx/GameContentsManager.obj",
+        "main.obj",
+        "Importer.obj"
+      ],
+      "prebuild": [
+        [
+          "tools/extract_res.py",
+          "-",
+          "build/res/okami.res"
+        ]
+      ],
+      "libs": [
+        "build/res/okami.res",
+        "flower_kernel.lib",
+        "main.lib",
+        "delayimp.lib",
+        "kernel32.lib",
+        "user32.lib",
+        "advapi32.lib",
+        "winmm.lib",
+        "imm32.lib"
+      ],
+      "flags": [
+        "/INCREMENTAL",
+        "/DEBUG",
+        "/SUBSYSTEM:WINDOWS",
+        "/DYNAMICBASE",
+        "/NXCOMPAT",
+        "/HIGHENTROPYVA",
+        "/MACHINE:X64",
+        "/MANIFEST:NO",
+        "/DELAYLOAD:flower_kernel.dll",
+        "/DELAYLOAD:main.dll",
+        "/PDBALTPATH:E:\\Flower\\x64-Master1.0.0.2\\Flower_Trunk\\build\\vs2015\\x64\\MasterROM\\okami.pdb"
+      ]
+    },
+    "library": [
+      [
+        "0x140002bc0",
+        "0x140007800",
+        "delayimp.lib + static CRT (msvcrt.lib/vcruntime)"
+      ],
+      [
+        "0x14000784a",
+        "0x140008000",
+        "CRT EH funclets"
+      ]
+    ]
+  },
+  "KERNEL": {
+    "image": "flower_kernel.dll",
+    "src": "src/kernel",
+    "obj": "build/obj/kernel",
+    "symbols": "config/symbols_kernel.csv",
+    "library": [
+      [
+        "0x180045548",
+        "0x18004d000",
+        "static CRT (tentative start; 0x180044e10-0x180045548 unclassified)"
+      ]
+    ],
+    "link": {
+      "_comment": "Object order follows the original object runs (tu_split); not yet verified for M4.",
+      "objs": [
+        "hx/File.obj",
+        "hx/Region.obj",
+        "hx/String.obj",
+        "hx/GXPacket.obj",
+        "KernelMain.obj",
+        "hx/FileBMP.obj",
+        "hx/FileDDS.obj",
+        "hx/Math.obj",
+        "hx/RefCounter.obj",
+        "hx/render/Types.obj",
+        "hx/Storage.obj",
+        "hx/Core.obj",
+        "hx/sync/CriticalSection.obj",
+        "m2/Platform.obj",
+        "m2/StdAfx.obj",
+        "m2/Utility.obj",
+        "m2/system/ConfigManager.obj",
+        "m2/input/ControllerManager.obj",
+        "m2/input/ControllerManagerPC.obj",
+        "m2/DirectXTK/BinaryReader.obj",
+        "m2/DirectXTK/SpriteFont.obj",
+        "m2/json/JsonReader.obj",
+        "m2/input/KeyBinding.obj",
+        "m2/render/RenderBase.obj",
+        "m2/render/Buffer.obj",
+        "m2/render/ComputeShader.obj",
+        "m2/render/Context.obj",
+        "m2/render/Device.obj",
+        "m2/render/GeometryShader.obj",
+        "m2/render/InputLayout.obj",
+        "m2/render/PixelShader.obj",
+        "m2/render/Query.obj",
+        "m2/render/IResource.obj",
+        "m2/render/Sampler.obj",
+        "m2/render/Scaler.obj",
+        "m2/render/SwapChain.obj",
+        "m2/render/Texture2D.obj",
+        "m2/render/VertexShader.obj",
+        "m2/system/Render.obj",
+        "m2/sync/SyncObject.obj",
+        "wk/mem/Heap.obj",
+        "wk/mem/New.obj",
+        "wk/mem/Memory.obj",
+        "wk/mem/SystemHeap.obj",
+        "wk/math/Matrix.obj",
+        "wk/OS.obj",
+        "wk/OSSemaphore.obj",
+        "wk/OSThread.obj",
+        "wk/OSTime.obj",
+        "wk/SC.obj",
+        "m2/LocalPlatform.obj",
+        "m2/UserData.obj"
+      ],
+      "prebuild": [],
+      "libs": [
+        "d3d11.lib",
+        "dxgi.lib",
+        "dinput8.lib",
+        "dxguid.lib",
+        "xinput9_1_0.lib",
+        "kernel32.lib",
+        "user32.lib",
+        "shell32.lib"
+      ],
+      "flags": [
+        "/DLL",
+        "/INCREMENTAL",
+        "/DEBUG",
+        "/SUBSYSTEM:WINDOWS",
+        "/DYNAMICBASE",
+        "/NXCOMPAT",
+        "/HIGHENTROPYVA",
+        "/MACHINE:X64",
+        "/MANIFEST:NO",
+        "/PDBALTPATH:E:\\Flower\\x64-Master1.0.0.2\\Flower_Trunk\\build\\vs2015\\x64\\MasterROM\\flower_kernel.pdb"
+      ]
+    }
+  },
+  "MAIN": {
+    "image": "main.dll",
+    "src": "src/main",
+    "obj": "build/obj/main",
+    "symbols": "config/symbols_main.csv",
+    "library": [
+      [
+        "0x180001000",
+        "0x18012bb20",
+        "CRI middleware (older-compiler static libraries; game code starts with the dynamic initializers at 0x18012bb20)"
+      ],
+      [
+        "0x18065b1be",
+        "0x18066f3f0",
+        "MSVC runtime (import thunks, static CRT, stdio inlines, EH funclets, dynamic initializers/atexit dtors)"
+      ]
+    ]
+  }
+}

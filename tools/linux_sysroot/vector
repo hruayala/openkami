@@ -1,0 +1,149 @@
+#pragma once
+#include <stddef.h>
+#include <stdlib.h>
+#include <string.h>
+#include <new>
+namespace std {
+template <class T> struct remove_reference { typedef T type; };
+template <class T> struct remove_reference<T&> { typedef T type; };
+template <class T> struct remove_reference<T&&> { typedef T type; };
+template <class T> inline T&& forward(typename remove_reference<T>::type& t) noexcept { return static_cast<T&&>(t); }
+template <class T> inline T&& forward(typename remove_reference<T>::type&& t) noexcept { return static_cast<T&&>(t); }
+// Storage of a vector without an allocator of its own, exactly as MSVC's std::allocator: the global operator new (the
+// game's heap), and blocks of 4096 bytes and more aligned to 32 with the real block's address in front. Vectors cross
+// into translated original code, which frees them that way itself (the refresh rates of the Display menu do); malloc
+// here crashed it (2026-12-21). A vector with a named allocator (gpu11's SysAlloc, which must work before the game's
+// heap exists; the controller manager's) never crosses and stays on malloc.
+template <class Alloc> struct _ok_vector_storage {
+    static void* get(size_t bytes) { return malloc(bytes); }
+    static void put(void* p, size_t) { free(p); }
+};
+template <> struct _ok_vector_storage<void> {
+    static void* get(size_t bytes) {
+        if (bytes < 4096) return ::operator new(bytes);
+        char* block = (char*)::operator new(bytes + 39);
+        void** p = (void**)(((size_t)block + 39) & ~(size_t)31);
+        p[-1] = block;
+        return p;
+    }
+    static void put(void* p, size_t bytes) { ::operator delete(bytes < 4096 ? p : ((void**)p)[-1]); }
+};
+template <class T, class Alloc = void>
+class vector {
+    typedef _ok_vector_storage<Alloc> storage_;
+    void release_() { if (first_) storage_::put(first_, (size_t)(end_ - first_) * sizeof(T)); }
+    T* first_ = nullptr;
+    T* last_ = nullptr;
+    T* end_ = nullptr;
+public:
+    typedef T value_type;
+    typedef size_t size_type;
+    typedef T* iterator;
+    typedef const T* const_iterator;
+    vector() = default;
+    explicit vector(size_t n) { resize(n); }
+    vector(size_t n, const T& v) { assign(n, v); }
+    template <class It> vector(It first, It last) { assign(first, last); }
+    ~vector() { clear(); release_(); }
+    vector(const vector& o) {
+        size_t n = o.size();
+        if (n) {
+            first_ = (T*)storage_::get(n * sizeof(T));
+            for (size_t i = 0; i < n; ++i) new (first_ + i) T(o.first_[i]);
+            last_ = end_ = first_ + n;
+        }
+    }
+    vector& operator=(const vector& o) {
+        if (this != &o) {
+            clear();
+            release_();
+            first_ = last_ = end_ = nullptr;
+            size_t n = o.size();
+            if (n) {
+                first_ = (T*)storage_::get(n * sizeof(T));
+                for (size_t i = 0; i < n; ++i) new (first_ + i) T(o.first_[i]);
+                last_ = end_ = first_ + n;
+            }
+        }
+        return *this;
+    }
+    size_t size() const { return (size_t)(last_ - first_); }
+    size_t capacity() const { return (size_t)(end_ - first_); }
+    bool empty() const { return first_ == last_; }
+    void shrink_to_fit() {}
+    T* data() { return first_; }
+    const T* data() const { return first_; }
+    T* begin() { return first_; }
+    T* end() { return last_; }
+    const T* begin() const { return first_; }
+    const T* end() const { return last_; }
+    T& operator[](size_t i) { return first_[i]; }
+    const T& operator[](size_t i) const { return first_[i]; }
+    T& at(size_t i) { return first_[i]; }
+    const T& at(size_t i) const { return first_[i]; }
+    T& back() { return *(last_ - 1); }
+    const T& back() const { return *(last_ - 1); }
+    void clear() { for (T* p = first_; p != last_; ++p) p->~T(); last_ = first_; }
+    void swap(vector& o) noexcept {
+        T* tf = first_; first_ = o.first_; o.first_ = tf;
+        T* tl = last_; last_ = o.last_; o.last_ = tl;
+        T* te = end_; end_ = o.end_; o.end_ = te;
+    }
+    void pop_back() { if (last_ > first_) (--last_)->~T(); }
+    void assign(size_t n, const T& v) { clear(); reserve(n); for (size_t i = 0; i < n; ++i) push_back(v); }
+    template <class It>
+    void assign(It first, It last) { clear(); for (; first != last; ++first) push_back(*first); }
+    iterator erase(iterator first, iterator last) {
+        size_t n = (size_t)(last - first);
+        if (!n) return first;
+        for (T* p = first; p + n < last_; ++p) *p = *(p + n);
+        for (size_t i = 0; i < n; ++i) (--last_)->~T();
+        return first;
+    }
+    void reserve(size_t cap) {
+        if (cap <= capacity()) return;
+        size_t n = size();
+        T* nf = (T*)storage_::get(cap * sizeof(T));
+        for (size_t i = 0; i < n; ++i) { new (nf + i) T(first_[i]); first_[i].~T(); }
+        release_();
+        first_ = nf; last_ = nf + n; end_ = nf + cap;
+    }
+    void push_back(const T& v) {
+        if (last_ == end_) reserve(capacity() ? capacity() * 2 : 4);
+        new (last_++) T(v);
+    }
+    template <class... Args>
+    T& emplace_back(Args&&... args) {
+        if (last_ == end_) reserve(capacity() ? capacity() * 2 : 4);
+        new (last_) T(static_cast<Args&&>(args)...);
+        return *last_++;
+    }
+    iterator insert(iterator pos, const T& v) {
+        size_t idx = (size_t)(pos - first_);
+        if (last_ == end_) reserve(capacity() ? capacity() * 2 : 4);
+        pos = first_ + idx;
+        if (pos == last_) { new (last_++) T(v); return pos; }
+        new (last_) T(*(last_ - 1));
+        for (T* p = last_ - 1; p > pos; --p) *p = *(p - 1);
+        *pos = v;
+        ++last_;
+        return pos;
+    }
+    void resize(size_t n) {
+        if (n > capacity()) reserve(n);
+        while (size() < n) new (last_++) T();
+        while (size() > n) (--last_)->~T();
+    }
+    iterator erase(iterator pos) {
+        for (T* p = pos; p + 1 < last_; ++p) *p = *(p + 1);
+        (--last_)->~T();
+        return pos;
+    }
+    bool operator==(const vector& o) const {
+        if (size() != o.size()) return false;
+        for (size_t i = 0; i < size(); ++i) if (!(first_[i] == o.first_[i])) return false;
+        return true;
+    }
+    bool operator!=(const vector& o) const { return !(*this == o); }
+};
+}

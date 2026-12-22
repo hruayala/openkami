@@ -1,0 +1,3 @@
+# tools/decompscan.py accepted findings: <check> <addr>  # why it is correct
+fwd 1801422f0  # stored callback with its own argument list (-1, 0, 0, ctx), not a forwarded this-call
+split 1803eabf0  # local_1b8 is a view into the d2fr frame buffer (one array), indexed inside it

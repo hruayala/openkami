@@ -1,0 +1,22 @@
+#pragma once
+#include <stddef.h>
+namespace std {
+template <class T> struct remove_reference_u { typedef T type; };
+template <class T> struct remove_reference_u<T&> { typedef T type; };
+template <class T> struct remove_reference_u<T&&> { typedef T type; };
+template <class T>
+constexpr typename remove_reference_u<T>::type&& move(T&& t) noexcept {
+    return static_cast<typename remove_reference_u<T>::type&&>(t);
+}
+template <class T1, class T2>
+struct pair {
+    T1 first;
+    T2 second;
+    pair() = default;
+    pair(const T1& a, const T2& b) : first(a), second(b) {}
+    template <class U1, class U2>
+    pair(U1&& a, U2&& b) : first(static_cast<U1&&>(a)), second(static_cast<U2&&>(b)) {}
+};
+template <class T1, class T2>
+pair<T1, T2> make_pair(T1 a, T2 b) { return pair<T1, T2>(move(a), move(b)); }
+}

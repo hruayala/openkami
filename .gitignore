@@ -1,0 +1,34 @@
+# Copyrighted game content: never commit
+*.iso
+/okami/
+/orig/
+data_pc/
+*.dll
+*.exe
+*.org
+*.pdb
+*.usm
+*.dat
+*.bin
+
+# Library code of main.dll, generated from your own copy (tools/gen_library_code.py)
+/src/main/lifted_cri/
+/src/main/lifted_crt/
+
+# Build output
+/build/
+*.obj
+*.lib
+*.exp
+*.ilk
+
+# Ghidra databases contain game bytes
+/ghidra_projects/
+*.gpr
+*.rep/
+
+# Local toolchain (delete .tools/ and .venv/ to remove everything)
+/.tools/
+/.venv/
+/ghidra/
+__pycache__/

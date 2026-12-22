@@ -1,0 +1,7 @@
+# Sources use LF everywhere (also in worktrees, whatever core.autocrlf says).
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+config/symbols_main.csv merge=union
+# GitHub language statistics: these are C++ tables, not PHP
+*.inc linguist-language=C++

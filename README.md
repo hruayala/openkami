@@ -1,0 +1,155 @@
+<p align="center">
+  <img src="assets/icon.png" alt="OpenKami logo: a paw print on a red sun" width="180">
+</p>
+
+<h1 align="center">OpenKami</h1>
+
+OpenKami is a free reimplementation of the game logic and engine of Okami HD (PC). It runs the game with the data
+files of your own copy, on Windows and on Linux, with a renderer built on SDL3 (SDL_GPU: Direct3D 12 or Vulkan) and
+game logic that runs at 60 Hz or at the original 30 Hz.
+
+**You need your own legal copy of Okami HD for PC. This repository and the release downloads contain no game
+data**: no pictures, sound, movies, text or keys, and no original program files (`main.dll`, `okami.exe` or other binaries).
+Part of the source code (`src/main/lifted`, `src/main/lifted_shadow`) was machine-translated from the original
+program's code; see [How the project works](#how-the-project-works). OpenKami reads your installed copy.
+
+OpenKami is not affiliated with or endorsed by Capcom (see [License](#license-and-notices)).
+
+## Status
+
+Version 1.0.0 is the first public release. What works:
+
+- The game starts and plays from the title screen on, on Windows 10 and 11 (64-bit) and on x86-64 Linux, with
+  saves, controllers, and keyboard and mouse. It has not been played through to the end on every platform and
+  setting, so expect rough edges.
+- 60 Hz is the default. The game logic itself runs 60 times a second; frames are not interpolated. You can switch
+  to the original 30 Hz on the OpenKami options page.
+- An OpenKami page in the Options menu: frame rate, pause when the window loses focus, renderer (Windows only), skip
+  intro, trophies.
+- Trophies are kept in a local file; no account or network is used.
+- On Windows, settings and saves found in `%APPDATA%\OKAMI HD` are copied over once; the originals are not touched.
+  Saves kept anywhere else, and achievements, are not imported. Saves can be copied by hand (see the README in the
+  download).
+
+What is not finished is listed under [Known limitations](#known-limitations). Please report what you find.
+
+## Install and play
+
+1. Download the package for your system from the Releases page of this repository, and check it against the
+   SHA-256 sum in the release notes.
+2. Unpack it into a folder of its own (not into your Okami HD folder).
+3. Start it. On the first start OpenKami finds your Okami HD folder (or asks for it), checks that the files are the
+   version it expects, and asks whether to use the game in place or copy it. That is all the setup there is.
+
+| System | Package | Start | Details |
+|---|---|---|---|
+| Windows 10 or 11, 64-bit | `OpenKami-1.0.0-win64.zip` | `OpenKami.exe` | [docs/release/README.txt](docs/release/README.txt) |
+| Linux x86-64, glibc 2.34 or newer, Vulkan | `OpenKami-1.0.0-linux-x86_64.tar.gz` | `openkami` | [docs/release/README-linux.txt](docs/release/README-linux.txt) |
+
+Linux, from a terminal:
+
+```sh
+tar -xzf OpenKami-1.0.0-linux-x86_64.tar.gz -C ~/Games
+~/Games/OpenKami-1.0.0/openkami
+```
+
+There is no native Linux version of the original game. Install the Windows version through your game launcher's
+compatibility layer and point OpenKami at that folder; it reads the files and does not run them.
+
+Saves, settings and logs are written to a `user` folder next to the program (portable mode). To back up, copy that
+folder. To update, unpack a new release over the old folder; `user` is kept.
+
+## Options
+
+Open Options from the title screen or the pause menu and scroll past Controls to OpenKami.
+
+| Setting | Values | Notes |
+|---|---|---|
+| Frame Rate | 60 or 30 | Default 60. Changed in game, it applies after the next area load. |
+| Pause in Background | Off or On | Pauses while the window is not focused. |
+| Renderer | Auto, Direct3D 12, Vulkan | Windows only; applies on the next start. Linux always uses Vulkan. |
+| Skip Intro | Off or On | Goes straight to "press any button" at the title. |
+| Trophies | | Opens the trophy book. |
+
+The settings are stored in `user/openkami.ini` (`fps`, `pause_in_background`, `renderer`, `skip_intro`, `game_dir`).
+These environment variables override the file: `OPENKAMI_FPS` (`60` or `30`), `SDL_GPU_DRIVER` (`direct3d12` or
+`vulkan`) and `OPENKAMI_LANGUAGE` (`english`, `japanese`, `french`, `german`). Resolution, window mode and VSync
+stay on the game's own Display Settings page.
+
+## Known limitations
+
+- 60 Hz has not had a complete start-to-finish play-through. If something behaves differently from 30 Hz, switch
+  the frame rate to 30, compare, and report what you saw.
+- The options menus open at the original speed.
+- The trophy book opened from the title screen shows no bead pictures. In game it does.
+- Building the game needs a Windows PC (see [Building](#building)).
+- No macOS build. x86-64 only: the movie and sound code, and other parts still machine-translated from
+  the original, only run on x86.
+- Frame rates above 60 Hz, frame interpolation and touch input are not supported.
+- Only one copy of OpenKami runs at a time.
+
+The open items are tracked as issues in this repository.
+
+## Building
+
+You can build everything from this source tree, but **building needs a Windows PC**, for Windows and Linux packages
+alike. The play build is compiled with `clang-cl` (LLVM); the Windows kernel uses the Visual Studio 2022
+Build Tools, and the optional byte-matching check uses Microsoft's older VS2015 compiler (MSVC 19.00), which the
+[build guide](docs/BUILD.md) explains how to set up. The Linux package is compiled on a Linux machine from inputs prepared on
+Windows. Building entirely on Linux is planned for 1.1, and macOS for 2.0.
+
+You also need your own Okami HD files: the build checks them and uses a small amount of data from them. The
+[build guide](docs/BUILD.md) lists the tools, the steps for both systems, what is read from your game and how to
+remove everything again.
+
+## How the project works
+
+Okami's maker never published its source code. OpenKami's source was produced by decompiling the original
+`main.dll`, `flower_kernel.dll` and `okami.exe`, then rewriting the result as C++ and checking it against the
+original, function by function. Where the new code and the original disagree on the same inputs, the project counts
+it as a bug. The engine layer was replaced by a portable one on SDL3.
+
+Be aware of what that means for the code. Much of `src/main/` is still machine-generated: lifted or decompiled code
+with address-based names (`FUN_...`) and little structure. AI tools were used heavily to produce, check and
+organise it, and the project is open about that. Making the code readable, subsystem by subsystem, is the work of
+the 1.2 release. A folder of the code (`src/main/readable/`) already holds functions that have been given readable
+structure.
+
+The original `main.dll` also contains two libraries that are not Capcom's: CRI Middleware's audio and video library and
+Microsoft's C++ runtime. Their code is not in this repository. The build translates them from your own `main.dll`
+(`tools/gen_library_code.py`). Replacing both with open code is planned: the Microsoft part in 1.1, the CRI part in 1.2
+with our own movie and sound players.
+
+The release packages ship the program with every byte that belongs to the original game removed. At the first
+start, OpenKami fills those bytes in from your own copy (on Windows into a `main.dll` next to the program, on Linux
+in memory). These are tables, text, and about 250 very small functions that have not been rewritten yet. The
+repository's audit tools check that no game bytes are shipped.
+
+## Roadmap
+
+| Version | Theme |
+|---|---|
+| 1.0.x | Fixes for what players report |
+| 1.1 | Build anywhere: no dependency on old MSVC objects, Linux-only build from a clean clone, builds on GitHub for both platforms |
+| 1.2 | Own movie and sound players in place of the CRI library. Readable code: names and structure for lifted code, with behaviour locked by tests; a contributor guide |
+| 1.3 | Engine review: frame pipeline, instant menus, trophy pictures on the title screen |
+| 2.0 | macOS (Intel first, running on Apple Silicon through Rosetta) |
+
+Not planned: frame rates above 60 Hz, frame interpolation, recorded replays.
+
+## Contributing
+
+Bug reports, play-testing, documentation fixes and code are all welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md)
+first. Never attach or commit game files, extracted assets, saves or keys.
+
+## License and notices
+
+OpenKami's own code is licensed under the GNU General Public License, version 3 or later ([LICENSE](LICENSE)), with an
+additional permission to combine it with the game and the libraries the game contains. That permission, and what the
+license does not cover, are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md#what-the-license-covers).
+Third-party components, such as SDL3 under the zlib license, are listed in
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). OpenKami distributes no Capcom assets, decrypted files, keys or
+proprietary binaries, and claims no license over them.
+
+Okami and Okami HD were made by Clover Studio, Capcom, HexaDrive and Buzz Co., Ltd. Okami is a trademark of
+Capcom Co., Ltd. OpenKami is an independent project and is not affiliated with or endorsed by Capcom.

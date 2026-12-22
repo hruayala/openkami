@@ -1,0 +1,17 @@
+{
+  "version": 6,
+  "configurePresets": [
+    {
+      "name": "default",
+      "displayName": "Ninja, RelWithDebInfo, build/port",
+      "generator": "Ninja",
+      "binaryDir": "${sourceDir}/../build/port",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "FETCHCONTENT_BASE_DIR": "${sourceDir}/../build/_deps"
+      }
+    }
+  ],
+  "buildPresets": [ { "name": "default", "configurePreset": "default" } ],
+  "testPresets": [ { "name": "default", "configurePreset": "default", "output": { "outputOnFailure": true } } ]
+}

@@ -1,0 +1,66 @@
+{
+  "_comment": "Compiler flags of the original build, recovered by matching. /Z7 only adds debug info for our tools; it does not change codegen.",
+  "common": [
+    "/nologo",
+    "/c",
+    "/Z7",
+    "/W3",
+    "/WX-",
+    "/MD",
+    "/Zc:wchar_t",
+    "/Zc:forScope",
+    "/Gd",
+    "/GR",
+    "/D",
+    "NDEBUG",
+    "/D",
+    "_WINDOWS",
+    "/D",
+    "UNICODE",
+    "/D",
+    "_UNICODE"
+  ],
+  "includes": [
+    "include"
+  ],
+  "EXE": [
+    "/O2",
+    "/Oi",
+    "/GS",
+    "/Gy",
+    "/EHsc",
+    "/Zc:implicitNoexcept-",
+    "/fp:precise",
+    "/I",
+    "src/exe"
+  ],
+  "KERNEL": [
+    "/O2",
+    "/Zc:inline",
+    "/Oi",
+    "/GS",
+    "/Gy",
+    "/EHsc",
+    "/fp:precise",
+    "/D",
+    "FLOWER_KERNEL_BUILD",
+    "/D",
+    "_USRDLL",
+    "/D",
+    "_WINDLL"
+  ],
+  "MAIN": [
+    "/O2",
+    "/Oi",
+    "/GS",
+    "/Gy",
+    "/EHsc",
+    "/fp:precise",
+    "/D",
+    "FLOWER_MAIN_BUILD",
+    "/D",
+    "_USRDLL",
+    "/D",
+    "_WINDLL"
+  ]
+}

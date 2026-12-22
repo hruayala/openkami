@@ -1,0 +1,63 @@
+#pragma once
+#include_next <algorithm>
+namespace std {
+template <class It, class T>
+It remove(It first, It last, const T& val) {
+    It out = first;
+    for (; first != last; ++first) {
+        if (!(*first == val)) {
+            if (out != first) *out = static_cast<decltype(*first)&&>(*first);
+            ++out;
+        }
+    }
+    return out;
+}
+template <class It, class T>
+It lower_bound(It first, It last, const T& val) {
+    auto count = last - first;
+    while (count > 0) {
+        auto step = count / 2;
+        It it = first + step;
+        if (*it < val) { first = it + 1; count -= step + 1; }
+        else count = step;
+    }
+    return first;
+}
+template <class It, class T, class Comp>
+It lower_bound(It first, It last, const T& val, Comp comp) {
+    auto count = last - first;
+    while (count > 0) {
+        auto step = count / 2;
+        It it = first + step;
+        if (comp(*it, val)) { first = it + 1; count -= step + 1; }
+        else count = step;
+    }
+    return first;
+}
+template <class It, class T>
+bool binary_search(It first, It last, const T& val) {
+    It it = lower_bound(first, last, val);
+    return it != last && !(val < *it);
+}
+template <class It, class T, class Comp>
+bool binary_search(It first, It last, const T& val, Comp comp) {
+    It it = lower_bound(first, last, val, comp);
+    return it != last && !comp(val, *it);
+}
+template <class It, class Comp>
+void sort(It first, It last, Comp comp) {
+    for (It i = first; i != last; ++i) {
+        auto key = static_cast<decltype(*i)&&>(*i);
+        It j = i;
+        while (j != first && comp(key, *(j - 1))) {
+            *j = static_cast<decltype(*j)&&>(*(j - 1));
+            --j;
+        }
+        *j = static_cast<decltype(*j)&&>(key);
+    }
+}
+template <class It>
+void sort(It first, It last) {
+    sort(first, last, [](const auto& a, const auto& b) { return a < b; });
+}
+}
