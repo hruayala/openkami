@@ -423,6 +423,7 @@ def audit_linux_tarball(
                 log(f"openkami_elf: {json.dumps(elf_meta)}")
                 if runpath != ["$ORIGIN"] or rpath:
                     problems.append(f"openkami RUNPATH must be ['$ORIGIN'] with empty RPATH (got {runpath}, {rpath})")
+                problems.extend(f"openkami: {p}" for p in package_linux.segment_problems(exe_bytes))
                 if set(needed) - package_linux.ALLOWED_NEEDED:
                     problems.append(f"openkami unexpected NEEDED: {sorted(set(needed) - package_linux.ALLOWED_NEEDED)}")
                 if glibc == "?" or tuple(int(x) for x in glibc.split(".")) > package_linux.GLIBC_FLOOR:

@@ -291,6 +291,7 @@ OK_LIBC int main(int argc, char** argv) {
     // startup and constructor table). At exit main.dll detaches first (static destructors), then the kernel
     // (kernelFinalize): both are C-library exit handlers (src/linux/ms_dll_attach.cpp).
     fprintf(stderr, "OpenKami: kernel init (save root: %s)\n", ok_kernel_save_data_root());
+    if (!openkami::linuxhost::SealCode()) return 1;
     ok_kernel_process_attach();
     if (!ok_main_process_attach()) {
         fprintf(stderr, "OpenKami: main.dll process attach failed\n");

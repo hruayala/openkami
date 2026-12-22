@@ -10,7 +10,7 @@ Steps (any failure stops, nothing is packed):
   3. audit: 0 original bytes left in the base (as main.base.dll on Windows), a byte scan of every shipped binary
      for windows of the user's main.dll (the patched ranges, and main.dll's game code outside CRI / CRT),
      tools/leak_audit.py (every byte that could be the original's),
-     RUNPATH $ORIGIN, only SDL3 and the C library as dependencies, every shipped ELF needs glibc 2.34 at most;
+     no segment both writable and executable, RUNPATH $ORIGIN, only SDL3 and the C library as dependencies, every shipped ELF needs glibc 2.34 at most;
   4. stage build/release/OpenKami-<version>-linux-x86_64/ from an allow-list (plus openkami.desktop and the icons
      drawn by tools/app_icon.py); refuse any file that comes from okami/
      or orig/, that has the hash of a game file, or whose name is not on the list; no store-platform names in
@@ -138,6 +138,22 @@ def elf_dynamic(elf: bytes):
     glibc = sorted({tuple(int(x) for x in m.group(1).split(b"."))
                     for m in re.finditer(rb"GLIBC_(\d+\.\d+(?:\.\d+)?)\0", elf)})
     return needed, runpath, rpath, (".".join(map(str, glibc[-1])) if glibc else "?"), (soname[0] if soname else "")
+
+
+def segment_problems(elf: bytes) -> list[str]:
+    """No part of the program may be writable and executable at once, and the stack must not be executable."""
+    phoff = struct.unpack_from("<Q", elf, 0x20)[0]
+    phentsize, phnum = struct.unpack_from("<HH", elf, 0x36)
+    out, stack = [], False
+    for i in range(phnum):
+        p_type, flags, _, vaddr = struct.unpack_from("<IIQQ", elf, phoff + i * phentsize)
+        if p_type == 1 and flags & 3 == 3:
+            out.append(f"segment at {vaddr:#x} is writable and executable")
+        if p_type == 0x6474E551:  # PT_GNU_STACK
+            stack = True
+            if flags & 1:
+                out.append("the stack is executable")
+    return out if stack else out + ["no PT_GNU_STACK entry (the stack would be executable)"]
 
 
 def windows(data: bytes, positions, size=32, distinct=12):
@@ -351,6 +367,7 @@ def main() -> int:
     print(f"   openkami: NEEDED {needed}, RUNPATH {runpath}, needs glibc {glibc} or newer")
     if runpath != ["$ORIGIN"] or rpath:
         problems.append(f"RUNPATH must be $ORIGIN (got RUNPATH {runpath}, RPATH {rpath})")
+    problems += [f"openkami: {p}" for p in segment_problems((stage / "openkami").read_bytes())]
     if set(needed) - ALLOWED_NEEDED:
         problems.append(f"unexpected libraries: {sorted(set(needed) - ALLOWED_NEEDED)}")
     glibc_of = {"openkami": glibc}

@@ -246,7 +246,7 @@ under `build\release_logs\` (override with `--log-dir`):
    plus `OpenKami-<version>-win64.zip.sha256` (`PACKAGE PASSED`).
 7. **Optional Linux tarball audit (`--linux-tarball <path>`)** — unpacks a Linux release archive into
    `build\linux_audit\` (without printing file bytes) and runs the matching allow-list, zero-game-data, leak,
-   zero-store-name, ELF `RUNPATH $ORIGIN` / `glibc <= 2.34`, and `.desktop` checks:
+   zero-store-name, no writable and executable segment, ELF `RUNPATH $ORIGIN` / `glibc <= 2.34`, and `.desktop` checks:
    ```powershell
    python -I tools/release.py --skip-build --linux-tarball path\to\OpenKami-<version>-linux-x86_64.tar.gz
    ```
