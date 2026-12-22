@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
 // Bone rotations between two whole frames of a motion at 60 Hz (include/game/F6Rot.h).
 // Runs the compiled FUN_1804b8160, FUN_1804b7700 and FUN_1804b8fa0 on small motions made here: whole frames and good
 // poses keep their exact value, bad ones are blended or held. When build/r14/motions.bin exists (motions written there
