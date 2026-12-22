@@ -699,8 +699,22 @@ def main(argv=None):
             asm_lines.append(f".globl {psym}")
             asm_lines.append(f"{psym}:")
 
+        # A relative reference inside one piece has the original's value in every layout. Its bytes are the original's
+        # like the code around it, so they go into the blob with it (never inline: a download must not contain them).
+        rels = []
+        restored = bytearray(pdata_bytes)
+        for roff, tgt, typ in sorted(piece_relocs.get(ki, []), key=lambda x: x[0]):
+            if tgt[0] == "sec" and tgt[1] == pid[ki] and coff.REL_REL32 <= typ <= coff.REL_REL32_5:
+                add = struct.unpack_from("<i", pdata_bytes, roff)[0]
+                value = struct.pack("<i", add - (typ - coff.REL_REL32) - (roff + 4))
+                if value != praw_bytes[roff:roff + 4]:
+                    raise SystemExit(f"s3extract: reference inside {name} at +{roff:#x} is not the original's")
+                restored[roff:roff + 4] = value
+                emit_stats["inside_piece_refs"] += 1
+                continue
+            rels.append((roff, tgt, typ))
+        pdata_bytes = bytes(restored)
         # Merge relocations, ELF direct IAT slots, and extra labels sorted by offset
-        rels = sorted(piece_relocs.get(ki, []), key=lambda x: x[0])
         lbls = sorted(piece_labels.get(ki, []), key=lambda x: x[0])
         # Verify no overlapping relocations
         events = []  # (off, kind, payload) kind: 0=label, 1=reloc, 2=elf_iat
@@ -783,12 +797,7 @@ def main(argv=None):
                 elif coff.REL_REL32 <= typ <= coff.REL_REL32_5:
                     k_adj = typ - coff.REL_REL32
                     disp = tadd - k_adj
-                    if tsym == psym:
-                        # Intra-piece relative reference: fold exact constant
-                        val = disp - (ev_off + 4)
-                        asm_lines.append(f".long {val}")
-                    else:
-                        asm_lines.append(f".long {fmt_sym_add(tsym, disp)} - (. + 4)")
+                    asm_lines.append(f".long {fmt_sym_add(tsym, disp)} - (. + 4)")
                 else:
                     raise SystemExit(f"s3extract: unsupported reloc type {typ}")
                 emit_stats[f"rel_{coff.REL_NAMES[typ]}"] += 1

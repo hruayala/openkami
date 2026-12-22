@@ -218,7 +218,7 @@ class Split:
         import re
         jt_fields = {f for f, _, _, kind in load_fields(a.fields) if kind in ("jumptable", "jumptable_unref")}
         lifted_read = set()
-        for d in ("lifted", "lifted_cri", "lifted_shadow"):
+        for d in ("lifted", "lifted_shadow"):
             for p in (ROOT / "src" / "main" / d).glob("*.cpp"):
                 for m in re.finditer(r"DAT_(18[0-9a-fA-F]{7})\b", p.read_text(encoding="utf-8", errors="replace")):
                     x = int(m.group(1), 16)
