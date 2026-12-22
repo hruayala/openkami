@@ -354,8 +354,19 @@ extern "C" u32 FUN_1801950d0(s64 param_1)
       // ramp no longer exclude: the Celestial Brush shadow dot (2,0x5c) fell out of the every-tick set and flickered
       // again; a 1-frame emitter with a long period keeps its real-time period below (reload scaled only if <= 2)
       u16 em_life_ = *(u16 *)(param_1 + 0x244);
-      int rem_life_ = em_life_ != 0 ? (int)em_life_ - (int)(short)(s64)*(float *)(param_1 + 0x248) : 0;
-      f6_cont_1f = !no_exp_ && ((lim_ > 0 && lim_ <= 2) || (em_life_ != 0 && rem_life_ <= 2));
+      // Between two instants, the remaining life is the one of the last instant: the emitter must not change over to
+      // every tick in the middle of a 30 Hz frame, while its older particles still wait for the next instant.
+      float elapsed_ = *(float *)(param_1 + 0x248);
+      if (!F6RTick30()) {
+        bool slow_ = ((*(u32 *)(param_1 + 0x134) >> 0x19 & 1) != 0) && ((bool(*)(s64))ext::FUN_18023b750)((s64)(((u8 *)ext::DAT_1809c1f50)));
+        elapsed_ -= slow_ ? 0.25f * F6RStep() : F6RStep();
+      }
+      int rem_life_ = em_life_ != 0 ? (int)em_life_ - (int)(short)(s64)elapsed_ : 0;
+      bool ends_ = em_life_ != 0 && rem_life_ <= 2;
+      f6_cont_1f = !no_exp_ && ((lim_ > 0 && lim_ <= 2) || ends_);
+      // a burst of two-frame particles spawns once, on an instant (F6Esp.h)
+      if (!ends_ && F6EstRecIsTwoFrameBurst((const u8 *)rec_, lim_))
+        f6_cont_1f = false;
     }
     if (!f6_cont_1f && !F6RTick30()) {
       return (u32)(0);

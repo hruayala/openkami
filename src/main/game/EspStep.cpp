@@ -60,13 +60,8 @@ static int EspDiag()
 // thought bubble, parts of the sun stroke). Its owner runs every tick at 60 Hz, so with 30 Hz counters two copies
 // were alive at once (doubled bubble, the dot jumping between two positions); such effects count every tick.
 // (`OPENKAMI_F6_ESPDIAG=counters` fixed them but made longer effect timers twice too fast: the Canine Tracker's ping.)
-static bool EspOneFrame(s64 self)
-{
-  u16 life = *(u16 *)(self + 0x262);
-  short limit = *(short *)(self + 0x266);
-  u32 flags = *(u32 *)(self + 0x150);
-  return (life != 0 && life <= 2) || ((flags & 0x1000u) == 0 && limit > 0 && limit <= 2);
-}
+// Exception: a one-off burst of two-frame particles keeps to the 30 Hz instants (F6EstRecIsTwoFrameBurst).
+static bool EspOneFrame(s64 self) { return F6EspObjOneFrame((u64)self); }
 #endif
 
 extern "C" void FUN_1801928f0(s64 *param_1);
