@@ -19,8 +19,9 @@ of your installed copy.
 - Local trophies with on-screen notifications and a trophy book. No account, no network.
 - On Windows, settings and saves found in `%APPDATA%\OKAMI HD` are copied once; the originals are left alone. Saves
   kept anywhere else, and achievements, are not imported. Copying save files by hand is described in the README.
-- The shipped programs contain no bytes of the original game. They are completed from your own copy at the first
-  start.
+- The downloads contain no game files. The tables, text and small functions still needed from the original `main.dll`
+  are filled in from your own copy at the first start. The downloads do contain a compiled translation of the game's
+  audio/video library (CRI Middleware) and of Microsoft's C++ runtime; see `THIRD-PARTY-NOTICES.md`.
 
 ## Downloads
 

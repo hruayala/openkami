@@ -133,6 +133,6 @@ None of these is part of a release. The licenses below are the ones the installe
 Okami HD (`okami.exe`, `flower_kernel.dll`, `main.dll`, and `data_pc/`) is copyright © Capcom Co., Ltd. `main.dll`
 also contains middleware libraries of CRI Middleware Co., Ltd. and Microsoft's Visual C++ runtime, which belong to
 their owners.
-No proprietary assets, decrypted files, keys, or binaries are stored in or distributed with OpenKami. Users supply
+No proprietary assets, decrypted files, keys, or program files of the game are stored in or distributed with OpenKami. Users supply
 their own legal copy locally via `tools/import_assets.py`. For the compiled translation in the finished downloads, see
 [What the License Covers](#what-the-license-covers).
