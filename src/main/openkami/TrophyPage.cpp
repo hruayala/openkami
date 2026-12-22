@@ -28,6 +28,13 @@ void FUN_1804085a0();        // item animation (page, id, anim)
 extern u8 DAT_180b6b2ac[];   // game state flags (bit 14: title screen)
 extern u8 DAT_180799b00[];   // the resident resource table
 extern u8 DAT_18089bad0[];   // the area resource table
+extern u8 DAT_180672100[];   // the texture entry name in a resource (FUN_1801b1900's key)
+void FUN_180189430();        // read a resource into a table without waiting (table, id, 0)
+void FUN_180189170();        // true once that read has ended; the first time it also sets up the resource's textures
+void FUN_18018a1e0();        // release a table's resource (table, id, whatever its reference count)
+void FUN_180188d60();        // a table's reference count for a resource id
+void FUN_180189be0();        // a table's buffer for a resource id (also while it is being read)
+void FUN_1801b1770();        // named entry in a resource buffer (thunk of FUN_1801b1900)
 } // namespace ext
 
 namespace openkami {
@@ -50,18 +57,18 @@ bool Bit(const u8* bits, int bit) { return (((const u64*)bits)[bit >> 6] >> (bit
 
 // The ICO texture of item `itemId` (as FUN_180496f60 names it: id | 0xa00), or null when the player's data has
 // none loaded here (FUN_180496d50 then returns the system archive's fallback texture, which is not an icon).
-// The item pictures are ICO textures in the item resources (id | 0xa00), looked up with FUN_180496d50. We never
-// request one: a file read on the title screen shows the game's loading screen (rounds 9 and 12: the blue flash).
-// The loader tick FUN_1801afb40 (flower_tick 0x1804b63b0, every frame) starts the loading screen FUN_180437030
-// (the cLoading task at PTR_DAT_1807a9040 + 0x860, FUN_180437360) while the file loader 0x18079a4b0 has reads
-// queued, the game-state flags 0x180b6b2ac have bit 7 set and bit 15 clear, and the options curtain
-// (PTR_DAT_1807a9c20: +0x22 closing, +0x23 opening, +0x25 busy) is not animating. So the pictures are drawn only when
-// the game has the resource loaded already (in play); on the title screen the book has none.
+// The item pictures are ICO textures in the item resources (id | 0xa00). The game loads one only for areas that need it,
+// so the OpenKami page requests the trophies' picture when it opens, and releases it when it closes. It is used once it
+// has been read completely, and straight from its buffer: FUN_180496d50 would cache the texture past the release.
+// The request must not wait: the usual one (FUN_180495090) puts the main task to sleep until the file is read, nothing
+// is drawn in that frame, and the background colour shows as a blue flash. The other one needs FUN_180189170 afterwards,
+// as the game does (0x180210c90): before it the buffer holds the file's form of the texture, not a usable one (HXTX).
 constexpr int kEntrySize = 0x48;   // resource table entry: +0 state, +4 references, +8 flags (bit 0: reading), +0x10
                                    // buffer, +0x24 resource id (FUN_180189be0, FUN_180189340, FUN_1801898e0)
 
 // A table holds the resource, read completely: state 2 (read) or 3 (requested again), not reading, with a buffer.
-bool TableHasLoaded(const u8* table, int res)
+// `reading`: or it is still being read (state 1).
+bool TableHas(const u8* table, int res, bool reading)
 {
     int n = *(const int*)(table + 0x10);
     const u8* e = *(const u8* const*)(table + 0x18);
@@ -69,13 +76,21 @@ bool TableHasLoaded(const u8* table, int res)
         if (*(const int*)(e + 0x24) != res)
             continue;
         int state = *(const int*)e;
+        if (reading && state >= 1 && state <= 3)
+            return true;
         if ((state == 2 || state == 3) && (*(const u32*)(e + 8) & 1) == 0 && *(const void* const*)(e + 0x10) != nullptr)
             return true;
     }
     return false;
 }
 
+bool TableHasLoaded(const u8* table, int res) { return TableHas(table, res, false); }
+
 bool IsHxtx(const void* tex) { return tex != nullptr && *(const u32*)tex == 0x58545848u; }   // "HXTX"
+
+int g_iconRequested = 0;   // the resource id we requested (0: none)
+bool g_iconReady = false;
+bool g_iconClosing = false;   // the page closed while the picture was being read: release it afterwards
 
 void* IconTexture(int itemId)
 {
@@ -84,8 +99,15 @@ void* IconTexture(int itemId)
     if (mgr == nullptr || arc == nullptr || itemId <= 0)
         return nullptr;
     const int res = itemId | 0xa00;
+    if (res == g_iconRequested) {
+        if (!g_iconReady)
+            return nullptr;   // still being read
+        void* buf = ((void*(*)(void*, u32))ext::FUN_180189be0)(ext::DAT_180799b00, (u32)res);
+        void* own = buf != nullptr ? ((void*(*)(void*, void*, int))ext::FUN_1801b1770)(buf, ext::DAT_180672100, 0) : nullptr;
+        return IsHxtx(own) ? own : nullptr;
+    }
     if (!TableHasLoaded(ext::DAT_18089bad0, res) && !TableHasLoaded(ext::DAT_180799b00, res))
-        return nullptr;   // not loaded by the game (the title screen): no picture, and no request
+        return nullptr;
     const u8* base = (const u8*)arc;
     const u8* fallback = base + *(const u64*)(base + (u32)arc[arc[0]] + 0x30);
     void* tex = (void*)((u64(*)(void*, int))ext::FUN_180496d50)(mgr, res);
@@ -270,8 +292,8 @@ void TrophyViewDraw(void* page, void* layout)
     ++g_drawCount;
     if (!g_firstDrawLogged) {
         g_firstDrawLogged = 1;
-        UiLog("trophy book: first draw at frame %u; pictures %s (no resource is requested)", *(u32*)ext::DAT_180b6ac20,
-              IconTexture(TrophyIconItem(1)) != nullptr ? "loaded by the game" : "not loaded: none drawn");
+        UiLog("trophy book: first draw at frame %u; pictures %s", *(u32*)ext::DAT_180b6ac20,
+              IconTexture(TrophyIconItem(1)) != nullptr ? "loaded" : "not loaded yet");
     }
     LayoutDrawer d;
     d.Begin(layout);
@@ -351,6 +373,59 @@ void TrophyViewDraw(void* page, void* layout)
               g_grid.Page() + 1, logName, icon != nullptr ? "set" : "null",
               canvas.x0, canvas.y0, canvas.x1, canvas.y1, pitch);
     }
+}
+
+// The OpenKami page opens: request the trophies' picture, unless the game has it in a table already.
+void TrophyIconOpen()
+{
+    const int res = TrophyIconItem(1) | 0xa00;
+    g_iconClosing = false;   // opened again before the read ended: keep it
+    if (g_iconRequested != 0 || TableHas(ext::DAT_18089bad0, res, true) || TableHas(ext::DAT_180799b00, res, true))
+        return;
+    g_iconReady = false;
+    if (((bool(*)(void*, int, u64))ext::FUN_180189430)(ext::DAT_180799b00, res, 0))
+        g_iconRequested = res;
+    UiLog("trophy book: picture %03x %s at frame %u", res, g_iconRequested ? "requested" : "refused", *(u32*)ext::DAT_180b6ac20);
+}
+
+static void ReleaseIcon()
+{
+    // A reference is the game's (our request adds none): then the resource stays, and the game releases it.
+    if (((int(*)(void*, int))ext::FUN_180188d60)(ext::DAT_180799b00, g_iconRequested) == 0)
+        ((void(*)(void*, int, int))ext::FUN_18018a1e0)(ext::DAT_180799b00, g_iconRequested, 1);
+    g_iconRequested = 0;
+    g_iconReady = false;
+    g_iconClosing = false;
+}
+
+// Start of every frame.
+void TrophyIconFrame()
+{
+    if (g_iconRequested == 0 || g_iconReady)
+        return;
+    if (!TableHas(ext::DAT_180799b00, g_iconRequested, true)) {   // the game emptied its table
+        g_iconRequested = 0;
+        g_iconClosing = false;
+        return;
+    }
+    g_iconReady = ((bool(*)(void*, int))ext::FUN_180189170)(ext::DAT_180799b00, g_iconRequested);
+    if (g_iconReady) {
+        UiLog("trophy book: picture %03x read at frame %u: %s", g_iconRequested, *(u32*)ext::DAT_180b6ac20,
+              IconTexture(TrophyIconItem(1)) != nullptr ? "usable" : "NO TEXTURE");
+        if (g_iconClosing)
+            ReleaseIcon();
+    }
+}
+
+// The page closes. The table frees a released buffer within a few frames, read or not, so a release waits for the read.
+void TrophyIconClose()
+{
+    if (g_iconRequested == 0)
+        return;
+    if (g_iconReady)
+        ReleaseIcon();
+    else
+        g_iconClosing = true;
 }
 
 } // namespace openkami

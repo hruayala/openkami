@@ -595,6 +595,7 @@ void OpenKamiSettingsPage::open()
     void* sharedIdd = *(void**)((u8*)m_parent + 0xA70);
     ((void(*)(void*, void*, char))ext::FUN_18040b1e0)(this, sharedIdd, 1);
     OpenLayout();
+    TrophyIconOpen();
 }
 
 // Switching between the settings view and the trophy view: the layout is released and built again from the .idd
@@ -733,6 +734,7 @@ void OpenKamiSettingsPage::proc()
 bool OpenKamiSettingsPage::quit()
 {
     // Nothing to save here: Yes in the Save dialog committed the draft; leaving any other way drops it.
+    TrophyIconClose();
     ((void(*)(void*))ext::FUN_1801b55a0)(m_layout);
     u8* table = *(u8**)ext::DAT_18079ba28;
     if (table != nullptr) {
