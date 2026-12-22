@@ -2,8 +2,8 @@
 // OpenKami on Linux: user-data folder, openkami.ini and the first-run game-data import. Not original code (no
 // addresses). The Linux side of src/exe/Importer.cpp, with the same rules:
 //
-// A release folder ships `openkami` with every byte of the original main.dll zeroed and `openkami.patch` (where those
-// bytes come from in the player's own main.dll; tools/linux_patch.py, the same OKPATCH1 format as main.patch). At
+// A release folder ships `openkami` with the ranges that come from the original main.dll zeroed and `openkami.patch` (where
+// those ranges are in the player's own main.dll; tools/linux_patch.py, the same OKPATCH1 format as main.patch). At
 // start-up:
 //   1. the user-data folder: <exe dir>/user when portable.txt is next to the executable and that folder is
 //      writable, else $XDG_DATA_HOME/openkami (~/.local/share/openkami); the kernel picks the same folder
@@ -11,8 +11,7 @@
 //   2. the Okami HD folder: --game (this run), OPENKAMI_GAME_DIR, game_dir= in <user data>/openkami.ini, data_pc next
 //      to the executable (dev layout); else the import: a bounded search of the usual install folders (folder names
 //      are never matched against a store: any folder holding main.dll and data_pc is checked), then ask;
-//   3. check it: data_pc with config/flower.cip, and a main.dll whose patched bytes hash to the expected value (only
-//      those bytes are read);
+//   3. check it: data_pc with config/flower.cip, and a main.dll whose patched ranges have the expected SHA-256;
 //   4. optionally copy data_pc + main.dll into <user data>/game (hard links on the same file system), so the
 //      original can be uninstalled; game_dir=game is then stored relative to the user-data folder;
 //   5. complete the main image: the patch ranges are copied from main.dll into the executable's own (writable)

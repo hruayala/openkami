@@ -131,14 +131,14 @@ Game files are required starting at the **reference extraction, linking, compari
   `tools/mkimplib.py` on first run),
 - `python -I tools/check.py` (compares compiled objects against `orig\*.exe`/`*.dll` and runs the build-time data
   extraction `s3rvas.py` / `s3fields.py` / `s3extract.py` from `orig\main.dll` into `build\s3\data\`), and
-- `python -I tools/main_patch.py` / `python -I tools/release.py` (builds `main.base.dll` with 0 original bytes plus
-  `main.patch` and verifies bit-identical round-trip reconstruction against `orig\main.dll`).
+- `python -I tools/main_patch.py` / `python -I tools/release.py` (builds `main.base.dll`, with the ranges that come from
+  the original left empty, plus `main.patch` and verifies bit-identical round-trip reconstruction against `orig\main.dll`).
 
 | File in your Okami HD folder | Git-ignored destination | What the build uses it for |
 |---|---|---|
 | `main.dll` | `orig\main.dll` | `check.py` comparer, `mkimplib.py` import library, `build\s3\data\` extraction (`s3rvas.py`, `s3fields.py`, `s3extract.py`), and `main_patch.py` zero-original-byte split + round-trip check. |
 | `flower_kernel.dll` | `orig\flower_kernel.dll` | Reference D3D11 DXBC shader extraction (`extract_blobs.py KERNEL` -> `build\gen\kernel\`), `mkimplib.py` import library, and `check.py` comparer. *(Not embedded in the shipped SDL_GPU `flower_kernel.dll`.)* |
-| `okami.exe` | `orig\okami.exe` | `check.py` comparer for `EXE` (and optional `--orig-icon` developer resource extraction). |
+| `okami.exe` | `orig\okami.exe` | Version check only: its code section is encrypted, so `check.py` builds `EXE` without comparing it. (Optional: `--orig-icon` developer resource extraction.) |
 | `data_pc\` | `okami\data_pc` *(directory junction, no 27 GB copy)* | Runtime game archives when running a local `build\dist\` developer build. Never read by `check.py` or `release.py`. |
 
 ---
@@ -164,7 +164,7 @@ Useful flags (`python -I tools/import_assets.py --help`):
 - `--dist <path>` — write the local developer folder to a custom path under `build\`.
 
 *(Important: `build\dist\main.dll` contains the CRI library and tables from your local copy and is for local testing on your
-own PC only. To build the redistributable zero-original-byte release zip, use `tools/release.py` in Section 5.)*
+own PC only. To build the release zip, use `tools/release.py` in Section 5.)*
 
 ---
 
@@ -235,7 +235,9 @@ under `build\release_logs\` (override with `--log-dir`):
    and `build\release\main.patch`, verifying bit-for-bit round-trip reconstruction (`MAIN PATCH PASSED`).
 4. **`tools/binary_audit.py --release`** — verifies `0` original code functions, `0` original DXBC blobs, `0` inline
    game-data bytes, and `0` shipped original bytes across `OpenKami.exe`, `flower_kernel.dll`, and `main.base.dll`
-   (`SHIPPED ORIGINAL BYTES: 0`).
+   (`SHIPPED ORIGINAL BYTES: 0`). These counts cover code and data taken from the original files as they are. They do
+   not cover the compiled translation of the CRI Middleware and Microsoft libraries, which the packages contain
+   ([THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)).
 5. **`tools/package_release.py`** — stages `build\release\OpenKami-1.0.0-win64\` from a strict allow-list, checks every
    file against `orig\`/`okami\` hashes and the zero-store-name rule, and writes `build\release\OpenKami-1.0.0-win64.zip`
    plus `OpenKami-1.0.0-win64.zip.sha256` (`PACKAGE PASSED`).

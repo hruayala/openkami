@@ -5,7 +5,7 @@
     python -I tools/verify_baseline.py "C:/path/to/Okami HD"     check the game folder, then copy the files into orig/
 
 The expected checksums are in config/hashes.json. Exit code 1 if a file is missing or different.
-okami.exe is accepted in either of the two forms listed there; okami.signed.exe is optional.
+orig/hashes_local.json (optional) can list more accepted checksums per file.
 """
 import hashlib
 import json
@@ -15,14 +15,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 ORIG = ROOT / "orig"
-# name in orig/ -> name in the game folder
-SOURCES = {
-    "main.dll": "main.dll",
-    "flower_kernel.dll": "flower_kernel.dll",
-    "okami.exe": "okami.exe",
-    "okami.signed.exe": "okami.exe",    # the game folder's okami.exe is this one when its checksum matches
-}
-OPTIONAL = {"okami.signed.exe"}
 
 
 def sha256(path: Path) -> str:
@@ -33,30 +25,32 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def accepted_hashes() -> dict[str, set[str]]:
+    """File name -> the SHA-256 sums that are accepted for it."""
+    table = json.loads((ROOT / "config" / "hashes.json").read_text(encoding="utf-8"))
+    accepted = {name: {info["sha256"]} for name, info in table.items() if not name.startswith("_")}
+    local = ORIG / "hashes_local.json"
+    if local.is_file():
+        for name, sums in json.loads(local.read_text(encoding="utf-8")).items():
+            if name in accepted:
+                accepted[name].update(sums)
+    return accepted
+
+
 def main() -> int:
     if "-h" in sys.argv[1:] or "--help" in sys.argv[1:]:
         print(__doc__.strip())
         return 0
-    expected = {k: v for k, v in json.loads((ROOT / "config" / "hashes.json").read_text()).items() if not k.startswith("_")}
     game_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else None
     ok = True
-    for name, info in expected.items():
-        src = (game_dir / SOURCES[name]) if game_dir else ORIG / name
+    for name, sums in accepted_hashes().items():
+        src = (game_dir or ORIG) / name
         if not src.exists():
-            if name in OPTIONAL:
-                print(f"SKIPPED   {name} (optional, not present)")
-                continue
             print(f"MISSING   {name} ({src})")
             ok = False
             continue
         digest = sha256(src)
-        accepted = {info["sha256"]}
-        if name == "okami.exe":
-            accepted.add(expected["okami.signed.exe"]["sha256"])     # either form is fine
-        if name in OPTIONAL and game_dir and digest != info["sha256"]:
-            print(f"SKIPPED   {name} (optional: okami.exe is the other accepted form)")
-            continue
-        if digest not in accepted:
+        if digest not in sums:
             print(f"MISMATCH  {name}: {digest}")
             ok = False
             continue

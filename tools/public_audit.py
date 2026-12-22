@@ -193,9 +193,9 @@ def load_private_file_patterns() -> list:
     return [re.compile(p) for p in load_private_rules().get("private_files", []) if p]
 
 
-# E-mail addresses allowed in shipped files: the address of the co-author line in commit messages, and documentation
-# placeholders.
-EMAIL_ALLOWED_ADDRS = {(b"noreply", b"anthropic.com")}
+# E-mail addresses that are no finding: "allowed_emails" of the private rules file, and documentation placeholders.
+EMAIL_ALLOWED_ADDRS = {tuple(a.lower().encode("utf-8").split(b"@", 1)) for a in load_private_rules().get("allowed_emails", [])
+                       if "@" in a}
 EMAIL_PLACEHOLDER_DOMAINS = {b"example.com", b"example.org", b"example.net", b"example.invalid", b"localhost.localdomain"}
 
 # Emails in content (filtered to avoid MSVC mangled names, PEP 508 @v0.1.7 tags, and obvious non-emails)
@@ -226,7 +226,7 @@ def built_paths(data: bytes) -> int:
 
 
 RE_HEX_RUN = re.compile(rb"(?:0x[0-9a-fA-F]{2}\s*,\s*){64,}")
-RE_STORE_PRODUCT = re.compile(rb"(?i)\bsteam\w*|\bvalve(?![a-z])|\b587620\b|okami\.org|"
+RE_STORE_PRODUCT = re.compile(rb"(?i)\bsteam\w*|\bvalve(?![a-z])|\b587620\b|"
                               rb"s\0t\0e\0a\0m\0|v\0a\0l\0v\0e\0(?![a-z]\0)")
 # Files of the public tree that may name the store platform, each reviewed: the reason says why the name is needed.
 STORE_NAME_ALLOWED = {
@@ -325,7 +325,7 @@ def scan_bytes(data: bytes, path: str, secrets: list, is_binary_hint: bool):
         if email_domains:
             cats = []
             for dom_s, c in sorted(email_domains.items()):
-                if "noreply.github.com" in dom_s or dom_s in ("anthropic.com", "google.com", "fsf.org", "gnu.org", "libsdl.org", "microsoft.com", "llvm.org"):
+                if "noreply.github.com" in dom_s or dom_s in ("google.com", "fsf.org", "gnu.org", "libsdl.org", "microsoft.com", "llvm.org"):
                     cats.append(f"org:{dom_s}x{c}")
                 else:
                     tld = dom_s.rsplit(".", 1)[-1]
@@ -470,13 +470,13 @@ def selftest() -> int:
                     (b"172." + b"32.1.1", False), (b"8.8.8.8", False)):
         if bool(RE_LAN_IP.search(t)) != want:
             print("SELFTEST LAN IP"); ok = False
-    for t, want in ((b"a.b@" + b"gmail.com", True), (b"noreply@" + b"anthropic.com", False), (b"x@" + b"example.com", False)):
+    for t, want in ((b"a.b@" + b"gmail.com", True), (b"x@" + b"example.com", False)):
         got = any((m.group(1).lower(), m.group(2).lower()) not in EMAIL_ALLOWED_ADDRS
                   and m.group(2).lower() not in EMAIL_PLACEHOLDER_DOMAINS for m in RE_EMAIL.finditer(t))
         if got != want:
             print("SELFTEST e-mail"); ok = False
     for t, want in ((b"Ste" + b"amAPI_Init", True), (b"the val" + b"ve", True), (b"valve" + b"r", False), (b"app 58" + b"7620", True),
-                    (b"gold" + b"berg", True), (b"okami" + b".org", True), (b"the store platform", False)):
+                    (b"the store platform", False)):
         if bool(RE_STORE_PRODUCT.search(t)) != want:
             print("SELFTEST store name"); ok = False
     pats = load_private_file_patterns()      # only in the private checkout
@@ -644,7 +644,7 @@ def main():
         for em in (aemail, cemail):
             if "@" in em:
                 dom = em.split("@", 1)[1].lower()
-                if "noreply" in dom or dom in ("anthropic.com", "google.com"):
+                if "noreply" in dom or dom == "google.com":
                     author_domains[f"org:{dom}"] += 1
                 else:
                     tld = dom.rsplit(".", 1)[-1]

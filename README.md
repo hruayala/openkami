@@ -120,10 +120,11 @@ Microsoft's C++ runtime. Their code is not in this repository. The build transla
 (`tools/gen_library_code.py`). Replacing both with open code is planned: the Microsoft part in 1.1, the CRI part in 1.2
 with our own movie and sound players.
 
-The release packages ship the program with every byte that belongs to the original game removed. At the first
-start, OpenKami fills those bytes in from your own copy (on Windows into a `main.dll` next to the program, on Linux
-in memory). These are tables, text, and about 250 very small functions that have not been rewritten yet. The
-repository's audit tools check that no game bytes are shipped.
+The release packages contain no game files. What the program still needs from the original `main.dll` (tables, text, and
+about 250 very small functions that have not been rewritten yet) is left out and filled in from your own copy at the
+first start: on Windows into a `main.dll` next to the program, on Linux in memory. The packages do contain a compiled
+translation of the two libraries named above, because the game cannot start without them; see
+[THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Roadmap
 
@@ -149,7 +150,7 @@ additional permission to combine it with the game and the libraries the game con
 license does not cover, are in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md#what-the-license-covers).
 Third-party components, such as SDL3 under the zlib license, are listed in
 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). OpenKami distributes no Capcom assets, decrypted files, keys or
-proprietary binaries, and claims no license over them.
+program files of the game, and claims no license over them.
 
 Okami and Okami HD were made by Clover Studio, Capcom, HexaDrive and Buzz Co., Ltd. Okami is a trademark of
 Capcom Co., Ltd. OpenKami is an independent project and is not affiliated with or endorsed by Capcom.

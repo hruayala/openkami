@@ -5,7 +5,6 @@
 data_pc/
 *.dll
 *.exe
-*.org
 *.pdb
 *.usm
 *.dat

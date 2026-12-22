@@ -2,13 +2,11 @@
 // OpenKami first-run importer. Not original code (no addresses): runs from a static initializer before wWinMain,
 // so the launcher's original functions stay unchanged.
 //
-// A release folder ships main.base.dll (main.dll with every original byte zeroed) and main.patch (where those
-// bytes come from in the user's own main.dll; tools/main_patch.py). At start-up, when they are present:
+// A release folder ships main.base.dll (main.dll with the ranges that come from the original zeroed) and
+// main.patch (where those ranges are in the user's own main.dll; tools/main_patch.py). At start-up, when they are present:
 //   1. find the user's Okami HD folder: the saved choice (openkami.ini), else the installed-programs list, else ask
 //      (SDL3 message box + SDL_ShowOpenFolderDialog);
-//   2. check it: data_pc with config/flower.cip, and a main.dll whose patched bytes hash to the expected value
-//      (only those bytes are read: the game's exe and other DLLs are never looked at, so every copy of the same
-//      game version works alike);
+//   2. check it: data_pc with config/flower.cip, and a main.dll whose patched ranges have the expected SHA-256;
 //   3. ask how to use it: in place (default; the working directory becomes that folder), or copied into OpenKami's
 //      own folder (data_pc + main.dll into <user data>/game, or %LOCALAPPDATA%\OpenKami\game when not portable;
 //      hard links on the same drive), so the original can be uninstalled;

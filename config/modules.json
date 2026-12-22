@@ -40,7 +40,7 @@
         "/MANIFEST:NO",
         "/DELAYLOAD:flower_kernel.dll",
         "/DELAYLOAD:main.dll",
-        "/PDBALTPATH:E:\\Flower\\x64-Master1.0.0.2\\Flower_Trunk\\build\\vs2015\\x64\\MasterROM\\okami.pdb"
+        "/PDBALTPATH:OpenKami.pdb"
       ]
     },
     "library": [
@@ -145,7 +145,7 @@
         "/HIGHENTROPYVA",
         "/MACHINE:X64",
         "/MANIFEST:NO",
-        "/PDBALTPATH:E:\\Flower\\x64-Master1.0.0.2\\Flower_Trunk\\build\\vs2015\\x64\\MasterROM\\flower_kernel.pdb"
+        "/PDBALTPATH:flower_kernel.pdb"
       ]
     }
   },
