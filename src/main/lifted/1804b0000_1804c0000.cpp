@@ -1,6 +1,7 @@
 #include "auto/lift.h"
 #include "game/FrameRate.h"
 #include "game/F6Lift.h"
+#include "game/F6Rot.h"
 #include "game/F6D6.h"
 #include "game/F6Tick.h"
 #include "openkami/Trophies.h"
@@ -5381,6 +5382,7 @@ extern "C" __declspec(safebuffers) void FUN_1804b7700_lbody(LiftRegs *io_, const
   rcx = io_->g[0]; rdx = io_->g[1]; r8 = io_->g[2]; r9 = io_->g[3]; xmm0 = io_->x[0]; xmm1 = io_->x[1]; xmm2 = io_->x[2]; xmm3 = io_->x[3]; rax = io_->a;
   for (int k_ = -4; k_ < 16; ++k_) M64(rsp + 0x28 + 8 * k_) = q_[k_];
   LiftRegs lr_;
+  F6LRot f6_rot_;
   rax = rsp;
   M64((rax + 0x18)) = (u64)(rbx);
   rsp -= 8; M64(rsp) = rbp;
@@ -5487,6 +5489,7 @@ L_1804b7847:;
   xmm0 = _mm_mul_ss(xmm0, xmm9);
   _mm_store_ss(MF((r12 + 0xea0)), xmm0);
 L_1804b7878:;
+  f6_rot_.Begin(r13, rdi, -1, xmm8);   // F6: rotations between two frames
   { u8 a_ = M8((rdi)), b_ = (u8)0xffu; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1804b78a6;
   rcx = (u32)(M8((rdi + 0x1)));
@@ -5500,6 +5503,7 @@ L_1804b7878:;
   xmm2 = xmm8;
   rcx = r13;
   { u64 v_ = LIFT_CALL(M64((r14 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(3, xmm0);
   rdi = M64((rbp - 0x79));
   goto L_1804b78a9;
 L_1804b78a6:;
@@ -5519,6 +5523,7 @@ L_1804b78a9:;
   xmm2 = xmm8;
   rcx = r13;
   { u64 v_ = LIFT_CALL(M64((r14 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(4, xmm0);
   rdi = M64((rbp - 0x79));
   goto L_1804b78e4;
 L_1804b78e1:;
@@ -5538,6 +5543,7 @@ L_1804b78e4:;
   xmm2 = xmm8;
   rcx = r13;
   { u64 v_ = LIFT_CALL(M64((r14 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(5, xmm0);
   rdi = M64((rbp - 0x79));
   xmm7 = xmm0;
   goto L_1804b7922;
@@ -5819,6 +5825,7 @@ L_1804b7cd6:;
   { u8 a_ = (u8)rax, b_ = (u8)0x1u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   rax = (u32)((s32)(s8)M8((rcx)));
   if (!zf) goto L_1804b7f39;
+  f6_rot_.Begin(r13, rcx, (int)(u32)rsi, xmm8);   // F6: rotations between two frames
   { u32 a_ = (u32)rdx; u8 c_ = 2; u32 r_ = (u32)(a_ >> c_); rdx = (u32)(r_); }
   { u8 a_ = (u8)rdx, b_ = (u8)0x1u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1804b7e22;
@@ -5836,6 +5843,7 @@ L_1804b7cd6:;
   xmm2 = xmm8;
   rcx = r13;
   { u64 v_ = LIFT_CALL(M64((r8 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(3, xmm0);
   M32((rdi + 0x110)) = (u32)(M32((rdi + 0x110)) | (u32)0x80u);
   goto L_1804b7d35;
 L_1804b7d32:;
@@ -5861,6 +5869,7 @@ L_1804b7d35:;
   xmm2 = xmm8;
   rcx = r13;
   { u64 v_ = LIFT_CALL(M64((r8 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(4, xmm0);
   { u8 a_ = (u8)r15, b_ = (u8)r15; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1804b7d8c;
   xmm0 = _mm_mul_ss(xmm0, xmm9);
@@ -5890,6 +5899,7 @@ L_1804b7d9b:;
   xmm2 = xmm8;
   rcx = r13;
   { u64 v_ = LIFT_CALL(M64((r8 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(5, xmm0);
   { u8 a_ = (u8)r15, b_ = (u8)r15; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1804b7df2;
   xmm0 = _mm_mul_ss(xmm0, xmm9);
@@ -5920,6 +5930,7 @@ L_1804b7e22:;
   xmm2 = xmm8;
   rcx = r13;
   { u64 v_ = LIFT_CALL(M64((r8 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(3, xmm0);
   { u64 v_ = LIFT_CALL(ext::FUN_180193550, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   M32((rdi + 0x110)) = (u32)(M32((rdi + 0x110)) | (u32)0x80u);
   rcx = M64((rbp - 0x79));
@@ -5943,6 +5954,7 @@ L_1804b7e71:;
   xmm2 = xmm8;
   rcx = r13;
   { u64 v_ = LIFT_CALL(M64((r8 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(4, xmm0);
   { u64 v_ = LIFT_CALL(ext::FUN_180193550, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   { u8 a_ = (u8)r15, b_ = (u8)r15; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1804b7eb1;
@@ -5970,6 +5982,7 @@ L_1804b7ec4:;
   xmm2 = xmm8;
   rcx = r13;
   { u64 v_ = LIFT_CALL(M64((r8 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(5, xmm0);
   { u64 v_ = LIFT_CALL(ext::FUN_180193550, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   { u8 a_ = (u8)r15, b_ = (u8)r15; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1804b7f09;
@@ -6172,6 +6185,7 @@ extern "C" __declspec(safebuffers) void FUN_1804b8160_lbody(LiftRegs *io_, const
   rcx = io_->g[0]; rdx = io_->g[1]; r8 = io_->g[2]; r9 = io_->g[3]; xmm0 = io_->x[0]; xmm1 = io_->x[1]; xmm2 = io_->x[2]; xmm3 = io_->x[3]; rax = io_->a;
   for (int k_ = -4; k_ < 16; ++k_) M64(rsp + 0x28 + 8 * k_) = q_[k_];
   LiftRegs lr_;
+  F6LRot f6_rot_;
   M64((rsp + 0x20)) = (u64)(rbx);
   rsp -= 8; M64(rsp) = rbp;
   rsp -= 8; M64(rsp) = rsi;
@@ -6266,6 +6280,7 @@ L_1804b8275:;
   xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675b28)));
   _mm_store_ss(MF((r15 + 0xea0)), xmm0);
 L_1804b829d:;
+  f6_rot_.Begin(r14, rbx, -1, xmm9);   // F6: rotations between two frames
   { u8 a_ = M8((rbx)), b_ = (u8)0xffu; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1804b82cb;
   rcx = (u32)(M8((rbx + 0x1)));
@@ -6279,6 +6294,7 @@ L_1804b829d:;
   xmm2 = xmm9;
   rcx = r14;
   { u64 v_ = LIFT_CALL(M64((r12 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(3, xmm0);
   rbx = M64((rbp + 0x48));
   goto L_1804b82ce;
 L_1804b82cb:;
@@ -6298,6 +6314,7 @@ L_1804b82ce:;
   xmm2 = xmm9;
   rcx = r14;
   { u64 v_ = LIFT_CALL(M64((r12 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(4, xmm0);
   rbx = M64((rbp + 0x48));
   goto L_1804b8308;
 L_1804b8305:;
@@ -6317,6 +6334,7 @@ L_1804b8308:;
   xmm2 = xmm9;
   rcx = r14;
   { u64 v_ = LIFT_CALL(M64((r12 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(5, xmm0);
   rbx = M64((rbp + 0x48));
   xmm6 = xmm0;
 L_1804b8340:;
@@ -6528,6 +6546,7 @@ L_1804b8611:;
   { u8 a_ = (u8)rax, b_ = (u8)0x1u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   rax = (u32)((s32)(s8)M8((rcx)));
   if (!zf) goto L_1804b8711;
+  f6_rot_.Begin(r14, rcx, (int)(u32)rbx, xmm9);   // F6: rotations between two frames
   { u32 a_ = (u32)rax, b_ = (u32)rbx; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1804b8669;
   rdx = (u32)(M8((rcx + 0x1)));
@@ -6542,6 +6561,7 @@ L_1804b8611:;
   xmm2 = xmm9;
   rcx = r14;
   { u64 v_ = LIFT_CALL(M64((r8 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(3, xmm0);
   M32((rdi + 0x110)) = (u32)(M32((rdi + 0x110)) | (u32)0x80u);
   _mm_store_ss(MF((rdi + 0xb0)), xmm0);
   rcx = M64((rbp + 0x48));
@@ -6561,6 +6581,7 @@ L_1804b8669:;
   xmm2 = xmm9;
   rcx = r14;
   { u64 v_ = LIFT_CALL(M64((r8 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(4, xmm0);
   { u8 a_ = (u8)rsi, b_ = (u8)rsi; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1804b86a2;
   xmm0 = _mm_xor_ps(xmm0, xmm6);
@@ -6584,6 +6605,7 @@ L_1804b86b8:;
   xmm2 = xmm9;
   rcx = r14;
   { u64 v_ = LIFT_CALL(M64((r8 + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(5, xmm0);
   { u8 a_ = (u8)rsi, b_ = (u8)rsi; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1804b86f9;
   xmm0 = _mm_xor_ps(xmm0, xmm6);
@@ -7234,6 +7256,7 @@ extern "C" __declspec(safebuffers) void FUN_1804b8fa0_lbody(LiftRegs *io_, const
   rcx = io_->g[0]; rdx = io_->g[1]; r8 = io_->g[2]; r9 = io_->g[3]; xmm0 = io_->x[0]; xmm1 = io_->x[1]; xmm2 = io_->x[2]; xmm3 = io_->x[3]; rax = io_->a;
   for (int k_ = -4; k_ < 16; ++k_) M64(rsp + 0x28 + 8 * k_) = q_[k_];
   LiftRegs lr_;
+  F6LRot f6_rot_;
   M64((rsp + 0x10)) = (u64)(rbx);
   M64((rsp + 0x18)) = (u64)(rsi);
   rsp -= 8; M64(rsp) = rdi;
@@ -7301,6 +7324,7 @@ L_1804b9043:;
 L_1804b9079:;
   xmm0 = xmm6;
 L_1804b907c:;
+  f6_rot_.Begin(rdi, rdx, -1, xmm7);   // F6: rotations between two frames
   _mm_store_ss(MF((rbx + 0xea8)), xmm0);
   { u8 a_ = M8((rdx)), b_ = (u8)0xffu; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1804b90b2;
@@ -7315,6 +7339,7 @@ L_1804b907c:;
   xmm2 = xmm7;
   rcx = rdi;
   { u64 v_ = LIFT_CALL(M64((rsi + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(3, xmm0);
   rdx = M64((rsp + 0x50));
   goto L_1804b90b5;
 L_1804b90b2:;
@@ -7334,6 +7359,7 @@ L_1804b90b5:;
   xmm2 = xmm7;
   rcx = rdi;
   { u64 v_ = LIFT_CALL(M64((rsi + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(4, xmm0);
   rdx = M64((rsp + 0x50));
   goto L_1804b90ee;
 L_1804b90eb:;
@@ -7353,6 +7379,7 @@ L_1804b90ee:;
   xmm2 = xmm7;
   rcx = rdi;
   { u64 v_ = LIFT_CALL(M64((rsi + rax * 8)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm0 = f6_rot_.Get(5, xmm0);
   rdx = M64((rsp + 0x50));
   xmm6 = xmm0;
 L_1804b9125:;
