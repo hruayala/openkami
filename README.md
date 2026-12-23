@@ -117,15 +117,17 @@ structure.
 
 The original `main.dll` also contains two libraries that are not Capcom's: CRI Middleware's audio and video library and
 Microsoft's C++ runtime. Their code is not in this repository. The CRI library stays as it is in your own `main.dll`;
-the build takes it from there. The Microsoft part is translated from your `main.dll` by the build
-(`tools/gen_library_code.py`). Replacing both with open code is planned: the Microsoft part in 1.1, the CRI part in 1.2
-with our own movie and sound players.
+the build takes it from there. For the Microsoft part, OpenKami has its own code (`src/main/system/Runtime*.cpp`); about 30
+functions of it are still taken from your `main.dll` too. Replacing the CRI library with our own movie and sound players is
+planned for 1.2.
 
 The release packages contain no game files. What the program still needs from the original `main.dll` (tables, text, the
-CRI library, and about 250 very small functions that have not been rewritten yet) is left out and filled in from your own
-copy: on Windows at the first start, into a `main.dll` next to the program; on Linux at every start, in memory.
-The packages do contain a compiled translation of the Microsoft runtime functions named above, because the game cannot
-start without them; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+CRI library, those runtime functions, and about 250 very small functions that have not been rewritten yet) is left out and
+filled in from your own copy: on Windows at the first start, into a `main.dll` next to the program; on Linux at every start,
+in memory.
+
+This is the state of the source code and of version 1.1. The downloads of 1.0.0 and 1.0.1 still contain a compiled
+translation of both libraries; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Roadmap
 

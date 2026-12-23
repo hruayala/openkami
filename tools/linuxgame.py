@@ -34,7 +34,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import elf_check  # noqa: E402
-import gen_library_code  # noqa: E402
+import retired  # noqa: E402
 
 TRIPLE = "x86_64-pc-windows-msvc-elf"
 ERR_RE = re.compile(r"^(.*?):(\d+):(\d+):\s+(?:fatal\s+)?error:\s+(.*)$")
@@ -144,7 +144,7 @@ LINKER_DEFINED = {"__ok_init_start", "__ok_init_end", "__dso_handle"}
 
 def gather(sdl: Path) -> list[tuple[Path, str, list[str]]]:
     """(source, object path relative to obj/, world flags) for every game-world translation unit."""
-    gen_library_code.ensure()
+    retired.remove()
     items = []
     kf, pf, mf = kernel_flags(sdl), port_flags(sdl), main_flags(sdl)
     for cpp in sorted((ROOT / "src" / "kernel").rglob("*.cpp")):

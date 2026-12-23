@@ -1,9 +1,0 @@
-{
- "about": "Read by tools/gen_library_code.py: the functions of Microsoft's runtime inside main.dll and the checksums of the generated files.",
- "folders": {
-  "lifted_crt": {
-   "functions": [],
-   "files": {}
-  }
- }
-}

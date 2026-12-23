@@ -10,7 +10,7 @@ data_pc/
 *.dat
 *.bin
 
-# Library code of main.dll, generated from your own copy (tools/gen_library_code.py)
+# Library code of main.dll that versions up to 1.0.1 generated (tools/retired.py removes it)
 /src/main/lifted_cri/
 /src/main/lifted_crt/
 
