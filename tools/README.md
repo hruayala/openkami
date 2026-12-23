@@ -196,6 +196,7 @@ You rarely run these yourself. "How the play `main.dll` is linked" in [docs/BUIL
 | `hashes.json` | Checksums of the supported game files. |
 | `blobs.json` | Where the original shaders are inside `flower_kernel.dll`. |
 | `library_code.json` | Function list and checksums for `gen_library_code.py`. |
+| `unused_runtime.txt` | Parts of Microsoft's runtime in `main.dll` that nothing uses. The link leaves them out. |
 | `symbols_main.csv` | Names for addresses in `main.dll`. |
 | `main_functions.csv` | Start and size of every function of `main.dll` (addresses only). |
 | `main_names.csv` | Addresses of the C runtime and library functions that our code calls. |
