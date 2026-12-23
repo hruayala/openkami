@@ -18,7 +18,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import extract_blobs  # noqa: E402
-import gen_library_code  # noqa: E402
+import retired  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -82,7 +82,7 @@ def main():
     modules = args or list(mods)
     extract_blobs.extract(modules)
     if "MAIN" in modules:
-        gen_library_code.ensure()
+        retired.remove()
     generate(modules)
     tools_dir = Path(os.environ["OPENKAMI_TOOLS"]) if os.environ.get("OPENKAMI_TOOLS") else (ROOT / ".tools")
     ninja = tools_dir / "bin" / "ninja.exe"

@@ -79,7 +79,7 @@ The loop for turning code into better source is in [docs/decompilation-strategy.
 | `difftest.py` | Runs the original function and ours on the same inputs in an emulator and compares what they do. Optional: needs the `unicorn` Python package, which you install yourself. |
 | `lift_sync.py` | Removes the machine-translated copy of a function after you wrote a readable one. |
 | `lift.py` | Translates machine code to C mechanically. It wrote `src/main/lifted`; other tools use its decoder. |
-| `gen_library_code.py` | Translates Microsoft's runtime inside your own `main.dll` into the code your build uses. The repository does not contain it. The build runs it for you. |
+| `retired.py` | Removes files that versions up to 1.0.1 generated and the build no longer uses. The build runs it for you. |
 | `lift_targets.py` | Lists the functions of `main.dll` and where the source of each one is. |
 | `callargs.py` | Works out function arguments from the callers. Improves `difftest.py`. |
 | `retcheck.py` | Finds functions declared `void` that return a value in the original. Improves `difftest.py`. |
@@ -195,7 +195,6 @@ You rarely run these yourself. "How the play `main.dll` is linked" in [docs/BUIL
 | `compiler_diffs.json` | Functions that a newer release of the same compiler translates differently. `check.py` accepts them. |
 | `hashes.json` | Checksums of the supported game files. |
 | `blobs.json` | Where the original shaders are inside `flower_kernel.dll`. |
-| `library_code.json` | Function list and checksums for `gen_library_code.py`. |
 | `unused_runtime.txt` | Parts of Microsoft's runtime in `main.dll` that nothing uses. The link leaves them out. |
 | `symbols_main.csv` | Names for addresses in `main.dll`. |
 | `main_functions.csv` | Start and size of every function of `main.dll` (addresses only). |

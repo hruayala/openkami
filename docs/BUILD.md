@@ -118,9 +118,6 @@ components compile and link purely from OpenKami's own source:
    python -I tools/build.py EXE MAIN
    python -I tools/clangbuild.py MAIN
    ```
-   One folder is left out at this stage: `src\main\lifted_crt`, Microsoft's runtime inside `main.dll`. It is not part of
-   this repository. Once `orig\main.dll` is there, the same commands first generate it from that file
-   (`tools/gen_library_code.py`, checked against recorded checksums).
 
 ### 2.2 Exact boundary where your Okami HD files are required (and where they go)
 
@@ -193,8 +190,8 @@ python -I tools/bufcheck.py
 
 The comparison build only checks code. The `main.dll` you play is linked from OpenKami's own objects plus the parts of
 your original `main.dll` that have no replacement: data tables and text of the game, about 250 very small functions, CRI's
-audio and video library (code and data), and the data of Microsoft's C runtime. The code of that runtime is generated
-before that, by `tools/gen_library_code.py` (section 2.1). `tools/check.py` does this in steps:
+audio and video library (code and data), and the parts of Microsoft's C++ runtime that OpenKami has no code of its own
+for (`src/main/system/Runtime*.cpp` holds the rest). `tools/check.py` does this in steps:
 
 1. `tools/s3rvas.py` and `tools/s3fields.py` list every place in the original that depends on an address (jump tables,
    exception tables, type information, calls). Those places become relocations, so that the parts can move.
@@ -236,9 +233,7 @@ under `build\release_logs\` (override with `--log-dir`):
    and `build\release\main.patch`, verifying bit-for-bit round-trip reconstruction (`MAIN PATCH PASSED`).
 4. **`tools/binary_audit.py --release`** — verifies `0` original code functions, `0` original DXBC blobs, `0` inline
    game-data bytes, and `0` shipped original bytes across `OpenKami.exe`, `flower_kernel.dll`, and `main.base.dll`
-   (`SHIPPED ORIGINAL BYTES: 0`). These counts cover code and data taken from the original files as they are. They do
-   not cover the compiled translation of Microsoft's C runtime, which the packages contain
-   ([THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md)).
+   (`SHIPPED ORIGINAL BYTES: 0`). These counts cover code and data taken from the original files as they are.
 5. **`tools/leak_audit.py --self-test`** — goes through every part of the original that `main.dll` keeps and asks for each
    byte of `main.base.dll` that is not zero why it is there. Only padding and values made by our own build are accepted. It
    also plants original bytes in a copy in memory and has to find them (`LEAK AUDIT PASSED`).
@@ -351,10 +346,6 @@ Windows PC and copy them to the same paths in the repository folder on the Linux
 | `s3/data_elf/` (`orig_data_elf.s`, `orig_elf.ld`, `manifest.json`) | `python -I tools/s3extract.py --format elf --out-dir build/s3/data_elf` (after `tools/check.py` has run once, section 4) | symbolic assembly and layout of the original data; 0 game bytes |
 | `port/gen/kernel_tags`, `port/gen/gpu11/gpu11_blobmap.inc` | the `port\` CMake configure (section 2.1) | open-source shader tags; shader checksums and names |
 | `port/shaders/gx_shaders/gx_shaders.h`, `port/shaders/gpu11_shaders/gpu11_shaders.h` | the `port\` build with `dxc` (section 1.2) | OpenKami's own HLSL compiled to SPIR-V |
-
-Also copy the folder `src/main/lifted_crt` to the same place on the Linux machine. It holds the runtime code that the
-Windows build generated from your `orig/main.dll` (section 2.1), and git ignores it. Without it `tools/linuxgame.py`
-generates it itself, which needs the packages `pefile` and `iced-x86` (section 1.3).
 
 All of these must come from a Windows build of the same commit. Then run sections 7.5 to 7.8 on the Linux
 machine.

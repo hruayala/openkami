@@ -187,7 +187,7 @@ class Func:
 class Prog:
     def __init__(self, fields=None):
         """fields: address -> image address for rvadisp(). With it, only main.dll and config/main_functions.csv are
-        read, no other build output, so the result is the same on every machine (tools/gen_library_code.py)."""
+        read, no other build output, so the result is the same on every machine."""
         self.img = pe.Image.orig("main.dll")
         self.base = self.img.base
         text = self.img.section(".text")

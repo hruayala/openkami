@@ -24,7 +24,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import gen_library_code  # noqa: E402
+import retired  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 LLVM = (Path(os.environ["OPENKAMI_TOOLS"]) if os.environ.get("OPENKAMI_TOOLS") else (ROOT / ".tools")) / "llvm"
@@ -115,7 +115,7 @@ def main():
     env = msvc_env()
     mods = json.loads((ROOT / "config" / "modules.json").read_text())
     if "MAIN" in a.modules:
-        gen_library_code.ensure()
+        retired.remove()
     only = None
     if a.files_from:
         only = {str((ROOT / l.strip()).resolve()).lower() for l in Path(a.files_from).read_text().splitlines()
