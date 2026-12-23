@@ -8,7 +8,4 @@ address,name
 0x18065c8a0,__security_check_cookie
 0x18065c8c4,__GSHandlerCheck_EH
 0x18065ca4c,__report_rangecheckfailure
-0x18065f440,vsnprintf
-0x18065f504,_vsprintf_l
-0x180660358,snprintf
 0x180e68920,_tls_index

@@ -450,6 +450,11 @@ def main(argv=None):
         k = bisect.bisect_right(dstarts, A) - 1
         return k >= 0 and A < dead_ranges[k][1]
 
+    # Unused data (config/unused_runtime.txt): emptied, and none of its pointers is bound
+    data_dead = [(s, e) for s, e in extra_dead if not layout.text[0] <= s < layout.text[1]]
+    for s, e in data_dead:
+        orig.data[s - lo:e - lo] = bytes(e - s)
+
     # Base relocations -> ADDR64
     dd = pe.OPTIONAL_HEADER.DATA_DIRECTORY
     rdat = img.read(base + dd[5].VirtualAddress, dd[5].Size)
@@ -461,7 +466,7 @@ def main(argv=None):
         for k in range((size - 8) // 2):
             e = struct.unpack_from("<H", rdat, p + 8 + 2 * k)[0]
             typ, A = e >> 12, base + page + (e & 0xFFF)
-            if typ == 0 or not lo <= A < hi or patched(A):
+            if typ == 0 or not lo <= A < hi or patched(A) or any(s <= A < e for s, e in data_dead):
                 continue
             if typ != 10:
                 raise SystemExit(f"base relocation type {typ} at {A:#x}")

@@ -198,7 +198,8 @@ before that, by `tools/gen_library_code.py` (section 2.1). `tools/check.py` does
 
 1. `tools/s3rvas.py` and `tools/s3fields.py` list every place in the original that depends on an address (jump tables,
    exception tables, type information, calls). Those places become relocations, so that the parts can move.
-2. `tools/deadfunclets.py` lists exception-handling code that belonged to replaced functions and can be left out.
+2. `tools/deadfunclets.py` lists exception-handling code that belonged to replaced functions and can be left out. It adds
+   the parts of Microsoft's runtime in `config/unused_runtime.txt`, after checking that nothing refers to them.
 3. `tools/s3extract.py` copies the parts that are still needed into `build\s3\data\` as an assembler file with symbols.
    This is the only one of these steps that copies anything out of `orig\main.dll`. It runs again when its inputs change.
 4. `tools/s3link.py --from-data` links OpenKami's objects with that data. It fails if anything opens the original.

@@ -15,7 +15,9 @@ dead metadata and so are the funclets. A funclet stays live when
   dead funclet points into it;
 - a base relocation (an absolute pointer in data or code) points into it, from anywhere live (data counts as live).
 Replaced = every `// FUNCTION: MAIN 0x...` annotation under src/main (hlink replaces each; exclude list empty).
-Output: one `0x<start> 0x<end>` line per dead funclet (its .pdata extent), for s3link.py --drop-dead.
+config/unused_runtime.txt adds parts of Microsoft's runtime that nothing uses. This script refuses the list when live
+code, live data or one of our sources refers to a part of it.
+Output: one `0x<start> 0x<end>` line per dead funclet or unused part (its .pdata extent), for s3link.py --drop-dead.
 Addresses and counts only.
 """
 import argparse
@@ -30,6 +32,7 @@ import pefile
 
 ROOT = Path(__file__).resolve().parent.parent
 ANN = re.compile(r"^// FUNCTION: MAIN 0x([0-9a-fA-F]+)", re.M)
+UNUSED = ROOT / "config" / "unused_runtime.txt"
 CODE_KINDS = {"br", "rip", "ibdisp", "ibdisp_may", "sibdisp", "imagebase"}
 
 
@@ -182,14 +185,55 @@ def main():
                 live.add(c)
                 changed = True
     dead = sorted(c for c in cand - live if c not in replaced)
+
+    # config/unused_runtime.txt: no live reference may lead into it
+    unused = sorted(tuple(int(x, 16) for x in ln.split()[:2])
+                    for ln in UNUSED.read_text(encoding="utf-8").splitlines() if ln.startswith("0x"))
+    us = [s for s, _ in unused]
+    dead_s = [c for c in dead]
+
+    def in_unused(v):
+        k = bisect.bisect_right(us, v) - 1
+        return k >= 0 and v < unused[k][1]
+
+    def gone(v):
+        k = bisect.bisect_right(dead_s, v) - 1
+        return in_unused(v) or in_replaced(v) or (k >= 0 and v < pend[dead_s[k]])
+
+    bad = [f"our source names {v:#x}" for v in named | replaced if in_unused(v)]
+    # library names that the link binds to the original's functions
+    for ln in (ROOT / "config" / "main_names.csv").read_text(encoding="utf-8").splitlines()[1:]:
+        v, name = ln.split(",", 1)
+        if in_unused(int(v, 16)):
+            bad.append(f"config/main_names.csv binds {name} to {v}")
+    with open(ROOT / "build" / "s3" / "fields.tsv", encoding="utf-8") as fh:
+        next(fh)
+        for line in fh:
+            f, _, t, kind = line.rstrip("\n").split("\t")
+            if kind in CODE_KINDS and in_unused(int(t, 16)) and not gone(int(f, 16)):
+                bad.append(f"{f} refers to {t} ({kind})")
+    for blk in pe.DIRECTORY_ENTRY_BASERELOC:
+        for ent in blk.entries:
+            if ent.type and not gone(B + ent.rva):
+                v = struct.unpack_from("<Q", img, ent.rva)[0]
+                if in_unused(v):
+                    bad.append(f"the pointer at {B + ent.rva:#x} refers to {v:#x}")
+    for t in live:
+        if in_unused(t):
+            bad.append(f"{t:#x} is a live funclet")
+    if bad:
+        print("\n".join(bad[:10]))
+        raise SystemExit(f"config/unused_runtime.txt: {len(bad)} live references into unused parts")
+
     why = collections.Counter(gname(c).split("@")[0] for c in dead)
     out_p = Path(a.out)
     out_p.parent.mkdir(parents=True, exist_ok=True)
-    text = "".join(f"{c:#x} {pend[c]:#x}\n" for c in dead)
+    text = "".join(f"{s:#x} {e:#x}\n" for s, e in sorted([(c, pend[c]) for c in dead] + unused))
     if not out_p.exists() or out_p.read_text(encoding="utf-8") != text:
         out_p.write_text(text, encoding="utf-8", newline="\n")
     print(f"funclets (own .pdata, named by EH/SEH data): {len(cand)}; live {len(live)} (data pointers "
           f"{len(data_ref)}); dead {len(dead)}, {sum(pend[c] - c for c in dead)} bytes -> {a.out}")
+    print(f"unused parts of the runtime: {len(unused)}, {sum(e - s for s, e in unused)} bytes, no live reference")
     print("dead by name:", dict(why.most_common(8)))
 
 
