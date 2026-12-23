@@ -398,7 +398,7 @@ static void TestDetailText()
     CHECK(strcmp(TrophyDetailText(39, buf, sizeof(buf)), "Collect all 100 Stray Beads\nUnlocked") == 0, "no date");
     SetTrophyTestUnlocked(44);
     TakeTrophyToast();
-    CHECK(strcmp(TrophyDetailText(44, buf, sizeof(buf)), "Cherry Tree ranks on a Results screen\nUnlocked for this test") == 0,
+    CHECK(strcmp(TrophyDetailText(44, buf, sizeof(buf)), "Earn the top rank in a battle\nUnlocked for this test") == 0,
           "test unlock");
     CHECK(TrophyDetailText(0, buf, sizeof(buf))[0] == '\0' && TrophyDetailText(52, buf, sizeof(buf))[0] == '\0',
           "out of range: empty");
