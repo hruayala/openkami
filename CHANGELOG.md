@@ -11,9 +11,10 @@ Changes that players, builders or contributors notice. The format follows
 ### Changed
 - The build no longer translates CRI's audio and video library. `main.dll` uses the library's original code, which comes
   from your own copy of the game. The downloads therefore no longer contain a translation of it.
-- 177 functions of Microsoft's runtime in `main.dll` that nothing uses are no longer translated, and `main.dll` no longer
-  contains them. 4 more are functions of the game and now have readable source code. 10 are replaced by
-  code of our own (`src/main/system/Runtime.cpp`), and 7 now come from your own copy of the game. 29 are left.
+- The build no longer translates Microsoft's C++ runtime inside `main.dll`. OpenKami has its own code for the parts it
+  needs (`src/main/system/Runtime.cpp`, `RuntimeStart.cpp`, `RuntimeStatics.cpp`), 7 small functions now come from your own
+  copy of the game, and 177 functions that nothing uses are left out. 4 more were functions of the game and now have
+  readable source code.
 - Linux: no part of the program in memory is writable and executable at the same time any more.
 
 ## 1.0.1 - 2026-12-22

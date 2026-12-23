@@ -2,41 +2,8 @@
  "about": "Read by tools/gen_library_code.py: the functions of Microsoft's runtime inside main.dll and the checksums of the generated files.",
  "folders": {
   "lifted_crt": {
-   "functions": [
-    "0x18065c004",
-    "0x18065c040",
-    "0x18065c074",
-    "0x18065c08c",
-    "0x18065c0b4",
-    "0x18065c0cc",
-    "0x18065c130",
-    "0x18065c160",
-    "0x18065c174",
-    "0x18065c1c0",
-    "0x18065c328",
-    "0x18065c34c",
-    "0x18065c418",
-    "0x18065c5a8",
-    "0x18065c5d0",
-    "0x18065c600",
-    "0x18065c660",
-    "0x18065c6d8",
-    "0x18065c744",
-    "0x18065ccf0",
-    "0x18065cf24",
-    "0x18065d21c",
-    "0x18065d278",
-    "0x18065d4c8",
-    "0x18065d5ac",
-    "0x18065d5f4",
-    "0x18065d618",
-    "0x18065d664",
-    "0x180661298"
-   ],
-   "files": {
-    "180650000_180660000.cpp": "f1d531b352b1d48b5c10ff7424f85bc88d1288ef975be38161a16832a96c449d",
-    "180660000_180670000.cpp": "784a688528796ae6edad47cb977f06be2def3becd397cafe726b50019a1c3ce3"
-   }
+   "functions": [],
+   "files": {}
   }
  }
 }
