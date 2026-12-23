@@ -24,7 +24,7 @@ void FUN_18065ca60(u32 code);                  // __report_securityfailure (from
 
 extern u8 DAT_1806dd620[];     // vtable of type_info
 extern u64 DAT_1807dc040;      // the security cookie
-extern u64 DAT_180e688a0[3];   // main.dll's own exit table (_onexit_table_t)
+extern u64 DAT_180e688a0[];    // main.dll's own exit table (_onexit_table_t)
 
 // Import slots.
 extern void (*DAT_180670048)(void* process, u32 code);  // TerminateProcess
