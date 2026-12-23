@@ -18,6 +18,7 @@ Changes that players, builders or contributors notice. The format follows
 - A build needs one step less: `tools/gen_library_code.py` is gone, and nothing has to be copied from `src/main` to the
   Linux machine. `tools/retired.py` removes what older builds left behind.
 - Linux: no part of the program in memory is writable and executable at the same time any more.
+- Trophies: clearer descriptions for Full Strength, Cherry Blossom Sweep and Top Rank; Rain Maker is now Rainmaker.
 
 ## 1.0.1 - 2026-12-22
 

@@ -27,7 +27,7 @@ constexpr TrophyText kTexts[kTrophyCount + 1] = {
     { "Vine Climber", "Learn Vine", V },                                   // 10
     { "Web Breaker", "Defeat the Spider Queen", H },                       // 11
     { "Imps Expelled", "Free Princess Fuse from the imps", H },            // 12
-    { "Rain Maker", "Learn Watersprout", V },                              // 13
+    { "Rainmaker", "Learn Watersprout", V },                               // 13
     { "Crescent Moon", "Learn Crescent", V },                              // 14
     { "Gust of Wind", "Learn Galestorm", V },                               // 15
     { "Helm Splitter", "Defeat the Crimson Helm", H },                     // 16
@@ -48,7 +48,7 @@ constexpr TrophyText kTexts[kTrophyCount + 1] = {
     { "Wings Clipped", "Defeat Lechku and Nechku", H },                    // 31
     { "All Aboard", "Board the Ark of Yamato", H },                        // 32
     { "Dawn Breaks", "Defeat Yami", H },                                   // 33
-    { "Full Strength", "Max Solar Energy Ink Pots and Pouch", V },         // 34
+    { "Full Strength", "Max out all four status upgrades", V },            // 34
     { "Master Angler", "Complete the Fish Tome", V },                      // 35
     { "Seasoned Traveler", "Complete the Travel Guide", V },               // 36
     { "Treasure Hunter", "Complete the Treasure Tome", V },                // 37
@@ -57,8 +57,8 @@ constexpr TrophyText kTexts[kTrophyCount + 1] = {
     { "Animal Friend", "Complete the Animal Tome", V },                    // 40
     { "Dojo Graduate", "Fill the Technique Scroll", V },                   // 41
     { "Demonologist", "Complete the Bestiary", V },                        // 42
-    { "Cherry Blossom Sweep", "Cherry Tree ranks on Total Results", V },   // 43
-    { "Top Rank", "Cherry Tree ranks on a Results screen", V },            // 44
+    { "Cherry Blossom Sweep", "Finish the game with all top ranks", V },   // 43
+    { "Top Rank", "Earn the top rank in a battle", V },                    // 44
     { "Trial Champion", "Clear all three Devil Gate caves", V },           // 45
     { "Grass Rivals", "Defeat the Kusa 5", V },                            // 46
     { "Turnip Champion", "Beat Hayabusa at turnip digging", V },           // 47
