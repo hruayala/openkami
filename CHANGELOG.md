@@ -12,6 +12,7 @@ Changes that players, builders or contributors notice. The format follows
   Add 1000 Praise. All Brush Techniques includes Power Slash 3 and Cherry Bomb 3. No trophy is unlocked while a switch is on.
 
 ### Changed
+- The Linux package builds on a Linux PC alone. `tools/linux_inputs.py` makes the files that had to be copied from Windows.
 - The play build no longer needs the objects of the old compiler (Visual C++ 2015); `config/link_names.json` replaces them.
   `tools/check.py --play` builds and checks only the `main.dll` you play.
 - The build no longer translates CRI's audio and video library. `main.dll` uses the library's original code, which comes

@@ -6,7 +6,7 @@
 //   mov rcx,[rbx]; mov rdx,[rbx+8]; mov r8,[rbx+10h]; mov r9,[rbx+18h]
 //   movups xmm0..3,[rbx+20h..50h]; mov rax,[rbx+60h]; call r11; movups [rbx+60h],xmm0
 //   mov rsp,rbp; pop rdi; pop rsi; pop rbx; pop rbp; ret
-#if defined(OPENKAMI_MSABI_ELF)
+#if defined(OPENKAMI_MSABI_ELF) && defined(__ELF__)
 // Linux game image: src/main keeps main.dll's Win64 ABI in ELF objects, so the lifted
 // bodies are Win64 functions and both thunks are the Windows ones above in GNU syntax: lift_enter calls
 // body(rcx = &regs, rdx = caller's stack arguments) with a 32-byte home area.
@@ -74,7 +74,7 @@ __asm__(
     "  retq\n"
     ".previous\n"
 );
-#elif defined(__linux__) && defined(__clang__)
+#elif defined(__linux__) && defined(__ELF__)
 // Stage N3 (native Linux ELF):
 // - lift_icall: ms_abi entry (rcx=target, rdx=LiftRegs*, r8=stk, r9=n) invoking ms_abi target.
 // - lift_enter: ms_abi entry (from 24-byte LIFT_STUB with r11=FUN_*_lbody) saving ms_abi callee-saved

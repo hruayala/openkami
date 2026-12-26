@@ -290,11 +290,8 @@ targeting `glibc <= 2.34` and Vulkan via SDL_GPU):
 ### 7.1 How the Linux build is organised
 
 The Linux package is **built natively on a Linux machine**: `tools/linuxgame.py` compiles the whole game (kernel, game
-logic, port layer) with clang for the Windows calling convention into ELF objects and links one `openkami` executable. It is not cross-built from Windows. The flow uses two machines: the
-Windows PC (sections 1-5) prepares a few generated, game-derived inputs (7.4), and everything else runs on your Linux
-machine. The Linux package contains nothing built on Windows. Copy the sources and the generated inputs to the Linux
-machine yourself (`git clone`, `scp` or `rsync`); never copy game files except your own, once, as described in 7.3.
-Everything below runs in the repository folder (for example `~/openkami`) on the Linux host.
+logic, port layer) with clang for the Windows calling convention into ELF objects and links one `openkami` executable.
+No Windows PC is needed: everything below runs in the repository folder (for example `~/openkami`) on the Linux host.
 
 ### 7.2 Linux host prerequisites
 
@@ -306,10 +303,9 @@ Tested host: Ubuntu x86_64 with glibc 2.43 (Ubuntu 26.04). The scripts need:
 - **cmake and ninja** (`tools/build_sdl3.py` configures SDL with `cmake -G Ninja`), a C/C++ toolchain (`build-essential`)
   and `pkg-config`.
 - **Python 3.10 or newer** (`python3 -I tools/...`). The tools of 7.5 to 7.9 (`elf_check.py`, `build_sdl3.py`,
-  `linuxgame.py`, `linux_patch.py`, `package_linux.py`) use only the standard library. `tools/s3extract.py` (7.4) and
-  `tools/compare.py` / `tools/pe.py` need the third-party packages `pefile`, `iced-x86` and `pydemumble`: install them
-  with `pip install` as in 1.3 (not `uv sync`, which wants a local Ghidra install; `pyproject.toml` / `uv.lock` list
-  the full tool set).
+  `linuxgame.py`, `linux_patch.py`, `package_linux.py`) use only the standard library. `tools/linux_inputs.py` (7.5)
+  needs three packages from PyPI, see 7.4.
+- **dxc**, the DirectX Shader Compiler, for OpenKami's own shaders, see 7.4.
 - **SDL 3 headers** for the game image: either `/usr/include/SDL3` (Ubuntu: `libsdl3-dev`) or
   `build/_deps/sdl3-src/include`. Only the headers are used; the shipped `libSDL3.so.0` comes from `build_sdl3.py`.
 - **Vulkan** (`libvulkan-dev`, `vulkan-tools`; a Vulkan driver such as Mesa) to run the game and the smoke tests.
@@ -341,28 +337,26 @@ also need `okami/data_pc` (your game's data folder). Put them in the git-ignored
 (copy or symlink; never commit them). Section 3 explains how to validate and import a Windows installation; on Linux
 copy the files yourself (for example from a Windows-compatibility-layer install of the game).
 
-### 7.4 Generated inputs from the Windows side
-
-The Linux scripts read a few generated files under `build/` that the repository does not contain. Make them on the
-Windows PC and copy them to the same paths in the repository folder on the Linux machine:
-
-| Path under `build/` | Made on Windows by | Holds |
-|---|---|---|
-| `s3/data_elf/` (`orig_data_elf.s`, `orig_elf.ld`, `manifest.json`) | `python -I tools/s3extract.py --format elf --out-dir build/s3/data_elf` (after `tools/check.py` has run once, section 4) | symbolic assembly and layout of the original data; 0 game bytes |
-| `port/gen/kernel_tags`, `port/gen/gpu11/gpu11_blobmap.inc` | the `port\` CMake configure (section 2.1) | open-source shader tags; shader checksums and names |
-| `port/shaders/gx_shaders/gx_shaders.h`, `port/shaders/gpu11_shaders/gpu11_shaders.h` | the `port\` build with `dxc` (section 1.2) | OpenKami's own HLSL compiled to SPIR-V |
-
-All of these must come from a Windows build of the same commit. Then run sections 7.5 to 7.8 on the Linux
-machine.
-
-### 7.5 Materialise the original data (on the Linux host)
-
-`orig_data_elf.s` includes two binary files made from your `orig/main.dll`. Make them and assemble the object:
+### 7.4 Python packages and the shader compiler
 
 ```sh
-python3 -I tools/elf_check.py --materialize-blobs build/s3/data_elf --orig-dll orig/main.dll
-(cd build/s3/data_elf && clang -target x86_64-pc-linux-gnu -c -I . orig_data_elf.s -o orig_data_elf.o)
+python3 -m venv .venv
+.venv/bin/pip install pefile==2024.8.26 iced-x86==1.21.0 pydemumble==0.0.1
 ```
+
+Download `linux_dxc_2026_09_28.x86_x64.tar.gz` of release v1.9.2609 from
+<https://github.com/microsoft/DirectXShaderCompiler/releases> and unpack it into `.tools/dxc`, so that `.tools/dxc/bin/dxc`
+exists. A `dxc` on `PATH` (for example from the Vulkan SDK) works too.
+
+### 7.5 Make the generated inputs
+
+```sh
+.venv/bin/python -I tools/linux_inputs.py
+```
+
+It compiles the shaders to SPIR-V, compiles the game logic once as COFF objects, reads from them which parts of the
+original are still needed, and takes those parts from your `orig/main.dll` into `build/s3/data_elf/`. This folder holds
+game data: never commit or share it. Run it again after each change of the sources; it does only what is out of date.
 
 ### 7.6 Build the portable SDL 3 library
 
@@ -407,9 +401,10 @@ SDL_VIDEODRIVER=offscreen SDL_AUDIODRIVER=dummy timeout 110 "$T"/OpenKami-*/open
 The import must exit 0 and the offscreen run must end cleanly after 300 frames. A real play test (window on your
 screen) is done by running `./openkami` from the unpacked folder.
 
-### 7.10 Audit the tarball (from the Windows PC)
+### 7.10 Audit the tarball on Windows (maintainer)
 
-Copy the tarball to the PC (into `build\release\`) and run the check from section 5:
+`package_linux.py` has already checked the tarball. Before a release the maintainer also copies it to a Windows PC (into
+`build\release\`) and runs the check from section 5:
 
 ```powershell
 python -I tools/release.py --skip-build --linux-tarball build\release\OpenKami-<version>-linux-x86_64.tar.gz

@@ -39,6 +39,7 @@ import retired  # noqa: E402
 TRIPLE = "x86_64-pc-windows-msvc-elf"
 ERR_RE = re.compile(r"^(.*?):(\d+):(\d+):\s+(?:fatal\s+)?error:\s+(.*)$")
 OUT = ROOT / "build" / "linux_game"
+INPUTS = ROOT / "build" / "linux_inputs"  # shaders and their name files (tools/linux_inputs.py)
 
 
 def sdl_include_dir() -> Path:
@@ -101,7 +102,7 @@ def kernel_flags(sdl: Path) -> list[str]:
         "-std=c++17", "-DFLOWER_KERNEL_BUILD",
         "-include", "ok_msvc_crt.h",
         f"-I{ROOT / 'port' / 'src' / 'gpu11' / 'compat'}", f"-I{ROOT / 'include'}",
-        f"-I{ROOT / 'build' / 'port' / 'gen' / 'kernel_tags'}", f"-I{ROOT / 'port' / 'src'}",
+        f"-I{INPUTS / 'gen' / 'kernel_tags'}", f"-I{ROOT / 'port' / 'src'}",
         f"-I{sdl}", *sysroot_flags(),
     ]
 
@@ -110,9 +111,9 @@ def port_flags(sdl: Path) -> list[str]:
     return [
         "-std=c++20", "-DFLOWER_KERNEL_BUILD",
         f"-I{ROOT / 'port' / 'src'}", f"-I{ROOT / 'include'}",
-        f"-I{ROOT / 'build' / 'port' / 'gen' / 'gpu11'}",
-        f"-I{ROOT / 'build' / 'port' / 'shaders' / 'gx_shaders'}",
-        f"-I{ROOT / 'build' / 'port' / 'shaders' / 'gpu11_shaders'}",
+        f"-I{INPUTS / 'gen' / 'gpu11'}",
+        f"-I{INPUTS / 'shaders' / 'gx_shaders'}",
+        f"-I{INPUTS / 'shaders' / 'gpu11_shaders'}",
         f"-I{sdl}", *sysroot_flags(),
     ]
 

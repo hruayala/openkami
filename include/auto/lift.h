@@ -188,7 +188,7 @@ extern "C" const unsigned char lift_enter[];
 #pragma pack(push, 1)
 struct LiftStub { unsigned char mov[2]; void (LIFT_MS_ABI *body)(LiftRegs *, const u64 *); unsigned char jmp[6]; const void *enter; };
 #pragma pack(pop)
-#if defined(__linux__) && defined(__clang__)
+#if defined(__linux__) && defined(__ELF__)
 // Stage N3/N7 (native Linux ELF): emit PIC RIP-relative ms_abi entry stub into executable .text.lstub
 // (zero text relocations -> no DT_TEXTREL in libmain.so).
 #define LIFT_STUB(name) __asm__( \

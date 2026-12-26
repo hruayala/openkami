@@ -102,7 +102,7 @@ pause trophies.
 - 60 Hz has not had a complete start-to-finish play-through. If something behaves differently from 30 Hz, switch
   the frame rate to 30, compare, and report what you saw.
 - The options menus open at the original speed.
-- Building the game needs a Windows PC (see [Building](#building)).
+- The Windows package is built on Windows and the Linux package on Linux (see [Building](#building)).
 - No macOS build. x86-64 only: the movie and sound code comes from your copy of the game, and other
   parts are still machine-translated from the original. Both only run on x86.
 - Frame rates above 60 Hz, frame interpolation and touch input are not supported.
@@ -112,11 +112,10 @@ The open items are tracked as issues in this repository.
 
 ## Building
 
-You can build everything from this source tree, but **building needs a Windows PC**, for Windows and Linux packages
-alike. The play build is compiled with `clang-cl` (LLVM); the Windows kernel uses the Visual Studio 2022
-Build Tools, and the optional byte-matching check uses Microsoft's older VS2015 compiler (MSVC 19.00), which the
-[build guide](docs/BUILD.md) explains how to set up. The Linux package is compiled on a Linux machine from inputs prepared on
-Windows. Building entirely on Linux is planned for 1.1, and macOS for 2.0.
+You can build everything from this source tree: the Windows package on a Windows PC, the Linux package on a Linux PC alone.
+The Windows play build is compiled with `clang-cl` (LLVM); the Windows kernel uses the Visual Studio 2022 Build Tools, and
+the check against the original uses Microsoft's older VS2015 compiler (MSVC 19.00), which the
+[build guide](docs/BUILD.md) explains how to set up. macOS is planned for 2.0.
 
 You also need your own Okami HD files: the build checks them and uses a small amount of data from them. The
 [build guide](docs/BUILD.md) lists the tools, the steps for both systems, what is read from your game and how to
@@ -153,7 +152,7 @@ translation of both libraries; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.
 | Version | Theme |
 |---|---|
 | 1.0.x | Fixes for what players report |
-| 1.1 | Build anywhere: no dependency on old MSVC objects, Linux-only build from a clean clone, builds on GitHub for both platforms |
+| 1.1 | Build anywhere: no dependency on old MSVC objects, Linux-only build from a clean clone, every change compiled on GitHub for both platforms |
 | 1.2 | Own movie and sound players in place of the CRI library. Readable code: names and structure for lifted code, with behaviour locked by tests; a contributor guide |
 | 1.3 | Engine review: frame pipeline, instant menus |
 | 2.0 | macOS (Intel first, running on Apple Silicon through Rosetta) |
