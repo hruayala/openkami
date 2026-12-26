@@ -25,11 +25,12 @@ Changes that players, builders or contributors notice. The format follows
   copy of the game, and 177 functions that nothing uses are left out. 4 more were functions of the game and now have
   readable source code. The downloads therefore no longer contain a translation of the runtime either.
 - The last 253 small functions of the game that still came from your own copy now have source code (#12). What is
-  still taken from your `main.dll`: tables, text, CRI's library and a few functions of Microsoft's runtime.
+  still taken from your `main.dll`: tables, text, CRI's library and about 30 functions of Microsoft's runtime.
 - A build needs one step less: `tools/gen_library_code.py` is gone, and nothing has to be copied from `src/main` to the
   Linux machine. `tools/retired.py` removes what older builds left behind.
 - Linux: no part of the program in memory is writable and executable at the same time any more.
 - Trophies: clearer descriptions for Full Strength, Cherry Blossom Sweep and Top Rank; Rain Maker is now Rainmaker.
+- Guides: corrected for this version (building on Linux, cheats and options, what GitHub checks).
 
 ## 1.0.1 - 2026-12-22
 

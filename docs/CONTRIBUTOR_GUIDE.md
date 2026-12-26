@@ -87,6 +87,9 @@ the recorded baseline. A successful run ends with `CHECK PASSED`.
 Do not use the `--update` option. Baseline updates are handled
 by the maintainer.
 
+GitHub builds your pull request too, but without the game's files. It shows that the code compiles, not that it still
+matches the original.
+
 For function-level behavioural comparisons, see the
 [differential testing instructions](../tools/README.md).
 

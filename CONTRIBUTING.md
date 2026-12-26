@@ -28,8 +28,8 @@ If you plan a large change, open an issue first so we can agree on the approach.
 ## Setting up
 
 Follow [docs/BUILD.md](docs/BUILD.md). Building needs your own copy of Okami HD, and the setup takes a
-while. The full check below runs on a Windows PC with the Visual Studio Build Tools; the Linux package builds on Linux. If you only want to fix documentation or read code, you do not need any of
-it.
+while. The full check below runs on a Windows PC with the Visual Studio Build Tools; the Linux package builds on Linux. If
+you only want to fix documentation or read code, you do not need any of it.
 
 ## Before you open a pull request
 
@@ -48,6 +48,10 @@ Do not run `python -I tools/check.py --update`; the maintainer raises the baseli
 [tools/README.md](tools/README.md) lists the other scripts, with the ones most people need first.
 
 If you cannot run the check (no Windows PC, or a documentation-only change), say so in the pull request.
+
+GitHub also builds every pull request: all game sources on Linux, the portable layer on both systems, and the tests that need
+no game files. Without them it cannot link the game or compare it with the original. A green result there does not
+replace the check.
 
 ## Rules for code
 
