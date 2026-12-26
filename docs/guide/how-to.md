@@ -51,12 +51,13 @@ git restore src/main/readable/misc_180170000_180180000.cpp
 | `BUILD MAIN: ok match N (baseline B, ... -0 lost; ...) ok` | The code compiled. `N` functions still match the original exactly. `B` are required. |
 | `REGRESSION` and `lost: 0x...` | A function that used to match the original no longer does. |
 | `BUILD ...: FAILED` | A compile error. The lines below show the file and the problem. |
+| `LINKNAMES: ok` | `config\link_names.json`, a list of addresses that the play build needs, is up to date. If not, the line says how to renew it. |
 | `LINK KERNEL: ok`, `LINK EXE: ok` | The kernel and the launcher were joined into programs. |
 | `CLANG MAIN: ok N sources` | Every game logic file also compiles for the version you play. |
 | `ALIGN MAIN (clang): FAILED` | A group of numbers sits at a memory position that would crash the graphics math. |
 | `LINK MAIN (clang): ok ... (unresolved 160)` | The play `main.dll` was made. Up to 160 unresolved names are expected. More is a failure. |
 | `F6PLAY: ...` | The 60 Hz presence check (see below). |
-| `INT3CHECK`, `NOSTORE`, `DECOMPSCAN`, `SUPERSEDED`, `CRTINIT` | Further checks of the finished program. Each ends in `ok` or names what it found. |
+| `INT3CHECK`, `NOSTORE`, `DECOMPSCAN`, `SUPERSEDED`, `CRTINIT`, `LEFTOVER` | Further checks of the finished program. Each ends in `ok` or names what it found. |
 | `CHECK PASSED` or `CHECK FAILED` | The final answer. |
 
 Never run `python -I tools/check.py --update` to make a failure go away. It records new matches in the baseline.
@@ -222,10 +223,14 @@ prints should be exactly the one you wanted.
 
 ## Recipe: add a cheat or option
 
-An **option** is a switch the player sets before starting the game. The simplest kind is an **environment variable**,
-like `OPENKAMI_FPS`. Make every option **off by default**.
+OpenKami's own menu pages, with the settings and cheats that players see, are in `src\main\openkami`: `SettingsPage.cpp`
+draws the pages and their rows, `Settings.cpp` reads and writes `openkami.ini`, `Cheats.cpp` holds what the cheats do, and
+`Fxaa.cpp` is a small example of one switch. Copy one of those rows when you want a new row in the menu.
 
-The project has no cheats yet. The code below is a pattern. Its two pieces were compiled with both compilers on a
+This recipe shows something simpler, good for trying an idea: an **option** that the player sets before starting the game, as
+an **environment variable** like `OPENKAMI_FPS`. Make every option **off by default**.
+
+The code below is a pattern. Its two pieces were compiled with both compilers on a
 temporary copy of the ink file. The full check and the game have not been run with them.
 
 **Files:**

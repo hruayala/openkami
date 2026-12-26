@@ -12,6 +12,7 @@ For each folder: what lives there, when you would touch it, and which tools work
 | `tools\` | scripts for building, checking, decompiling and release |
 | `config\` | lists and settings that the tools read |
 | `docs\` | documents |
+| `.github\` | the forms for issues and pull requests, and the build that GitHub runs for every change |
 | `env.ps1`, `env.sh` | load the project settings (PowerShell, or Git Bash) |
 | `README.md`, `LICENSE`, `THIRD-PARTY-NOTICES.md` | introduction and licenses |
 | `pyproject.toml`, `uv.lock` | the list of Python packages |
@@ -56,7 +57,7 @@ Inside `src\main`:
 | `lifted` | machine-translated code. It behaves correctly but is hard to read. |
 | `lifted_shadow` | lifted copies that the play build uses instead of some hand-written functions |
 | `system`, `m2` | saves, trophies, file loading, window and graphics settings, the start and end of `main.dll` |
-| `openkami` | OpenKami's own options page, settings and trophies |
+| `openkami` | OpenKami's own options page, settings, cheats, FXAA switch and trophies |
 | `auto`, `verified`, `fix` | accepted machine drafts, and hand-fixed ones |
 
 Example: the save code is in `src\main\system\SaveStorage.cpp`.

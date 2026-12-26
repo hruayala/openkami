@@ -154,7 +154,7 @@ descriptions at any time under Options > OpenKami > Trophies (from the title scr
 
 Known issues
 ------------
-- This is the first Linux release. Please report anything that behaves differently from the original.
+- The Linux version was tested on few machines. Please report anything that behaves differently from the original.
 - 60 Hz runs the game simulation natively at 60 steps per second rather than interpolating frames. If an
   animation, timer or scene behaves differently from 30 Hz, switch Frame Rate to 30 on the OpenKami options page to
   compare, and please report what you saw. Frame rates above 60 are not supported (30 and 60 only).

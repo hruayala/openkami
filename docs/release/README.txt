@@ -203,6 +203,6 @@ components (including SDL3 under the zlib license) are listed in THIRD-PARTY-NOT
 game assets, decrypted files, keys or proprietary binaries, and claims no license over Capcom's game files.
 
 Okami and Okami HD were created by Clover Studio, Capcom, HexaDrive and Buzz Co., Ltd. OpenKami is an
-independent clean-engine and preservation project by the OpenKami contributors.
+independent project by the OpenKami contributors.
 
 Okami is a trademark of Capcom Co., Ltd. OpenKami is not affiliated with or endorsed by Capcom.

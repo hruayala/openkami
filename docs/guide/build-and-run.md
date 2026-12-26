@@ -236,7 +236,8 @@ Copy-Item -Recurse build\dist\user build\user-backup1
 
 ## After you change the source
 
-You do not need to import again. Run the check. It rebuilds the play version of `main.dll`:
+You do not need to import again. Run the check. It rebuilds the play version of `main.dll` (to try something quickly,
+`python -I tools/check.py --play` builds and checks only that; run the full check before you keep a change):
 
 ```powershell
 python -I tools/check.py
@@ -332,8 +333,8 @@ Crash reports and dumps can hold game data. Do not post dump files in public.
 
 ## Linux
 
-The Linux version is one normal Linux program, `openkami`. You compile it on a Linux machine, but some of its inputs
-have to be prepared on Windows first. The steps are in section 7 of [../BUILD.md](../BUILD.md).
+The Linux version is one normal Linux program, `openkami`. You build it on a Linux PC alone; no Windows PC is needed. The
+steps are in section 7 of [../BUILD.md](../BUILD.md).
 
 ## Removing everything
 
