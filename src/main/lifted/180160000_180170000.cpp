@@ -6060,6 +6060,7 @@ L_18016ae1f:;
   goto L_18016ae42;
 L_18016ae33:;
   rax = (u32)(M8((rsi + rcx + 0x80)));
+  rax = openkami::CheatBrushLevel((u32)rsi, (u32)rax);  // OpenKami: All Brush Techniques
   M32((rcx + rsi * 4 + 0x630)) = (u32)((u32)rax);
 L_18016ae42:;
   rbx = M64((rsp + 0x30));

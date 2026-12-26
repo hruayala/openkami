@@ -12880,6 +12880,7 @@ extern "C" __declspec(safebuffers) void FUN_18017f990_lbody(LiftRegs *io_, const
   _mm_store_ss(MF((rbp - 0xc)), xmm0);
   M8((rbp + 0x2f)) = (u8)((u8)r14);
   { u64 v_ = LIFT_CALL(ext::FUN_180169770, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  rax = openkami::CheatBrushLevel(openkami::kPowerSlashBit, (u8)rax);  // OpenKami: All Brush Techniques
   rcx = (u32)((u8)rax);
   { u32 a_ = (u32)rcx, b_ = (u32)0x1u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; rcx = (u32)(r_); }
   if (zf) goto L_18017fb82;

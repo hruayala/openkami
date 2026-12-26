@@ -25,6 +25,7 @@ namespace {
 bool g_scene = false;          // a scene saved the mask and has not restored it yet
 bool g_sceneByMask = false;    // its end shows only in the mask
 bool g_taken = false;          // the last chapter took every technique (this session)
+bool g_bombsRaised = false;    // the number of cherry bombs is the cheat's, not the level's
 
 constexpr uint64_t kLastGivenBack = 1ull << 1;       // the last chapter gives bit 1 back last
 constexpr int kSaveStepsAt = 0xb1c;                  // its steps 0..11, one flag each ...
@@ -49,6 +50,23 @@ bool LastChapterHoldsMask()
     const u8* save = Save();
     return save != nullptr && ((*(const u32*)(save + kSaveStepsAt) & kSaveSteps) != 0 ||
                                (*(const u32*)(save + kSaveUpgradesAt) & kSaveUpgrades) != 0);
+}
+
+// The brush object keeps how many cherry bombs can be out at once (+0x21c8: 1 to 3, the level; always three objects),
+// set when a map starts and when the level rises. 0: not set up yet.
+void UpdateBombs()
+{
+    s32& bombs = *(s32*)(ext::DAT_1808909c0 + 0x21c8);
+    if (CheatBrushExtra() != 0) {
+        if (bombs > 0 && bombs < (s32)kTopBrushLevel) {
+            bombs = (s32)kTopBrushLevel;
+            g_bombsRaised = true;
+        }
+    } else if (g_bombsRaised) {
+        g_bombsRaised = false;
+        const u8 level = *(const u8*)(ext::DAT_1808909c0 + 0x80 + kCherryBombBit);
+        bombs = level == 2 || level == 3 ? level : 1;   // as 0x1801708c0
+    }
 }
 
 s16& S16(u8* p) { return *(s16*)p; }
@@ -107,6 +125,7 @@ void CheatsFrame()
         g_scene = false;
     if (g_taken && (Owned() & kLastGivenBack) != 0)
         g_taken = false;
+    UpdateBombs();
 }
 
 bool BrushCheatPaused()
