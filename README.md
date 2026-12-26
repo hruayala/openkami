@@ -17,15 +17,15 @@ OpenKami is not affiliated with or endorsed by Capcom (see [License](#license-an
 
 ## Status
 
-The first public release was 1.0.0; [CHANGELOG.md](CHANGELOG.md) lists what changed since. What works:
+The current version is 1.1.0; [CHANGELOG.md](CHANGELOG.md) lists what changed in each version. What works:
 
 - The game starts and plays from the title screen on, on Windows 10 and 11 (64-bit) and on x86-64 Linux, with
   saves, controllers, and keyboard and mouse. It has not been played through to the end on every platform and
   setting, so expect rough edges.
 - 60 Hz is the default. The game logic itself runs 60 times a second; frames are not interpolated. You can switch
   to the original 30 Hz on the OpenKami options page.
-- An OpenKami page in the Options menu: frame rate, pause when the window loses focus, renderer (Windows only), skip
-  intro, trophies, cheats.
+- An OpenKami page in the Options menu: frame rate, pause when the window loses focus, renderer (Windows only), FXAA,
+  skip intro, trophies, cheats.
 - Trophies are kept in a local file; no account or network is used.
 - On Windows, settings and saves found in `%APPDATA%\OKAMI HD` are copied over once; the originals are not touched.
   Saves kept anywhere else, and achievements, are not imported. Saves can be copied by hand (see the README in the
@@ -46,11 +46,11 @@ What is not finished is listed under [Known limitations](#known-limitations). Pl
 | Windows 10 or 11, 64-bit | `OpenKami-<version>-win64.zip` | `OpenKami.exe` | [docs/release/README.txt](docs/release/README.txt) |
 | Linux x86-64, glibc 2.34 or newer, Vulkan | `OpenKami-<version>-linux-x86_64.tar.gz` | `openkami` | [docs/release/README-linux.txt](docs/release/README-linux.txt) |
 
-Linux, from a terminal (here for version 1.0.1):
+Linux, from a terminal (here for version 1.1.0):
 
 ```sh
-tar -xzf OpenKami-1.0.1-linux-x86_64.tar.gz -C ~/Games
-~/Games/OpenKami-1.0.1/openkami
+tar -xzf OpenKami-1.1.0-linux-x86_64.tar.gz -C ~/Games
+~/Games/OpenKami-1.1.0/openkami
 ```
 
 There is no native Linux version of the original game. Install the Windows version through your game launcher's
@@ -154,7 +154,7 @@ translation of both libraries; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.
 | Version | Theme |
 |---|---|
 | 1.0.x | Fixes for what players report |
-| 1.1 | Build anywhere: no dependency on old MSVC objects, Linux-only build from a clean clone, every change compiled on GitHub for both platforms |
+| 1.1 | Released: cheats, FXAA, no translated CRI or Microsoft code in the downloads, Linux build from a clean clone on Linux alone, every change compiled on GitHub |
 | 1.2 | Own movie and sound players in place of the CRI library. Readable code: names and structure for lifted code, with behaviour locked by tests; a contributor guide |
 | 1.3 | Engine review: frame pipeline, instant menus |
 | 2.0 | macOS (Intel first, running on Apple Silicon through Rosetta) |
