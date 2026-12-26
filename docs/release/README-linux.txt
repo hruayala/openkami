@@ -93,12 +93,14 @@ the file and the page.
 The OpenKami options page
 -------------------------
 Open Options from the title screen or from the in-game pause menu and scroll past Controls to OpenKami. The page
-has five rows:
+has six rows:
 - Frame Rate (60 / 30): the game logic runs at 60 Hz (smooth movement, camera, combat and menus, with no frame
   interpolation) or at the original 30 Hz (ini key fps). Changed on the title screen, it applies at once; changed
   in the game, it applies after the next area load, so that running scene timers stay consistent.
 - Pause in Background (Off / On): pauses the game while its window is not in focus and continues when you come
   back (ini key pause_in_background). Applies at once.
+- FXAA (Off / On): smooths jagged edges in the finished picture; small text can look slightly softer. The original
+  game has this setting too, but none of its menus offers it. Applies at once (PPAAMode in user/okami_cnf.ini).
 - Skip Intro (Off / On): when On, the title goes straight to "press any button", without the logos and the
   opening movie (ini key skip_intro).
 - Trophies: opens the trophy book (see Trophies below).

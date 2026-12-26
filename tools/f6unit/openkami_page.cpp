@@ -20,6 +20,14 @@ static int g_failures = 0;
     } \
 } while (0)
 
+// The game's own FXAA setting (src/main/openkami/Fxaa.cpp, not linked here).
+static bool g_gameFxaa = false;
+static int g_gameFxaaSaves = 0;
+namespace openkami {
+bool GetGameFxaa() { return g_gameFxaa; }
+void SetGameFxaa(bool enabled) { g_gameFxaa = enabled; ++g_gameFxaaSaves; }
+}
+
 static const uint16_t* MockGlyphLookup(int table, void*)
 {
     static uint16_t t1[10], t2[26], t3[26], t4[1], t5[1];
@@ -68,6 +76,18 @@ static const char* ScratchPath(const char* name)
     return buf;
 }
 
+static bool FileContains(const char* path, const char* needle)
+{
+    char buf[4096];
+    size_t n = 0;
+    if (FILE* f = fopen(path, "rb")) {
+        n = fread(buf, 1, sizeof(buf) - 1, f);
+        fclose(f);
+    }
+    buf[n] = '\0';
+    return strstr(buf, needle) != nullptr;
+}
+
 static openkami::PageInput Key(const char* k)
 {
     openkami::PageInput in = {};
@@ -96,9 +116,9 @@ static void TestPageBehavesLikeDisplayPage()
     page.Open(/*inTitle=*/false);
     CHECK(page.CursorRow() == 0 && page.State() == kStateList, "opens on row 0, list");
     CHECK(strcmp(page.RowValue(page.RowOf(kItemFps)), "60") == 0, "frame rate 60");
-    CHECK(page.RowCount() == M::kSlots + 1 && page.RowAtSlot(0) == 0 && page.RowAtSlot(4) == page.RowOf(kItemTrophies) &&
-          page.SlotOfRow(page.RowOf(kItemTrophies)) == 4 && page.RowAtSlot(5) == -1, "6 rows, 5 on screen (Trophies in slot 4)");
-    CHECK(!page.HiddenAbove() && page.HiddenBelow(), "cue below: Cheats is hidden");
+    CHECK(page.RowCount() == M::kSlots + 2 && page.RowAtSlot(0) == 0 && page.RowAtSlot(4) == page.RowOf(kItemSkipIntro) &&
+          page.SlotOfRow(page.RowOf(kItemTrophies)) == -1 && page.RowAtSlot(5) == -1, "7 rows, 5 on screen (Skip Intro in slot 4)");
+    CHECK(!page.HiddenAbove() && page.HiddenBelow(), "cue below: Trophies and Cheats are hidden");
 
     // Rows: Left/Right edges change the draft (0x83 + the arrow of that side); held repeat does nothing.
     PageEvent e = page.Input(Key("right"));
@@ -120,23 +140,26 @@ static void TestPageBehavesLikeDisplayPage()
     e = page.Input(Key("right"));
     CHECK(strcmp(page.RowValue(page.RowOf(kItemRenderer)), "Direct3D 12") == 0, "Renderer Direct3D 12");
     e = page.Input(Key("down"));
-    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemSkipIntro) && page.Top() == 0, "Down: Skip Intro");
+    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemFxaa) && page.Top() == 0, "Down: FXAA");
     e = page.Input(Key("down"));
-    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemTrophies) && page.Top() == 0 && page.SlotOfRow(page.RowOf(kItemTrophies)) == 4,
-          "Down: the Trophies row, slot 4, no scroll");
+    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemSkipIntro) && page.Top() == 0 && page.SlotOfRow(page.CursorRow()) == 4,
+          "Down: Skip Intro, slot 4, no scroll");
     CHECK(!page.HiddenAbove() && page.HiddenBelow() && page.RowAtSlot(0) == page.RowOf(kItemFps), "still the cue below");
     e = page.Input(Key("down"));
-    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemCheats) && page.Top() == 1 && page.SlotOfRow(page.CursorRow()) == 4 &&
+    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemTrophies) && page.Top() == 1 && page.SlotOfRow(page.CursorRow()) == 4 &&
+          page.HiddenAbove() && page.HiddenBelow(), "Down: Trophies, the list scrolls, both cues");
+    e = page.Input(Key("down"));
+    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemCheats) && page.Top() == 2 && page.SlotOfRow(page.CursorRow()) == 4 &&
           page.HiddenAbove() && !page.HiddenBelow(), "Down: Cheats, the list scrolls, cue above");
     e = page.Input(Key("down"));
-    CHECK(page.CursorRow() == page.ButtonsRow() && page.CursorButton() == M::kBtnOk && page.Top() == 1,
+    CHECK(page.CursorRow() == page.ButtonsRow() && page.CursorButton() == M::kBtnOk && page.Top() == 2,
           "Down to the button row: OK, window kept");
     e = page.Input(Key("down"));
     CHECK(e.se == 0x83 && page.CursorRow() == 0 && page.Top() == 0, "Down from the buttons wraps to row 0, window back");
     e = page.Input(Key("up"));
     CHECK(page.CursorRow() == page.ButtonsRow() && page.CursorButton() == M::kBtnOk, "Up from row 0: buttons, OK");
     e = page.Input(Key("up"));
-    CHECK(page.CursorRow() == page.RowOf(kItemCheats) && page.Top() == 1 && page.HiddenAbove(), "Up from the buttons: Cheats");
+    CHECK(page.CursorRow() == page.RowOf(kItemCheats) && page.Top() == 2 && page.HiddenAbove(), "Up from the buttons: Cheats");
     page.Input(Key("down"));
 
     // Cancel: to OK with 0x85; on OK already nothing.
@@ -350,6 +373,67 @@ static void TestQuickOptionRows(openkami::PageRowSet set)
     remove(path);
 }
 
+// FXAA: the game's own setting. The page shows it, changes it only on Yes, saves it once and never writes openkami.ini's
+// keys for it; Default switches it off.
+static void TestFxaaRow(openkami::PageRowSet set)
+{
+    using namespace openkami;
+    const char* path = ScratchPath("test_page_fxaa.ini");
+    remove(path);
+    ResetSettingsForTest(path, nullptr, nullptr);
+    g_gameFxaa = false;
+    g_gameFxaaSaves = 0;
+
+    SettingsPageModel page(set);
+    page.Open(false);
+    const int row = page.RowOf(kItemFxaa);
+    CHECK(row == page.RowOf(kItemSkipIntro) - 1 && page.Kind(row) == kRowToggle && !page.IsRowLocked(row), "a switch above Skip Intro");
+    CHECK(strcmp(page.RowLabel(row), "FXAA") == 0 && strcmp(page.RowValue(row), "Off") == 0, "FXAA, Off by default");
+    for (int i = 0; i < row; ++i)
+        page.Input(Key("down"));
+    PageEvent e = page.Input(Key("right"));
+    CHECK(e.se == 0x83 && e.arrowSlot == page.SlotOfRow(row) && strcmp(page.RowValue(row), "On") == 0 && page.IsRowModified(row), "Right: On");
+    CHECK(!g_gameFxaa && g_gameFxaaSaves == 0, "draft only");
+    page.Input(Key("cancel"));
+    page.Input(Key("decide"));
+    page.Input(Key("right"));
+    e = page.Input(Key("decide"));
+    CHECK(e.leave && !g_gameFxaa && g_gameFxaaSaves == 0, "No: unchanged");
+
+    page.Open(false);
+    for (int i = 0; i < row; ++i)
+        page.Input(Key("down"));
+    page.Input(Key("right"));
+    page.Input(Key("cancel"));
+    page.Input(Key("decide"));
+    e = page.Input(Key("decide"));
+    CHECK(e.leave && g_gameFxaa && g_gameFxaaSaves == 1, "Yes in the game: on at once, no message");
+    CHECK(!FileContains(path, "fxaa"), "not in openkami.ini");
+
+    // Set outside the page (okami_cnf.ini by hand): shown; another row's change does not save it again.
+    page.Open(false);
+    CHECK(strcmp(page.RowValue(row), "On") == 0 && !page.AnyModified(), "shows the game's value");
+    page.Input(Key("down"));
+    page.Input(Key("right"));             // Pause in Background
+    page.Input(Key("cancel"));
+    page.Input(Key("decide"));
+    page.Input(Key("decide"));
+    CHECK(GetPauseInBackground() && g_gameFxaa && g_gameFxaaSaves == 1, "untouched by another row");
+
+    page.Open(false);
+    page.Input(Key("cancel"));
+    page.Input(Key("leftrep"));
+    page.Input(Key("decide"));
+    page.Input(Key("left"));
+    page.Input(Key("decide"));
+    CHECK(strcmp(page.RowValue(row), "Off") == 0 && g_gameFxaa, "Default: Off in the draft");
+    page.Input(Key("rightrep"));
+    page.Input(Key("decide"));
+    page.Input(Key("decide"));
+    CHECK(!g_gameFxaa && g_gameFxaaSaves == 2, "saved off");
+    remove(path);
+}
+
 static void TestLockedRowsWithEnvOverrides()
 {
     using namespace openkami;
@@ -379,20 +463,8 @@ static void TestLockedRowsWithEnvOverrides()
     remove(path);
 }
 
-static bool FileContains(const char* path, const char* needle)
-{
-    char buf[4096];
-    size_t n = 0;
-    if (FILE* f = fopen(path, "rb")) {
-        n = fread(buf, 1, sizeof(buf) - 1, f);
-        fclose(f);
-    }
-    buf[n] = '\0';
-    return strstr(buf, needle) != nullptr;
-}
-
 // The Linux row set (SettingsPage.h kRowSetLinux; the Linux build's default): no Renderer row (Vulkan is the only
-// backend there), 5 rows in the 5 slots. Everything that indexes rows: labels, cursor and wrap,
+// backend there), 6 rows in the 5 slots. Everything that indexes rows: labels, cursor and wrap,
 // Up from the buttons, Default, the Save prompt's messages (never the renderer's), env tags, the window and cues.
 // (The ini side, renderer= lines kept verbatim on Linux, is FormatIniTextFor's test in openkami_settings.cpp.)
 static void TestLinuxRowSet()
@@ -401,8 +473,8 @@ static void TestLinuxRowSet()
     typedef SettingsPageModel M;
     CHECK(kPlatformRowSet == kRowSetWindows && SettingsPageModel().RowSet() == kRowSetWindows,
           "the Windows unit build defaults to the Windows row set");
-    CHECK(SettingsPageModel(kRowSetWindows).RowCount() == 6 && SettingsPageModel(kRowSetLinux).RowCount() == 5,
-          "6 rows on Windows, 5 on Linux");
+    CHECK(SettingsPageModel(kRowSetWindows).RowCount() == 7 && SettingsPageModel(kRowSetLinux).RowCount() == 6,
+          "7 rows on Windows, 6 on Linux");
 
     const char* path = ScratchPath("test_page_linux.ini");
     remove(path);
@@ -414,40 +486,42 @@ static void TestLinuxRowSet()
 
     SettingsPageModel page(kRowSetLinux);
     page.Open(/*inTitle=*/false);
-    const char* labels[] = { "Frame Rate", "Pause in Background", "Skip Intro", "Trophies", "Cheats" };
-    for (int r = 0; r < 5; ++r)
+    const char* labels[] = { "Frame Rate", "Pause in Background", "FXAA", "Skip Intro", "Trophies", "Cheats" };
+    for (int r = 0; r < 6; ++r)
         CHECK(strcmp(page.RowLabel(r), labels[r]) == 0, "Linux row labels in order");
-    CHECK(page.RowOf(kItemRenderer) == -1 && page.Item(5) == kItemNone && page.RowLabel(5)[0] == '\0',
-          "no Renderer row, nothing past row 4");
-    CHECK(page.RowOf(kItemSkipIntro) == 2 && page.RowOf(kItemTrophies) == 3 && page.RowOf(kItemCheats) == 4 && page.ButtonsRow() == 5, "row indices");
+    CHECK(page.RowOf(kItemRenderer) == -1 && page.Item(6) == kItemNone && page.RowLabel(6)[0] == '\0',
+          "no Renderer row, nothing past row 5");
+    CHECK(page.RowOf(kItemFxaa) == 2 && page.RowOf(kItemSkipIntro) == 3 && page.RowOf(kItemTrophies) == 4 &&
+          page.RowOf(kItemCheats) == 5 && page.ButtonsRow() == 6, "row indices");
     CHECK(page.RowAtSlot(3) == 3 && page.RowAtSlot(4) == 4 && page.SlotOfRow(5) == -1 && page.SlotOfRow(4) == 4,
-          "5 rows in 5 slots");
-    CHECK(!page.HiddenAbove() && !page.HiddenBelow(), "no cue");
-    CHECK(page.Kind(2) == kRowToggle && page.Kind(3) == kRowLaunch && page.Kind(1) == kRowToggle, "kinds");
+          "6 rows in 5 slots");
+    CHECK(!page.HiddenAbove() && page.HiddenBelow(), "cue below: Cheats is hidden");
+    CHECK(page.Kind(2) == kRowToggle && page.Kind(3) == kRowToggle && page.Kind(4) == kRowLaunch && page.Kind(1) == kRowToggle, "kinds");
     CHECK(!page.IsRowLocked(0) && !page.IsRowLocked(2), "nothing locked");
 
-    // Cursor: Down 3 to Trophies, Down to Cheats, Down to the buttons (OK), Down wraps to row 0; Up twice to Cheats.
+    // Cursor: Down 4 to Trophies, Down to Cheats, Down to the buttons (OK), Down wraps to row 0; Up twice to Cheats.
     PageEvent e = {};
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < 4; ++i)
         e = page.Input(Key("down"));
-    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemTrophies) && page.Top() == 0, "3 Downs: Trophies");
+    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemTrophies) && page.Top() == 0, "4 Downs: Trophies");
     page.Input(Key("down"));
-    CHECK(page.CursorRow() == page.RowOf(kItemCheats) && page.Top() == 0, "Down: Cheats, no scroll");
+    CHECK(page.CursorRow() == page.RowOf(kItemCheats) && page.Top() == 1 && page.HiddenAbove(), "Down: Cheats, the list scrolls");
     e = page.Input(Key("down"));
-    CHECK(page.CursorRow() == page.ButtonsRow() && page.CursorButton() == M::kBtnOk && page.Top() == 0,
+    CHECK(page.CursorRow() == page.ButtonsRow() && page.CursorButton() == M::kBtnOk && page.Top() == 1,
           "Down: the buttons, OK");
     e = page.Input(Key("down"));
     CHECK(e.se == 0x83 && page.CursorRow() == 0 && page.Top() == 0, "Down from the buttons wraps to row 0");
     page.Input(Key("up"));
-    CHECK(page.CursorRow() == 5, "Up from row 0: the buttons");
+    CHECK(page.CursorRow() == 6, "Up from row 0: the buttons");
     page.Input(Key("up"));
-    CHECK(page.CursorRow() == 4 && page.SlotOfRow(4) == 4, "Up from the buttons: Cheats");
+    CHECK(page.CursorRow() == 5 && page.SlotOfRow(5) == 4, "Up from the buttons: Cheats");
     page.Input(Key("up"));
-    CHECK(page.CursorRow() == 3 && page.SlotOfRow(3) == 3 && !page.HiddenAbove() && !page.HiddenBelow(),
-          "then Trophies in slot 3, no scroll");
+    CHECK(page.CursorRow() == 4 && page.SlotOfRow(4) == 3 && page.HiddenAbove() && !page.HiddenBelow(),
+          "then Trophies in slot 3, window kept");
     page.Input(Key("up"));
     e = page.Input(Key("right"));
-    CHECK(e.arrowSlot == 2 && strcmp(page.RowValue(2), "On") == 0, "Skip Intro in row 2 / slot 2");
+    CHECK(e.arrowSlot == 2 && strcmp(page.RowValue(3), "On") == 0, "Skip Intro in row 3 / slot 2");
+    page.Input(Key("up"));
 
     // Save in-game with Frame Rate and Skip Intro changed: only the frame-rate message; the renderer kept.
     page.Input(Key("up"));
@@ -735,6 +809,8 @@ int main()
     TestLockedRowsWithEnvOverrides();
     TestTrophiesRow(openkami::kRowSetWindows);
     TestQuickOptionRows(openkami::kRowSetWindows);
+    TestFxaaRow(openkami::kRowSetWindows);
+    TestFxaaRow(openkami::kRowSetLinux);
     TestLinuxRowSet();
     TestTrophiesRow(openkami::kRowSetLinux);
     TestQuickOptionRows(openkami::kRowSetLinux);

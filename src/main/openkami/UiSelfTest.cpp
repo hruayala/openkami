@@ -18,10 +18,10 @@
 //           waits 600 frames with no input (past the 0x1c3-frame idle timeout that would start the attract movie),
 //           logs the state (must still be 4), F12, closes the window.
 // optionspage[:N] Options at normal speed (no option forced). Title menu -> Options (as book), F12 on the root page,
-//           switch to the OpenKami page, F12, Downs to Trophies (the last row: 4 Downs on Windows, 5 rows in 5 slots;
-//           3 on Linux, 4 rows, no Renderer; no scroll, no cue), F12, back to
+//           switch to the OpenKami page, F12, Downs to Trophies (5 Downs on Windows, the list scrolls by one;
+//           4 on Linux, no Renderer row, no scroll), F12, back to
 //           the root page, F12, leave Options, F12, close (5 shots). The scroll cues log their state when it changes
-//           ("scroll cue:"; expected "none (no hidden rows)"). Every frame while a transition runs it logs the curtain
+//           ("scroll cue:"). Every frame while a transition runs it logs the curtain
 //           (+0x22 closing, +0x23 opening, +0x24 covered, +0x25 busy, +0x29 step), the parent state, DAT_180b6b2ac
 //           bit 7, the file loader's queued count (+0x12c8) and loading-screen flag; a loading screen start
 //           is logged as "LOADING SCREEN" (expected: none). N: frames before each shot (default 30).
@@ -678,7 +678,7 @@ void OptionsPageStep()
         return;
     case kOptPageShot:
         if (Shot(g_wait, "OpenKami page")) {
-            // Down to Trophies (the platform's row set, SettingsPage.h): no scroll, no cue.
+            // Down to Trophies (the platform's row set, SettingsPage.h).
             const int toTrophies = openkami::SettingsPageModel().RowOf(openkami::kItemTrophies);
             char what[64];
             snprintf(what, sizeof(what), "moving the cursor down to Trophies (%d Downs)", toTrophies);

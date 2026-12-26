@@ -69,11 +69,13 @@ Open Options from the title screen or the pause menu and scroll past Controls to
 | Frame Rate | 60 or 30 | Default 60. Changed in game, it applies after the next area load. |
 | Pause in Background | Off or On | Pauses while the window is not focused. |
 | Renderer | Auto, Direct3D 12, Vulkan | Windows only; applies on the next start. Linux always uses Vulkan. |
+| FXAA | Off or On | Default Off. Smooths jagged edges in the finished picture; small text can look slightly softer. |
 | Skip Intro | Off or On | Goes straight to "press any button" at the title. |
 | Trophies | | Opens the trophy book. |
 | Cheats | | Opens the Cheats page (below). |
 
-The settings are stored in `user/openkami.ini` (`fps`, `pause_in_background`, `renderer`, `skip_intro`, `game_dir`).
+The settings are stored in `user/openkami.ini` (`fps`, `pause_in_background`, `renderer`, `skip_intro`, `game_dir`),
+FXAA in `user/okami_cnf.ini` (`PPAAMode`).
 These environment variables override the file: `OPENKAMI_FPS` (`60` or `30`), `SDL_GPU_DRIVER` (`direct3d12` or
 `vulkan`) and `OPENKAMI_LANGUAGE` (`english`, `japanese`, `french`, `german`). Resolution, window mode and VSync
 stay on the game's own Display Settings page.

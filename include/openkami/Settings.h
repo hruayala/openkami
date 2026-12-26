@@ -28,6 +28,7 @@ struct SettingsData {
     bool pauseInBackground;      // false (default) or true
     RendererKind renderer;       // kRendererAuto (default), kRendererDirect3D12, kRendererVulkan
     bool skipIntro;              // false (default) or true: the title starts at "press any button" (QuickOptions.h)
+    bool fxaa;                   // false (default) or true. Not in openkami.ini: the game keeps it (GetGameFxaa)
     // The Cheats page's switches (Cheats.h), all false by default.
     bool cheatAllBrush;
     bool cheatInk;
@@ -95,6 +96,12 @@ bool ResetSettingsToDefaults();
 // openkami.ini could not be written.
 void GetSettings(SettingsData* out);
 bool CommitSettings(const SettingsData& data);
+
+// FXAA is a setting of the original (PPAAMode in okami_cnf.ini) that no menu of it offers. The game keeps it and
+// applies it every frame (m2::PCGraphicsSettings); these two read it, and set and save it (Fxaa.cpp). GetSettings and
+// CommitSettings use them.
+bool GetGameFxaa();
+void SetGameFxaa(bool enabled);
 
 // Save current settings to the configured ini path.
 bool SaveSettings();
