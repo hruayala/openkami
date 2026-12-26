@@ -74,8 +74,8 @@ PageEvent SeEvent(uint16_t se)
 
 // The row sets (PageRowSet): the settings each platform shows, top to bottom. No Renderer row on Linux: the kernel
 // reads renderer= on Windows only (port/src/gpu11/gpu11.cpp), Linux draws with Vulkan.
-const PageItem kRowsWindows[] = { kItemFps, kItemPause, kItemRenderer, kItemSkipIntro, kItemTrophies, kItemCheats };
-const PageItem kRowsLinux[] = { kItemFps, kItemPause, kItemSkipIntro, kItemTrophies, kItemCheats };
+const PageItem kRowsWindows[] = { kItemFps, kItemPause, kItemRenderer, kItemFxaa, kItemSkipIntro, kItemTrophies, kItemCheats };
+const PageItem kRowsLinux[] = { kItemFps, kItemPause, kItemFxaa, kItemSkipIntro, kItemTrophies, kItemCheats };
 const PageItem kRowsCheats[] = { kItemCheatBrush, kItemCheatInk, kItemCheatNoDamage, kItemCheatStrong,
                                  kItemCheatPurse, kItemCheatPouch, kItemCheatPraise };
 struct RowTable {
@@ -170,6 +170,7 @@ RowKind SettingsPageModel::Kind(int row) const
     case kItemTrophies:
     case kItemCheats:    return kRowLaunch;
     case kItemPause:
+    case kItemFxaa:
     case kItemSkipIntro: return kRowToggle;
     default:             return kRowChoice;
     }
@@ -183,6 +184,7 @@ int SettingsPageModel::ValueCount(int row) const
     case kItemFps:       return 2;
     case kItemPause:     return 2;
     case kItemRenderer:  return 3;
+    case kItemFxaa:      return 2;
     case kItemSkipIntro: return 2;
     default:             return 0;
     }
@@ -196,6 +198,7 @@ int SettingsPageModel::ValueIndex(int row, const SettingsData& d) const
     case kItemFps:       return d.fps == 30 ? 1 : 0;
     case kItemPause:     return d.pauseInBackground ? 1 : 0;
     case kItemRenderer:  return (int)d.renderer;
+    case kItemFxaa:      return d.fxaa ? 1 : 0;
     case kItemSkipIntro: return d.skipIntro ? 1 : 0;
     default:             return 0;
     }
@@ -211,6 +214,7 @@ void SettingsPageModel::SetValueIndex(int row, int index)
     case kItemFps:       m_draft.fps = index == 1 ? 30 : 60; break;
     case kItemPause:     m_draft.pauseInBackground = index == 1; break;
     case kItemRenderer:  m_draft.renderer = (RendererKind)index; break;
+    case kItemFxaa:      m_draft.fxaa = index == 1; break;
     case kItemSkipIntro: m_draft.skipIntro = index == 1; break;
     default: break;
     }
@@ -245,6 +249,7 @@ const char* SettingsPageModel::RowLabel(int row) const
     case kItemFps:       return "Frame Rate";
     case kItemPause:     return "Pause in Background";
     case kItemRenderer:  return "Renderer";
+    case kItemFxaa:      return "FXAA";
     case kItemSkipIntro: return "Skip Intro";
     case kItemTrophies:  return "Trophies";
     case kItemCheats:    return "Cheats";
@@ -276,6 +281,7 @@ const char* SettingsPageModel::RowValue(int row) const
             return m_draft.fps == 30 ? "30 env" : "60 env";
         return kFpsValues[ValueIndex(row, m_draft)];
     case kItemPause:
+    case kItemFxaa:
     case kItemSkipIntro:
         return kOffOn[ValueIndex(row, m_draft)];
     case kItemRenderer:

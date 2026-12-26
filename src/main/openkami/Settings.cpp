@@ -339,6 +339,7 @@ void DefaultSettings(SettingsData* out)
     out->pauseInBackground = false;
     out->renderer = kRendererAuto;
     out->skipIntro = false;
+    out->fxaa = false;
     for (const CheatKey& c : kCheatKeys)
         out->*c.value = false;
 }
@@ -820,14 +821,18 @@ bool CommitSettings(const SettingsData& data)
     if (!g_rendererOverridden)
         g_cfg.renderer = data.renderer;
     SyncFastFlags();
+    if (data.fxaa != GetGameFxaa())
+        SetGameFxaa(data.fxaa);
     return true;
 }
 
 void GetSettings(SettingsData* out)
 {
     EnsureSettingsLoaded();
-    if (out != nullptr)
-        *out = g_cfg;
+    if (out == nullptr)
+        return;
+    *out = g_cfg;
+    out->fxaa = GetGameFxaa();
 }
 
 void ResetSettingsForTest(const char* iniPath, const char* fakeEnvFps, const char* fakeEnvDriver)

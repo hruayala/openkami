@@ -82,9 +82,10 @@ enum PageItem {
     kItemCheatPurse = 10,  // ... and actions
     kItemCheatPouch = 11,
     kItemCheatPraise = 12,
-    kItemNone = 13,        // no row (an index past the last row)
+    kItemFxaa = 13,        // toggle (Settings.h GetGameFxaa)
+    kItemNone = 14,        // no row (an index past the last row)
 };
-// Row sets (SettingsPage.cpp kRowTables): Windows Frame Rate, Pause in Background, Renderer, Skip Intro, Trophies,
+// Row sets (SettingsPage.cpp kRowTables): Windows Frame Rate, Pause in Background, Renderer, FXAA, Skip Intro, Trophies,
 // Cheats; Linux the same without Renderer (one backend, Vulkan; Settings.h kPlatformHasRenderer). kRowSetCheats: the
 // Cheats page, a view of its own opened from its row, the same on both.
 enum PageRowSet { kRowSetWindows = 0, kRowSetLinux = 1, kRowSetCheats = 2 };
@@ -96,7 +97,7 @@ class SettingsPageModel {
 public:
     static constexpr int kMaxRows = 7;         // the largest row set
     static constexpr int kSlots = 5;           // rows on screen (the Display page layout's five; the window scrolls
-                                               // when RowCount() > SlotCount(): 6 rows on Windows, 5 on Linux)
+                                               // when RowCount() > SlotCount(): 7 rows on Windows, 6 on Linux)
     static constexpr int kCheatSlots = 4;      // the Cheats page's: its notes take the last slot's place, whose items
                                                // are hidden as the Display page hides its unused rows
     static constexpr int kBtnDefault = 0;

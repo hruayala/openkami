@@ -10,14 +10,14 @@ Changes that players, builders or contributors notice. The format follows
 - A Cheats page (Options > OpenKami > Cheats), everything off by default. Four switches: All Brush Techniques, Unlimited
   Ink, No Damage, Strong Attacks. Three actions that change the save and ask first: Fill the Purse, Fill the Astral Pouch,
   Add 1000 Praise. All Brush Techniques includes Power Slash 3 and Cherry Bomb 3. No trophy is unlocked while a switch is on.
+- FXAA (Options > OpenKami), off by default. The original has this setting too, but none of its menus offers it.
 
 ### Changed
 - GitHub compiles every change on Linux and Windows and runs the tests that need no game files.
 - The Linux package builds on a Linux PC alone. `tools/linux_inputs.py` makes the files that had to be copied from Windows.
 - The play build no longer needs the objects of the old compiler (Visual C++ 2015); `config/link_names.json` replaces them.
   `tools/check.py --play` builds and checks only the `main.dll` you play.
-- FXAA (`PPAAMode=1` in `okami_cnf.ini`) uses OpenKami's own edge smoothing. The translation of the original's FXAA shaders
-  is gone.
+- FXAA uses OpenKami's own edge smoothing. The translation of the original's FXAA shaders is gone.
 - The build no longer translates CRI's audio and video library. `main.dll` uses the library's original code, which comes
   from your own copy of the game. The downloads therefore no longer contain a translation of it.
 - The build no longer translates Microsoft's C++ runtime inside `main.dll`. OpenKami has its own code for the parts it

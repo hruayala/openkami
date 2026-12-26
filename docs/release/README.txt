@@ -92,6 +92,8 @@ Open Options from the title screen or from the in-game pause menu and scroll pas
   you Alt-Tab away) and resumes when you return. Applies immediately.
 - Renderer (Auto / Direct3D 12 / Vulkan): selects which graphics backend OpenKami's SDL_GPU renderer uses.
   Applies on the next start.
+- FXAA (Off / On): smooths jagged edges in the finished picture; small text can look slightly softer. The original
+  game has this setting too, but none of its menus offers it. Applies at once (PPAAMode in user\okami_cnf.ini).
 - Skip Intro (Off / On): when On, the title goes straight to "press any button", without the logos and the opening
   movie (ini key skip_intro). Applies at the next title screen.
 - Trophies: opens the trophy book (see Trophies below).
