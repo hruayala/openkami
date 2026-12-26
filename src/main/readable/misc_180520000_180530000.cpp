@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "openkami/Cheats.h"
 // Readable source of main.dll functions without a class, 180520000_180530000: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -696,6 +697,8 @@ extern "C" void FUN_180525d90()
   ((u64(*)(u64, u32))ext::FUN_18048cb90)((u64)(((u8 *)ext::DAT_180b65ed0)), 2);
   ((u64(*)(u64, int))ext::FUN_18048c970)((u64)(((u8 *)ext::DAT_180b65ed0)), '\x01');
   ((u64(*)(s64))ext::FUN_1801706d0)((s64)((u64)(((u8 *)ext::DAT_1808909c0))));
+  if (openkami::CheatHooksOn())
+    openkami::OnBrushMaskSaved(openkami::kSceneEndByMask);
   ((u64(*)(s64, u64))ext::FUN_180168a80)((s64)((u64)(((u8 *)ext::DAT_1808909c0))), 0xffffffffffffffff);
   ((u64(*)(s64, u32, int))ext::FUN_18017c270)((s64)((u64)(((u8 *)ext::DAT_1808909c0))), 0xc, 0);
   D2_LOCKCAS2_AND(*(u32 *)&(*(u32*)ext::DAT_180b6b2a0), 0xffffefff);

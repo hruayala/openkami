@@ -1,5 +1,6 @@
 #include "auto/lift.h"
 #include "game/F6Lift.h"
+#include "openkami/Cheats.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
 // function.
@@ -3496,6 +3497,7 @@ L_1803a8449:;
   rbx = (u32)((u32)0xfffffffeu);
   rdx = (u32)((rbx + 0x9));
   { u64 v_ = LIFT_CALL(ext::FUN_180413b60, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatNoDamage()) rax |= 1;  // OpenKami: No Damage, as with the item
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   rbx = (u32)(!zf ? (u32)rbp : (u32)rbx);
   { u64 v_ = LIFT_CALL(ext::FUN_18043aac0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -3522,6 +3524,7 @@ L_1803a84d1:;
   rcx = M64((u64)ext::DAT_1807a90b8);
   rdx = (u32)((rbx + 0x11));
   { u64 v_ = LIFT_CALL(ext::FUN_180413b60, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatNoDamage()) rax |= 1;  // OpenKami: No Damage, as with the item
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   rbx = (u32)(!zf ? (u32)rbp : (u32)rbx);
   { u64 v_ = LIFT_CALL(ext::FUN_18043aac0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -3576,6 +3579,7 @@ L_1803a85c5:;
   rbx = (u32)((u32)0xffffff9cu);
   rdx = (u32)((rbx + 0x6b));
   { u64 v_ = LIFT_CALL(ext::FUN_180413b60, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatNoDamage()) rax |= 1;  // OpenKami: No Damage, as with the item
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   rbx = (u32)(!zf ? (u32)rbp : (u32)rbx);
   { u64 v_ = LIFT_CALL(ext::FUN_18043aac0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -3611,6 +3615,7 @@ L_1803a868f:;
   rbx = (u32)((u32)0xffffff9cu);
   rdx = (u32)((rbx + 0x6b));
   { u64 v_ = LIFT_CALL(ext::FUN_180413b60, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatNoDamage()) rax |= 1;  // OpenKami: No Damage, as with the item
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   rbx = (u32)(!zf ? (u32)rbp : (u32)rbx);
   { u64 v_ = LIFT_CALL(ext::FUN_18043aac0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -3641,6 +3646,7 @@ L_1803a86e7:;
   rcx = M64((u64)ext::DAT_1807a90b8);
   rdx = (u32)((u32)0x7u);
   { u64 v_ = LIFT_CALL(ext::FUN_180413b60, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatNoDamage()) rax |= 1;  // OpenKami: No Damage, as with the item
   rbx = (u32)((u32)rbx | (u32)0xffffffffu);
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   rbx = (u32)(!zf ? (u32)rbp : (u32)rbx);
@@ -7910,6 +7916,7 @@ L_1803adc2a:;
   M64((rsp + 0xc8)) = (u64)(r13);
   M64((rsp + 0xc0)) = (u64)(r14);
   { u64 v_ = LIFT_CALL(ext::FUN_1801680d0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatBrushHas(4)) rax |= 1;  // OpenKami: All Brush Techniques
   { u32 a_ = (u32)rax, b_ = (u32)rax; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
   r13 = (u32)((u32)0x1u);
   rbx = (u32)(!zf ? (u32)r13 : (u32)rbx);
@@ -7997,6 +8004,7 @@ L_1803add53:;
   rcx = (u64)ext::DAT_1808909c0;
   rbx = (rbx & ~0xffull) | (u8)((u8)rbx ^ (u8)rbx);
   { u64 v_ = LIFT_CALL(ext::FUN_1801680d0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatBrushHas(4)) rax |= 1;  // OpenKami: All Brush Techniques
   { u32 a_ = (u32)rax, b_ = (u32)rax; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
   rbx = (u32)((u8)rbx);
   rbx = (u32)(!zf ? (u32)r13 : (u32)rbx);

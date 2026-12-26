@@ -1,4 +1,5 @@
 #include "game/EvScript.h"
+#include "openkami/Cheats.h"
 
 extern unsigned char *g_unk_180B205C0;
 extern unsigned char g_unk_180AF75A0[], g_unk_180B661E0[], g_unk_1808909C0[];
@@ -87,6 +88,8 @@ void FUN_1804edea0()
     AtomicAndWord(g_unk_180B6B2A0, 0xffffff7f);
     AtomicAndWord(&g_unk_180B6B2A4, 0xfffffffb);
     FUN_180170690(g_unk_1808909C0);
+    if (openkami::CheatHooksOn())
+        openkami::OnBrushMaskRestored();
     FUN_18017c270(g_unk_1808909C0, 6, 0);
     FUN_180152200(FUN_180151aa0(), 2, 0xf, 0, 0, 0, 0);
     FUN_1803f48d0(MGR, 1);

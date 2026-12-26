@@ -26,6 +26,10 @@ int g_openkamiPauseInBg = 0;
 int g_openkamiPendingFps = 0;
 int g_openkamiHooksEnabled = 0;
 int g_openkamiSkipIntro = 0;
+int g_openkamiCheatBrush = 0;
+int g_openkamiCheatInk = 0;
+int g_openkamiCheatNoDamage = 0;
+int g_openkamiCheatStrong = 0;
 
 namespace {
 
@@ -49,6 +53,19 @@ char g_fpsEnvRaw[32];
 bool g_rendererOverridden = false;
 char g_rendererEnvRaw[32];
 
+// The Cheats page's switches: openkami.ini key and value, all written and read the same way.
+struct CheatKey {
+    const char* key;
+    bool SettingsData::*value;
+};
+const CheatKey kCheatKeys[] = {
+    { "cheat_all_brush", &SettingsData::cheatAllBrush },
+    { "cheat_unlimited_ink", &SettingsData::cheatInk },
+    { "cheat_no_damage", &SettingsData::cheatNoDamage },
+    { "cheat_strong_attacks", &SettingsData::cheatStrong },
+};
+constexpr int kCheatKeyCount = (int)(sizeof(kCheatKeys) / sizeof(kCheatKeys[0]));
+
 bool g_forceSkipIntro = false;   // OPENKAMI_UI_SELFTEST=skipintro (session only)
 
 void SyncFastFlags()
@@ -58,6 +75,10 @@ void SyncFastFlags()
     g_openkamiPendingFps = (!g_fpsOverridden && g_activeFps != g_cfg.fps) ? kMagicPendingFps : 0;
     g_openkamiHooksEnabled = kMagicHooksOn;
     g_openkamiSkipIntro = (g_cfg.skipIntro || g_forceSkipIntro) ? kMagicSkipIntro : 0;
+    g_openkamiCheatBrush = g_cfg.cheatAllBrush ? kMagicCheatBrush : 0;
+    g_openkamiCheatInk = g_cfg.cheatInk ? kMagicCheatInk : 0;
+    g_openkamiCheatNoDamage = g_cfg.cheatNoDamage ? kMagicCheatNoDamage : 0;
+    g_openkamiCheatStrong = g_cfg.cheatStrong ? kMagicCheatStrong : 0;
 }
 
 // A new configured rate starts waiting for its boundary from scratch (OnFrameBoundary).
@@ -318,6 +339,8 @@ void DefaultSettings(SettingsData* out)
     out->pauseInBackground = false;
     out->renderer = kRendererAuto;
     out->skipIntro = false;
+    for (const CheatKey& c : kCheatKeys)
+        out->*c.value = false;
 }
 
 const char* RendererToIni(RendererKind r)
@@ -397,6 +420,12 @@ void ParseIniText(const char* text, size_t len, SettingsData* out)
             bool b = false;
             if (ParseBoolValue(val, valLen, &b))
                 out->skipIntro = b;
+        } else {
+            for (const CheatKey& c : kCheatKeys) {
+                bool b = false;
+                if (StrEqI(key, keyLen, c.key) && ParseBoolValue(val, valLen, &b))
+                    out->*c.value = b;
+            }
         }
         // fast_menus= (2026-12-10 test builds; removed for 1.0) is ignored here and dropped on save (FormatIniText).
     }
@@ -422,6 +451,7 @@ size_t FormatIniTextFor(const char* existing, size_t existingLen, const Settings
     bool wrotePause = false;
     bool wroteRenderer = false;
     bool wroteSkipIntro = false;
+    bool wroteCheat[kCheatKeyCount] = {};
 
     char fpsBuf[16];
     snprintf(fpsBuf, sizeof(fpsBuf), "%d", data.fps == 30 ? 30 : 60);
@@ -493,6 +523,16 @@ size_t FormatIniTextFor(const char* existing, size_t existingLen, const Settings
                         replaced = true;
                     } else if (StrEqI(key, keyLen, "fast_menus")) {
                         replaced = true;   // a removed option (test builds of 2026-12-10): dropped
+                    } else {
+                        for (int c = 0; c < kCheatKeyCount; ++c) {
+                            if (!StrEqI(key, keyLen, kCheatKeys[c].key))
+                                continue;
+                            if (!wroteCheat[c])
+                                fits = AppendKeyValue(out, outCap, &pos, kCheatKeys[c].key,
+                                                      data.*kCheatKeys[c].value ? "on" : "off") && fits;
+                            wroteCheat[c] = true;
+                            replaced = true;
+                        }
                     }
                 }
             }
@@ -512,6 +552,10 @@ size_t FormatIniTextFor(const char* existing, size_t existingLen, const Settings
         fits = AppendKeyValue(out, outCap, &pos, "renderer", rendererVal) && fits;
     if (!wroteSkipIntro)
         fits = AppendKeyValue(out, outCap, &pos, "skip_intro", skipIntroVal) && fits;
+    for (int c = 0; c < kCheatKeyCount; ++c) {   // a switch that was never on adds no line
+        if (!wroteCheat[c] && data.*kCheatKeys[c].value)
+            fits = AppendKeyValue(out, outCap, &pos, kCheatKeys[c].key, "on") && fits;
+    }
     // Only write vsync= if it was already present in the file (VSync is owned by the game's PC options).
     (void)wroteVsync;
 
@@ -760,6 +804,8 @@ bool CommitSettings(const SettingsData& data)
     next.vsync = data.vsync;
     next.pauseInBackground = data.pauseInBackground;
     next.skipIntro = data.skipIntro;
+    for (const CheatKey& c : kCheatKeys)
+        next.*c.value = data.*c.value;
     if (!g_rendererOverridden)
         next.renderer = data.renderer;
     if (!SaveIniFileAtomic(g_iniPath, next))
@@ -769,6 +815,8 @@ bool CommitSettings(const SettingsData& data)
     g_cfg.vsync = data.vsync;
     g_cfg.pauseInBackground = data.pauseInBackground;
     g_cfg.skipIntro = data.skipIntro;
+    for (const CheatKey& c : kCheatKeys)
+        g_cfg.*c.value = data.*c.value;
     if (!g_rendererOverridden)
         g_cfg.renderer = data.renderer;
     SyncFastFlags();

@@ -1,5 +1,6 @@
 #include "auto/lift.h"
 #include "game/F6Lift.h"
+#include "openkami/Cheats.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
 // function.
@@ -3873,6 +3874,7 @@ L_1803c6d32:;
   rdx = (u32)((u32)0x7u);
   rbx = (u32)((u32)0xffffff6au);
   { u64 v_ = LIFT_CALL(ext::FUN_180413b60, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatNoDamage()) rax |= 1;  // OpenKami: No Damage, as with the item
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   rbx = (u32)(!zf ? (u32)rsi : (u32)rbx);
   { u64 v_ = LIFT_CALL(ext::FUN_18043aac0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }

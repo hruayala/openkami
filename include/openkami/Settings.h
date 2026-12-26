@@ -28,6 +28,11 @@ struct SettingsData {
     bool pauseInBackground;      // false (default) or true
     RendererKind renderer;       // kRendererAuto (default), kRendererDirect3D12, kRendererVulkan
     bool skipIntro;              // false (default) or true: the title starts at "press any button" (QuickOptions.h)
+    // The Cheats page's switches (Cheats.h), all false by default.
+    bool cheatAllBrush;
+    bool cheatInk;
+    bool cheatNoDamage;
+    bool cheatStrong;
 };
 
 // Initializes defaults into `out`.
@@ -109,11 +114,19 @@ constexpr int kMagicPauseInBg = 0x4F4B5042;  // "OKPB"
 constexpr int kMagicPendingFps = 0x4F4B5046; // "OKPF"
 constexpr int kMagicHooksOn = 0x4F4B484B;    // "OKHK"
 constexpr int kMagicSkipIntro = 0x4F4B5349;  // "OKSI"
+constexpr int kMagicCheatBrush = 0x4F4B4342;     // "OKCB"
+constexpr int kMagicCheatInk = 0x4F4B4349;       // "OKCI"
+constexpr int kMagicCheatNoDamage = 0x4F4B4344;  // "OKCD"
+constexpr int kMagicCheatStrong = 0x4F4B4353;    // "OKCS"
 extern int g_openkamiActiveFps;
 extern int g_openkamiPauseInBg;
 extern int g_openkamiPendingFps;
 extern int g_openkamiHooksEnabled;
 extern int g_openkamiSkipIntro;              // kMagicSkipIntro: skip_intro on (or forced by the self-test)
+extern int g_openkamiCheatBrush;             // the Cheats page's switches (Cheats.h)
+extern int g_openkamiCheatInk;
+extern int g_openkamiCheatNoDamage;
+extern int g_openkamiCheatStrong;
 
 // Self-test forcing (OPENKAMI_UI_SELFTEST=skipintro / quittitle, read at load): the option acts as on for this
 // session; nothing is written to openkami.ini and the page shows the saved value.

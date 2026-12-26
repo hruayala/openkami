@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/F6Hand.h"
+#include "openkami/Cheats.h"
 // Readable source of main.dll functions without a class, 1805f0000_180600000: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -696,6 +697,8 @@ extern "C" void FUN_1805fa2a0()
   ((u64(*)(s64, u32, int))ext::FUN_18017c270)((s64)((u64)(((u8 *)ext::DAT_1808909c0))), 0x18, 2);
   ((u64(*)(s64, u32, int))ext::FUN_18017c270)((s64)((u64)(((u8 *)ext::DAT_1808909c0))), 0x19, 2);
   ((u64(*)(s64, u32, int))ext::FUN_18017c270)((s64)((u64)(((u8 *)ext::DAT_1808909c0))), 0x1e, 2);
+  if (openkami::CheatHooksOn())
+    openkami::OnBrushMaskTaken();
   return;
 }
 

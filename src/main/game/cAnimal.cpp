@@ -5,6 +5,7 @@
 #include "game/GameFlags.h"
 #include <math.h>
 #include "game/F6Hand.h"
+#include "openkami/Cheats.h"
 
 using wk::math::cVec;
 using wk::math::cMatrix;
@@ -543,6 +544,7 @@ void FUN_180203930(cObj* self)
     }
     if (sensor->FUN_1801674c0()) {
         unsigned char kind = FUN_1801680d0(&g_unk_1808909C0, 12);
+        if (openkami::CheatBrushHas(12)) kind |= 1;
         if (kind == 1) af<unsigned __int64>(self, 0x1190) |= 1;
         else if (kind == 2) af<unsigned __int64>(self, 0x1190) |= 2;
         else if (kind == 3) af<unsigned __int64>(self, 0x1190) |= 4;

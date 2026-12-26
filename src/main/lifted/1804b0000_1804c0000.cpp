@@ -5,6 +5,7 @@
 #include "game/F6D6.h"
 #include "game/F6Tick.h"
 #include "openkami/Trophies.h"
+#include "openkami/Cheats.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
 // function.
@@ -8649,7 +8650,7 @@ extern "C" __declspec(safebuffers) void FUN_1804ba500_lbody(LiftRegs *io_, const
   LiftRegs lr_;
   rsp = rsp - (u64)0x28ull;
   F6PadLatch();
-  if (openkami::g_openkamiHooksEnabled == openkami::kMagicHooksOn) { openkami::UiSelfTestFrame(); openkami::TrophyIconFrame(); }  // OpenKami: OPENKAMI_UI_SELFTEST (off unless set); the trophies' picture
+  if (openkami::g_openkamiHooksEnabled == openkami::kMagicHooksOn) { openkami::CheatsFrame(); openkami::UiSelfTestFrame(); openkami::TrophyIconFrame(); }  // OpenKami: OPENKAMI_UI_SELFTEST (off unless set); the trophies' picture; the Cheats page
   rcx = M64((u64)ext::DAT_1807aa148);
   { u64 v_ = LIFT_CALL(ext::FUN_18048ae30, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }

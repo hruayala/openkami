@@ -1,5 +1,6 @@
 #include "auto/lift.h"
 #include "game/F6Lift.h"
+#include "openkami/Cheats.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
 // function.
@@ -2820,6 +2821,7 @@ L_1801651d4:;
   rdx = (u32)((u32)0x4u);
   rcx = (u64)ext::DAT_1808909c0;
   { u64 v_ = LIFT_CALL(ext::FUN_1801680d0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatBrushHas(4)) rax |= 1;  // OpenKami: All Brush Techniques
   { u32 a_ = (u32)rax, b_ = (u32)rax; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_18016526a;
   M64((rbx + 0x50)) = (u64)(M64((rbx + 0x50)) | (u64)0x8ull);
@@ -7899,6 +7901,7 @@ L_18016cd44:;
 L_18016cd49:;
   { u32 a_ = M32((rsi + 0x1ef4)), b_ = (u32)r14; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_18016cf55;
+  if (openkami::CheatInk()) goto L_18016cf43;  // OpenKami: Unlimited Ink, as with the item below
   rax = M64((u64)ext::DAT_1807a90b8);
   { u16 a_ = M16((rax + 0xd4)), b_ = (u16)r14; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_18016cf43;
@@ -9518,7 +9521,7 @@ L_18016eb09:;
   { u64 v_ = LIFT_CALL(ext::FUN_180135400, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   { u32 a_ = M32((rsi + 0xcb8)), b_ = (u32)0x0u; u32 r_ = (u32)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 31); sf = (u8)(r_ >> 31); }
   if ((sf != of)) goto L_18016ec65;
-  rcx = (u32)(M32((rsi + 0x70)));
+  rcx = (u32)(M32((rsi + 0x70)) | (u32)openkami::CheatBrushExtra());
   rax = M64((u64)ext::DAT_180b205c0);
   { u64 a_ = rcx; u8 n_ = (u8)((u8)0x16u) & 63; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016ec39;
@@ -9931,7 +9934,7 @@ L_18016f37d:;
   { u64 v_ = LIFT_CALL(ext::FUN_1801989f0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_18016f414;
 L_18016f38c:;
-  rcx = (u32)(M32((rsi + 0x70)));
+  rcx = (u32)(M32((rsi + 0x70)) | (u32)openkami::CheatBrushExtra());
   rax = M64((u64)ext::DAT_180b205c0);
   { u64 a_ = rcx; u8 n_ = (u8)((u8)0x16u) & 63; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016f3a6;
@@ -10217,7 +10220,7 @@ L_18016f8b9:;
   if (!zf) goto L_18016f9f9;
   { u64 a_ = rax, b_ = rax; u64 r_ = (u64)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_18016f9f9;
-  rax = M64((rsi + 0x70));
+  rax = M64((rsi + 0x70)) | openkami::CheatBrushExtra();
   { u64 a_ = rax; u8 n_ = (u8)((u8)0xau) & 63; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016f918;
   { u32 a_ = (u32)rbx, b_ = (u32)rbx; u32 r_ = (u32)(a_ & b_); sf = (u8)(r_ >> 31); }
@@ -10302,7 +10305,7 @@ L_18016f9f9:;
   if (zf) goto L_18016fafc;
   { u32 a_ = (u32)rcx; u8 n_ = (u8)((u8)0x10u) & 31; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016fa53;
-  rax = (u32)(M32((rsi + 0x70)));
+  rax = (u32)(M32((rsi + 0x70)) | (u32)openkami::CheatBrushExtra());
   { u64 a_ = rax; u8 n_ = (u8)((u8)0x8u) & 63; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016fb2f;
   { u64 a_ = M64((rdi + 0x40)), b_ = (u64)0x400ull; u64 r_ = (u64)(a_ & b_); zf = r_ == 0; }
@@ -10312,7 +10315,7 @@ L_18016f9f9:;
 L_18016fa53:;
   { u32 a_ = (u32)rcx; u8 n_ = (u8)((u8)0x11u) & 31; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016fa80;
-  rax = (u32)(M32((rsi + 0x70)));
+  rax = (u32)(M32((rsi + 0x70)) | (u32)openkami::CheatBrushExtra());
   { u64 a_ = rax; u8 n_ = (u8)((u8)0x17u) & 63; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016fb2f;
   { u64 a_ = M64((rdi + 0x40)), b_ = (u64)0x8000ull; u64 r_ = (u64)(a_ & b_); zf = r_ == 0; }
@@ -10322,7 +10325,7 @@ L_18016fa53:;
 L_18016fa80:;
   { u32 a_ = (u32)rcx; u8 n_ = (u8)((u8)0x18u) & 31; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016fab9;
-  rax = (u32)(M32((rsi + 0x70)));
+  rax = (u32)(M32((rsi + 0x70)) | (u32)openkami::CheatBrushExtra());
   { u64 a_ = rax; u8 n_ = (u8)((u8)0x14u) & 63; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016fb2f;
   { u64 a_ = M64((rdi + 0x40)), b_ = (u64)0x100000ull; u64 r_ = (u64)(a_ & b_); zf = r_ == 0; }
@@ -10354,7 +10357,7 @@ L_18016fad4:;
   r12 = (u32)((u32)0xau);
   goto L_18016fb2f;
 L_18016fafc:;
-  rax = (u32)(M32((rsi + 0x70)));
+  rax = (u32)(M32((rsi + 0x70)) | (u32)openkami::CheatBrushExtra());
   { u64 a_ = rax; u8 n_ = (u8)((u8)0xdu) & 63; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016fb2f;
   { u64 a_ = M64((rdi + 0x40)), b_ = (u64)0x100ull; u64 r_ = (u64)(a_ & b_); zf = r_ == 0; }
@@ -10362,7 +10365,7 @@ L_18016fafc:;
   r12 = (u32)((u32)0x1u);
   goto L_18016fb2f;
 L_18016fb18:;
-  rax = (u32)(M32((rsi + 0x70)));
+  rax = (u32)(M32((rsi + 0x70)) | (u32)openkami::CheatBrushExtra());
   { u64 a_ = rax; u8 n_ = (u8)((u8)0xau) & 63; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016fb2f;
   { u64 a_ = M64((rdi + 0x40)), b_ = (u64)0x1000ull; u64 r_ = (u64)(a_ & b_); zf = r_ == 0; }
@@ -10456,7 +10459,7 @@ L_18016fcde:;
   if (!zf) goto L_18016fda5;
   { u64 a_ = rax, b_ = rax; u64 r_ = (u64)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_18016fda5;
-  rax = M64((rsi + 0x70));
+  rax = M64((rsi + 0x70)) | openkami::CheatBrushExtra();
   { u64 a_ = rax; u8 n_ = (u8)((u8)0xau) & 63; cf = (u8)((a_ >> n_) & 1); }
   if (!cf) goto L_18016fd13;
   { u32 a_ = (u32)rbx, b_ = (u32)rbx; u32 r_ = (u32)(a_ & b_); sf = (u8)(r_ >> 31); }

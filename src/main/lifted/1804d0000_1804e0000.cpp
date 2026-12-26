@@ -1,5 +1,6 @@
 #include "auto/lift.h"
 #include "game/F6Lift.h"
+#include "openkami/Cheats.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
 // function.
@@ -8122,6 +8123,7 @@ L_1804dd360:;
   if (!zf) goto L_1804dd360;
   rcx = (u64)ext::DAT_1808909c0;
   { u64 v_ = LIFT_CALL(ext::FUN_180170690, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatHooksOn()) openkami::OnBrushMaskRestored();
   r8 = (u32)((u32)r8 ^ (u32)r8);
   rcx = (u64)ext::DAT_1808909c0;
   rdx = (u32)((r8 + 0x13));
@@ -8205,6 +8207,7 @@ L_1804dd4b0:;
   { u64 v_ = LIFT_CALL(ext::FUN_180198670, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = (u64)ext::DAT_1808909c0;
   { u64 v_ = LIFT_CALL(ext::FUN_1801706d0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatHooksOn()) openkami::OnBrushMaskSaved(openkami::kSceneEndHooked);
   rdx = rdx | (u64)0xffffffffffffffffull;
   rcx = (u64)ext::DAT_1808909c0;
   { u64 v_ = LIFT_CALL(ext::FUN_180168a80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
