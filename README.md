@@ -25,7 +25,7 @@ The first public release was 1.0.0; [CHANGELOG.md](CHANGELOG.md) lists what chan
 - 60 Hz is the default. The game logic itself runs 60 times a second; frames are not interpolated. You can switch
   to the original 30 Hz on the OpenKami options page.
 - An OpenKami page in the Options menu: frame rate, pause when the window loses focus, renderer (Windows only), skip
-  intro, trophies.
+  intro, trophies, cheats.
 - Trophies are kept in a local file; no account or network is used.
 - On Windows, settings and saves found in `%APPDATA%\OKAMI HD` are copied over once; the originals are not touched.
   Saves kept anywhere else, and achievements, are not imported. Saves can be copied by hand (see the README in the
@@ -71,11 +71,31 @@ Open Options from the title screen or the pause menu and scroll past Controls to
 | Renderer | Auto, Direct3D 12, Vulkan | Windows only; applies on the next start. Linux always uses Vulkan. |
 | Skip Intro | Off or On | Goes straight to "press any button" at the title. |
 | Trophies | | Opens the trophy book. |
+| Cheats | | Opens the Cheats page (below). |
 
 The settings are stored in `user/openkami.ini` (`fps`, `pause_in_background`, `renderer`, `skip_intro`, `game_dir`).
 These environment variables override the file: `OPENKAMI_FPS` (`60` or `30`), `SDL_GPU_DRIVER` (`direct3d12` or
 `vulkan`) and `OPENKAMI_LANGUAGE` (`english`, `japanese`, `french`, `german`). Resolution, window mode and VSync
 stay on the game's own Display Settings page.
+
+### Cheats
+
+Options > OpenKami > Cheats. Everything is off by default. Use a separate save for cheats.
+
+| Switch | What it does |
+|---|---|
+| All Brush Techniques | Every technique can be drawn, also ones the story has not given you yet, so the story's order can break. Off: only your own techniques again. It pauses in the scenes that take your techniques away and in the last chapters, until you have them back. |
+| Unlimited Ink | Drawing uses no ink. |
+| No Damage | Hits and falls take no health. |
+| Strong Attacks | Attacks are ten times as strong. |
+
+The switches are kept in `openkami.ini` (`cheat_all_brush`, `cheat_unlimited_ink`, `cheat_no_damage`,
+`cheat_strong_attacks`), not in the save. While one is on, no trophy is unlocked. A trophy of the story that you pass
+meanwhile is lost for that playthrough.
+
+Three actions change your save, and once you have saved they cannot be undone: Fill the Purse (up to your purse's limit),
+Fill the Astral Pouch and Add 1000 Praise. Each asks first. They work in the game, not on the title screen, and do not
+pause trophies.
 
 ## Known limitations
 
