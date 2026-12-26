@@ -9,7 +9,8 @@
    listed in config/baseline.json must still be identical (MATCH); one that is not is reported as `lost`.
 2. Links the kernel and the launcher.
 3. Compiles the game logic again with clang and links the main.dll you play (build/s3/clang/main.dll).
-4. Runs the checks of that main.dll: aligncheck, f6playcheck, int3check, decompscan and superseded_check.
+4. Runs the checks of that main.dll: aligncheck, f6playcheck, int3check,
+   leftover_code, decompscan and superseded_check.
 
 Exit code 1 on any failure. --update adds functions that newly match to config/baseline.json; only the maintainer
 uses it. It never removes entries: a function that stopped matching is something to fix.
@@ -158,6 +159,12 @@ def clang_check(link):
                 found.append(f"{rel}: {n}")
     print("NOSTORE: " + ("ok   0 store-platform names in main.dll / OpenKami.exe" if not found else "FAILED   " + "; ".join(found)))
     if found:
+        return False
+    # Every function of the game has source code: no table points to an original one
+    code, out = run_tool("leftover_code.py")
+    print(out.strip().splitlines()[-1] if out.strip() else "LEFTOVER: no output")
+    if code:
+        print("   ", "\n    ".join(out.strip().splitlines()[:-1][:20]))
         return False
     # Decompilation bug classes in accepted C (split stack arrays, forwarded calls)
     code, out = run_tool("decompscan.py")

@@ -142,9 +142,8 @@ functions of it are still taken from your `main.dll` too. Replacing the CRI libr
 planned for 1.2.
 
 The release packages contain no game files. What the program still needs from the original `main.dll` (tables, text, the
-CRI library, those runtime functions, and about 250 very small functions that have not been rewritten yet) is left out and
-filled in from your own copy: on Windows at the first start, into a `main.dll` next to the program; on Linux at every start,
-in memory.
+CRI library and those runtime functions) is left out and filled in from your own copy: on Windows at the first start, into a
+`main.dll` next to the program; on Linux at every start, in memory.
 
 This is the state of the source code and of version 1.1. The downloads of 1.0.0 and 1.0.1 still contain a compiled
 translation of both libraries; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -111,6 +111,7 @@ INLINE_MAX = 0x800             # --other-compiler: largest original helper execu
 LEAF_MAX = 0x100                # callees up to this size without calls are executed, not stubbed
 OUT = ROOT / "build" / "difftest"
 GHIDRA_FUNCS = pe.ghidra_dir() / "functions.csv"
+POINTER_FUNCS = ROOT / "config" / "pointer_functions.csv"   # reached only through tables of pointers: not in the export
 
 
 # ---- signatures ---------------------------------------------------------------------------------------------
@@ -177,6 +178,10 @@ def load_sigs():
     """(signatures, names, thunks, untyped): `untyped` = functions whose Ghidra return type is a bare `undefined`,
     `undefined4`, ... (Ghidra guessed it from the register, it may as well be a float in xmm0)."""
     sigs, names, thunks, untyped = {}, {}, {}, set()
+    with open(POINTER_FUNCS, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            a = int(r["address"], 16)
+            sigs[a], names[a] = parse_sig(r["signature"], ""), f"FUN_{a:x}"
     if not GHIDRA_FUNCS.exists():
         return sigs, names, thunks, untyped
     with open(GHIDRA_FUNCS, newline="", encoding="utf-8") as f:
