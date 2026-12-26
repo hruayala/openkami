@@ -1,6 +1,7 @@
 #include "auto/d2auto.h"
 #include "game/F6Hand.h"
 #include "game/F6Rd.h"
+#include "openkami/Cheats.h"
 // Readable source of main.dll functions without a class, 1803c0000_1803d0000: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -1566,7 +1567,7 @@ extern "C" void FUN_1803cd900(u64 param_1, int param_2)
   char cVar1;
   short sVar2;
   cVar1 = (char)(((u64(*)(u64, u64))ext::FUN_180413b60)((u64)((*(u8 **)ext::DAT_1807a90b8)), 7));
-  if ((cVar1 != '\0') && (param_2 < 0)) {
+  if ((cVar1 != '\0' || openkami::CheatNoDamage()) && (param_2 < 0)) {
     param_2 = (int)(0);
   }
   sVar2 = (short)(((u16(*)())ext::FUN_18043aac0)());
@@ -1665,7 +1666,7 @@ extern "C" void FUN_1803cdca0(u64 param_1, int param_2)
   char cVar1;
   short sVar2;
   cVar1 = (char)(((u64(*)(u64, u64))ext::FUN_180413b60)((u64)((*(u8 **)ext::DAT_1807a90b8)), 7));
-  if ((cVar1 != '\0') && (param_2 < 0)) {
+  if ((cVar1 != '\0' || openkami::CheatNoDamage()) && (param_2 < 0)) {
     param_2 = (int)(0);
   }
   sVar2 = (short)(((u16(*)())ext::FUN_18043aac0)());

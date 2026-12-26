@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include <xmmintrin.h>
+#include "openkami/Cheats.h"
 
 // F6: the playable build (clang-cl) uses the rate-correct forms, identical at 30 Hz
 // (AC38 = 1.0); the MSVC build compiles the original expressions (MATCH and readable-acceptance bookkeeping).
@@ -594,6 +595,8 @@ extern "C" void FUN_180436c30(s64 *param_1)
     lVar3 = (s64)(lVar3 + 4);
   } while (iVar1 < 8);
   ((u64(*)(s64, u64 *))ext::FUN_18044b630)((s64)(((u8 *)ext::DAT_180b4dff0)), (u64 *)(*param_1 + 0xe80));
+  if (openkami::CheatHooksOn())
+    openkami::OnSaveLoaded();
   return;
 }
 

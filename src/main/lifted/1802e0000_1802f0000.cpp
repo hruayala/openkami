@@ -1,5 +1,6 @@
 #include "auto/lift.h"
 #include "game/F6Lift.h"
+#include "openkami/Cheats.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
 // function.
@@ -195,6 +196,7 @@ L_1802e071a:;
   rdx = (u32)((u32)0x13u);
   rcx = (u64)ext::DAT_1808909c0;
   { u64 v_ = LIFT_CALL(ext::FUN_1801680d0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (openkami::CheatBrushHas(0x13)) rax |= 1;  // OpenKami: All Brush Techniques
   { u32 a_ = (u32)rax, b_ = (u32)rax; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1802e0776;
   M8((rdi + 0xe36)) = (u8)((u8)0x2u);

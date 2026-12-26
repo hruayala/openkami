@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "openkami/Cheats.h"
 // Readable source of main.dll functions without a class, 1802d0000_1802e0000: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -1298,7 +1299,7 @@ extern "C" int FUN_1802ddaf0(u64 param_1, int param_2)
   int iVar3;
   iVar3 = (int)((int)((float)(int)*(short *)((*(u64*)ext::DAT_180b6b2d0) + 0x1148) * 0.0625f * (float)param_2));
   cVar1 = (char)(((u64(*)(u64, u64))ext::FUN_180413b60)((u64)((*(u8 **)ext::DAT_1807a90b8)), 7));
-  if (cVar1 != '\0') {
+  if (cVar1 != '\0' || openkami::CheatStrong()) {
     iVar3 = (int)(iVar3 + (int)((float)iVar3 * 9.0f));
   }
   sVar2 = (short)(((u16(*)())ext::FUN_18043aaa0)());
