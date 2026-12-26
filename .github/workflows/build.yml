@@ -1,0 +1,76 @@
+# Compiles OpenKami on both systems. GitHub never has the game's files, so this cannot link the game, compare it with the
+# original or make packages; tools/check.py on a developer's PC does that (docs/BUILD.md).
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  linux:
+    name: Linux (all game sources, shaders, tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      DXC_URL: https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.9.2609/linux_dxc_2026_09_28.x86_x64.tar.gz
+      DXC_SHA256: 96faadc7f5c282d2ffda49804beb4c3ee38127bc252b723234e3c5cdf7aa39a1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang 22
+        run: |
+          sudo install -d /etc/apt/keyrings
+          curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key | sudo tee /etc/apt/keyrings/llvm.asc >/dev/null
+          echo "deb [signed-by=/etc/apt/keyrings/llvm.asc] https://apt.llvm.org/noble/ llvm-toolchain-noble-22 main" | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y clang-22 lld-22 llvm-22 ninja-build pkg-config libx11-dev libxext-dev libxrandr-dev libxcursor-dev libxi-dev libxss-dev libxtst-dev libwayland-dev libxkbcommon-dev libegl-dev
+      - name: Download the shader compiler
+        run: |
+          curl -fsSL -o dxc.tar.gz "$DXC_URL"
+          echo "$DXC_SHA256  dxc.tar.gz" | sha256sum -c
+          mkdir -p .tools/dxc && tar -xzf dxc.tar.gz -C .tools/dxc && rm dxc.tar.gz
+      - name: Portable code and its tests
+        run: |
+          cmake -S port -B build/port-linux -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo -DFETCHCONTENT_BASE_DIR="$PWD/build/_deps" -DCMAKE_C_COMPILER=clang-22 -DCMAKE_CXX_COMPILER=clang++-22
+          cmake --build build/port-linux
+          SDL_VIDEODRIVER=dummy SDL_AUDIODRIVER=dummy ctest --test-dir build/port-linux --output-on-failure -R "okcore_tests|sdl_input_tests|native_launcher_tests"
+      - name: Shaders
+        run: python3 -I tools/linux_inputs.py --shaders
+      - name: Compile the whole game
+        run: python3 -I tools/linuxgame.py --compile-only
+
+  windows:
+    name: Windows (kernel, viewer, tests)
+    runs-on: windows-2022
+    timeout-minutes: 60
+    env:
+      OPENKAMI_VCVARS: C:\Program Files\Microsoft Visual Studio\2022\Enterprise\VC\Auxiliary\Build\vcvarsall.bat
+      DXC_URL: https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.9.2607/dxc_2026_07_29.zip
+      DXC_SHA256: a1dfb116ba3eeae6a1582291b53a8e7bf65ad760676bd3194685c8f7367cd241
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the shader compiler
+        shell: pwsh
+        run: |
+          Invoke-WebRequest $env:DXC_URL -OutFile dxc.zip
+          if ((Get-FileHash dxc.zip -Algorithm SHA256).Hash -ne $env:DXC_SHA256) { throw "dxc.zip: wrong checksum" }
+          Expand-Archive dxc.zip .tools\dxc
+          Remove-Item dxc.zip
+      - name: Build
+        shell: cmd
+        working-directory: port
+        run: |
+          call ..\tools\msvc143.cmd cmake --preset default -DCMAKE_MSVC_DEBUG_INFORMATION_FORMAT=Embedded -DCMAKE_POLICY_DEFAULT_CMP0141=NEW || exit /b 1
+          call ..\tools\msvc143.cmd cmake --build --preset default || exit /b 1
+      - name: Tests that need no game files
+        shell: cmd
+        working-directory: port
+        run: call ..\tools\msvc143.cmd ctest --preset default -R okcore_tests
