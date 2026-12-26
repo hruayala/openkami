@@ -6,6 +6,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
+#include "openkami/LayoutDraw.h"
 #include "openkami/Settings.h"
 
 namespace openkami {
@@ -28,7 +29,13 @@ enum OptionMsgId : uint16_t {
     kMsgTrophyPage = 0xF02E,
     kMsgBlank = 0xF02F,         // "": an item the layout must not draw itself (we draw a copy)
     kMsgTrophyClose = 0xF030,   // the trophy view's exit button
-    kMsgEnd = 0xF031,
+    kMsgCheatsTitle = 0xF031,   // the Cheats page (Cheats.h): title, the message when the first switch goes on,
+    kMsgInfoCheats = 0xF032,
+    kMsgAskPurse = 0xF033,      // the actions' questions, in the order of CheatAction,
+    kMsgAskPouch = 0xF034,
+    kMsgAskPraise = 0xF035,
+    kMsgCheatNote0 = 0xF036,    // the note lines under the rows (0..2)
+    kMsgEnd = 0xF039,
 };
 
 // The OpenKami page behaves as the game's Display page (cOptionScreenSettingPC, settings-menu.md 8.1): a list of
@@ -36,9 +43,10 @@ enum OptionMsgId : uint16_t {
 // message window after saving when a change does not take effect at once (state info, like the Display page's
 // "saved" window). Values are a draft: Yes in the Save dialog commits them, No drops them.
 enum PageState { kStateList = 0, kStateDialog = 1, kStateInfo = 2 };
-enum PageDialog { kDialogNone = 0, kDialogDefault = 1, kDialogSave = 2 };
+enum PageDialog { kDialogNone = 0, kDialogDefault = 1, kDialogSave = 2, kDialogAction = 3 };
 // Row kinds: toggle (two values), choice (n values, Left/Right cycle), action (Decide opens a Yes/No dialog with the
-// row's own message and runs on Yes; no row uses it yet), launch (Decide opens a view of its own: Trophies).
+// row's own message, starting on No, and runs on Yes: the Cheats page's actions), launch (Decide opens a view of its
+// own: Trophies, Cheats).
 enum RowKind { kRowToggle = 0, kRowChoice = 1, kRowAction = 2, kRowLaunch = 3 };
 
 // One frame's input, as the original reads it: Decide / Cancel / Left / Right edges (DAT_180b6ad20), Up / Down /
@@ -57,6 +65,7 @@ struct PageEvent {
     bool arrowRight;
     bool leave;
     bool launch;
+    int launchItem;    // the launch row's PageItem
 };
 
 // The page's settings (what a row shows); the row set decides which are rows and in which order.
@@ -66,22 +75,31 @@ enum PageItem {
     kItemRenderer = 2,
     kItemSkipIntro = 3,    // toggle (QuickOptions.h)
     kItemTrophies = 4,     // launch row: the trophy page (bar and label only, as a root launcher)
-    kItemNone = 5,         // no row (an index past the last row)
+    kItemCheats = 5,       // launch row: the Cheats page
+    kItemCheatBrush = 6,   // the Cheats page's switches ...
+    kItemCheatInk = 7,
+    kItemCheatNoDamage = 8,
+    kItemCheatStrong = 9,
+    kItemCheatPurse = 10,  // ... and actions
+    kItemCheatPouch = 11,
+    kItemCheatPraise = 12,
+    kItemNone = 13,        // no row (an index past the last row)
 };
-// Row sets (SettingsPage.cpp kRowTables): Windows Frame Rate, Pause in Background, Renderer, Skip Intro, Trophies;
-// Linux the same without Renderer (one backend, Vulkan; Settings.h kPlatformHasRenderer).
-enum PageRowSet { kRowSetWindows = 0, kRowSetLinux = 1 };
+// Row sets (SettingsPage.cpp kRowTables): Windows Frame Rate, Pause in Background, Renderer, Skip Intro, Trophies,
+// Cheats; Linux the same without Renderer (one backend, Vulkan; Settings.h kPlatformHasRenderer). kRowSetCheats: the
+// Cheats page, a view of its own opened from its row, the same on both.
+enum PageRowSet { kRowSetWindows = 0, kRowSetLinux = 1, kRowSetCheats = 2 };
 constexpr PageRowSet kPlatformRowSet = kPlatformHasRenderer ? kRowSetWindows : kRowSetLinux;
 
 // Pure testable model of the OpenKami settings page (no game pointers). Rows are the visible rows 0..RowCount()-1,
 // then the button row (ButtonsRow()); Item(row) is the setting a row shows.
 class SettingsPageModel {
 public:
-    static constexpr int kMaxRows = 5;         // the largest row set
+    static constexpr int kMaxRows = 7;         // the largest row set
     static constexpr int kSlots = 5;           // rows on screen (the Display page layout's five; the window scrolls
-                                               // when RowCount() > kSlots; at 4 or 5 rows it never does, no cue shows;
-                                               // with 4 the last slot stays empty, hidden as the Display page hides
-                                               // its unused rows)
+                                               // when RowCount() > SlotCount(): 6 rows on Windows, 5 on Linux)
+    static constexpr int kCheatSlots = 4;      // the Cheats page's: its notes take the last slot's place, whose items
+                                               // are hidden as the Display page hides its unused rows
     static constexpr int kBtnDefault = 0;
     static constexpr int kBtnOk = 1;
     static constexpr int kMaxInfo = 2;
@@ -90,12 +108,13 @@ public:
     // rowSet: the platform's (the game); the unit tests build both.
     constexpr explicit SettingsPageModel(PageRowSet rowSet = kPlatformRowSet)
         : m_rowSet(rowSet), m_row(0), m_button(kBtnOk), m_top(0), m_inTitle(false), m_state(kStateList),
-          m_dialog(kDialogNone), m_yes(true), m_snapshot(), m_draft(), m_info(), m_infoCount(0), m_infoPos(0)
+          m_dialog(kDialogNone), m_yes(true), m_snapshot(), m_draft(), m_info(), m_infoCount(0), m_infoPos(0), m_action(0)
     {
     }
 
     PageRowSet RowSet() const { return m_rowSet; }
     int RowCount() const;
+    int SlotCount() const { return m_rowSet == kRowSetCheats ? kCheatSlots : kSlots; }
     int ButtonsRow() const { return RowCount(); }
     PageItem Item(int row) const;    // kItemNone: not a row
     int RowOf(PageItem item) const;  // -1: not in this row set
@@ -114,7 +133,7 @@ public:
     int RowAtSlot(int slot) const;   // -1: empty slot
     int SlotOfRow(int row) const;    // -1: not on screen
     bool HiddenAbove() const { return m_top > 0; }                    // the scroll cues
-    bool HiddenBelow() const { return m_top + kSlots < RowCount(); }
+    bool HiddenBelow() const { return m_top + SlotCount() < RowCount(); }
 
     RowKind Kind(int row) const;
     bool IsRowLocked(int row) const;
@@ -123,6 +142,11 @@ public:
     const char* RowLabel(int row) const;
     const char* RowValue(int row) const;
     const SettingsData& Draft() const { return m_draft; }
+    uint16_t ActionMsg() const;                // the action dialog's question
+    const char* NoteLine(int line) const;      // the Cheats page's notes (kNoteLines) for the row under the cursor
+    static constexpr int kNoteLines = 3;
+    // Back from the Cheats page: what it saved is this page's state too (its own changes in the rows are kept).
+    void TakeSavedCheats();
 
 private:
     PageEvent ListInput(const PageInput& in);
@@ -146,7 +170,12 @@ private:
     uint16_t m_info[kMaxInfo];
     int m_infoCount;
     int m_infoPos;
+    int m_action;              // the action the dialog asks about (CheatAction)
 };
+
+// Where the Cheats page's note lines go: rows is the last row as drawn (bar and value plate), bottom the buttons' upper
+// edge. The first fifth of the gap is the scroll cue's. False when there is no room.
+bool NoteBoxes(const LRect& rows, float bottom, LRect out[SettingsPageModel::kNoteLines]);
 
 // Pure runtime ASCII -> Okami glyph encoder (tables 1..5 from PTR_DAT_18079bef8, 0 = space, 0x8000 = terminator).
 typedef const uint16_t* (*GlyphTableLookupFn)(int tableIndex, void* user);

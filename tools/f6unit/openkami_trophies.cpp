@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Unit tests for OpenKami trophies (include/openkami/Trophies.h): trophies.txt lines, dates, state, toast queue,
 // the test trigger's list, the list page model, our text table (no game data).
-// F6UNIT_LINK: src/main/openkami/Trophies.cpp src/main/openkami/TrophyText.cpp src/main/openkami/Settings.cpp src/main/openkami/SettingsPage.cpp src/main/openkami/TrophyPage.cpp src/main/openkami/LayoutDraw.cpp
+// F6UNIT_LINK: src/main/openkami/Trophies.cpp src/main/openkami/TrophyText.cpp src/main/openkami/Settings.cpp src/main/openkami/Cheats.cpp src/main/openkami/SettingsPage.cpp src/main/openkami/TrophyPage.cpp src/main/openkami/LayoutDraw.cpp
 #include "openkami/SettingsPage.h"
 #include "openkami/LayoutDraw.h"
 #include "openkami/Trophies.h"
