@@ -48,6 +48,7 @@ write only to `build/` unless their description says otherwise.
 | `decompscan.py` | Finds two known mistakes in code translated from Ghidra: split stack arrays and wrongly forwarded calls. |
 | `f6playcheck.py` | Checks that the 60 Hz fixes are really in the `main.dll` you play. |
 | `int3check.py` | Checks that no code in the linked `main.dll` can jump into removed code. |
+| `leftover_code.py` | Checks that no function of the game is taken from your own `main.dll`: every one has source code. |
 | `superseded_check.py` | Checks that functions marked `SUPERSEDED` (known to be wrong) are never used in a build. |
 | `binary_audit.py` | Counts how many functions and bytes of the built programs still come from the original files. |
 | `leak_audit.py` | Looks at every byte of a release file that could be the original's and fails if one is. `release.py` runs it. |
@@ -198,6 +199,7 @@ You rarely run these yourself. "How the play `main.dll` is linked" in [docs/BUIL
 | `unused_runtime.txt` | Parts of Microsoft's runtime in `main.dll` that nothing uses. The link leaves them out. |
 | `symbols_main.csv` | Names for addresses in `main.dll`. |
 | `main_functions.csv` | Start and size of every function of `main.dll` (addresses only). |
+| `pointer_functions.csv` | Signatures of the functions that the game reaches only through tables of pointers, for `tools/difftest.py`. |
 | `main_names.csv` | Addresses of the C runtime and library functions that our code calls. |
 | `clang_aliases.txt` | Functions that clang merges and that need an extra name. |
 | `clang_noinline.txt` | Sources that clang must compile without inlining. |

@@ -2,7 +2,7 @@
 """Prove that a release file holds no byte of the original main.dll, by looking at every byte that could be one.
 
 tools/main_patch.py and tools/linux_patch.py zero the ranges in their table. This test looks for what the table misses.
-It walks through every part of the original that the program keeps (CRI's library, small functions, tables, text), in the
+It walks through every part of the original that the program keeps (CRI's library, runtime functions, tables, text), in the
 finished file, and asks for each byte that is not zero why it is there. Accepted are only
 
   - address fields: numbers that the linker works out for our own layout, different from the original's number;

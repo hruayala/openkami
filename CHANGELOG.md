@@ -18,6 +18,8 @@ Changes that players, builders or contributors notice. The format follows
   needs (`src/main/system/Runtime.cpp`, `RuntimeStart.cpp`, `RuntimeStatics.cpp`), 7 small functions now come from your own
   copy of the game, and 177 functions that nothing uses are left out. 4 more were functions of the game and now have
   readable source code. The downloads therefore no longer contain a translation of the runtime either.
+- The last 253 small functions of the game that still came from your own copy now have source code (#12). What is
+  still taken from your `main.dll`: tables, text, CRI's library and a few functions of Microsoft's runtime.
 - A build needs one step less: `tools/gen_library_code.py` is gone, and nothing has to be copied from `src/main` to the
   Linux machine. `tools/retired.py` removes what older builds left behind.
 - Linux: no part of the program in memory is writable and executable at the same time any more.

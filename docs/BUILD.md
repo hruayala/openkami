@@ -189,9 +189,9 @@ python -I tools/bufcheck.py
 ### How the play `main.dll` is linked
 
 The comparison build only checks code. The `main.dll` you play is linked from OpenKami's own objects plus the parts of
-your original `main.dll` that have no replacement: data tables and text of the game, about 250 very small functions, CRI's
-audio and video library (code and data), and the parts of Microsoft's C++ runtime that OpenKami has no code of its own
-for (`src/main/system/Runtime*.cpp` holds the rest). `tools/check.py` does this in steps:
+your original `main.dll` that have no replacement: data tables and text of the game, CRI's audio and video
+library (code and data), and the parts of Microsoft's C++ runtime that OpenKami has no code of its own for
+(`src/main/system/Runtime*.cpp` holds the rest). `tools/check.py` does this in steps:
 
 1. `tools/s3rvas.py` and `tools/s3fields.py` list every place in the original that depends on an address (jump tables,
    exception tables, type information, calls). Those places become relocations, so that the parts can move.
