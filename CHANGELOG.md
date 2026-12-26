@@ -16,6 +16,8 @@ Changes that players, builders or contributors notice. The format follows
 - The Linux package builds on a Linux PC alone. `tools/linux_inputs.py` makes the files that had to be copied from Windows.
 - The play build no longer needs the objects of the old compiler (Visual C++ 2015); `config/link_names.json` replaces them.
   `tools/check.py --play` builds and checks only the `main.dll` you play.
+- FXAA (`PPAAMode=1` in `okami_cnf.ini`) uses OpenKami's own edge smoothing. The translation of the original's FXAA shaders
+  is gone.
 - The build no longer translates CRI's audio and video library. `main.dll` uses the library's original code, which comes
   from your own copy of the game. The downloads therefore no longer contain a translation of it.
 - The build no longer translates Microsoft's C++ runtime inside `main.dll`. OpenKami has its own code for the parts it

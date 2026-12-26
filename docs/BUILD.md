@@ -270,7 +270,7 @@ cd port
 cd ..
 ```
 
-Suites verified (`8/8`): `okcore_tests`, `okview_headless`, `gxcheck` (83 HLSL shader pairs vs reference DXBC on WARP),
+Suites verified (`8/8`): `okcore_tests`, `okview_headless`, `gxcheck` (81 HLSL shader pairs vs reference DXBC on WARP, and the edge smoothing measured),
 `gpu11check` (86 shader tags, 176 vtable slots, deferred contexts, swap chain, threaded uploads),
 `kernelcheck_reference`, `kernelcheck` (D3D12 6-frame render match), `kernelcheck_vulkan` (Vulkan 6-frame render match),
 and `kernelcheck_win32`.

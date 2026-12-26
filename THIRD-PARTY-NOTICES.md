@@ -67,14 +67,6 @@ The following third-party open-source components are used at runtime or build ti
 - **Project:** <https://github.com/microsoft/DirectXTK>
 - **Copyright:** (c) Microsoft Corporation.
 
-### FXAA 2 (Timothy Lottes, NVIDIA Corporation)
-- **Where:** `VS_FXAA2` and `PS_FXAA2` in `port/shaders/gx/gx_scaler.hlsl`, reconstructed from the compiled shaders of
-  the original game.
-- **Credit:** the FXAA algorithm is by Timothy Lottes and was published by NVIDIA Corporation
-  (white paper: <https://developer.download.nvidia.com/assets/gamedev/files/sdk/11/FXAA_WhitePaper.pdf>).
-- **License:** NVIDIA's license text for FXAA is not reproduced in this repository, because no copy of it was available
-  to check. Anyone relying on that license should read NVIDIA's own terms.
-
 ### CBlowFish (Jim Conger)
 - **Where:** `include/game/flowerCipher.h`, `src/main/system/flowerCipher.cpp`: the Blowfish routines used to read the
   game's encrypted files, after Jim Conger's public-domain `CBlowFish` class, as the headers state.

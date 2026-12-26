@@ -755,7 +755,7 @@ void setViewport(Rig& rig, float x, float y, float w, float h)
 }
 
 // The Scaler's filters on a 32x32 source with hard edges, one per 32x32 quadrant: copy (VS_Standard + PS_Standard),
-// vertical Lanczos3 (VS_Stretch), FXAA2, SSAA4 box filter. Point sampling (filtering precision is the hardware's, not
+// vertical and horizontal Lanczos3 (VS_Stretch), SSAA4 box filter. Point sampling (filtering precision is the hardware's, not
 // the layer's; the kernel's own sampler choice is the Scaler's business).
 bool scalerFilters(Rig& rig)
 {
@@ -787,7 +787,7 @@ bool scalerFilters(Rig& rig)
     const char* const pairs[4][2] = {
         {"Scaler_VS_Standard", "Scaler_PS_Standard"},
         {"Scaler_VS_Stretch", "Scaler_PS_Lanczos3_V"},
-        {"Scaler_VS_FXAA2", "Scaler_PS_FXAA2"},
+        {"Scaler_VS_Stretch", "Scaler_PS_Lanczos3_H"},
         {"Scaler_VS_MSAA4_SSAA4", "Scaler_PS_MSAA4_SSAA4"},
     };
     ID3D11RenderTargetView* rtvs[1] = {rig.rtv.get()};

@@ -95,10 +95,10 @@ const PortShader kPorts[] = {
     // Device (gx_device.hlsl): GX layouts and constants.
     GX_VS(VS_Screen, nullptr), GX_PS(PS_Color, 0),
     // Scaler (gx_scaler.hlsl). Sampler counts: highest texture slot read + 1 (PS_Standard_Resolved reads t2).
-    SC_VS(VS_Standard), SC_VS(VS_Stretch), SC_VS(VS_FXAA2), SC_VS(VS_MSAA4_SSAA2), SC_VS(VS_MSAA4_SSAA4),
+    SC_VS(VS_Standard), SC_VS(VS_Stretch), SC_VS(VS_MSAA4_SSAA2), SC_VS(VS_MSAA4_SSAA4),
     SC_VS(VS_ReloadZCull),
     SC_PS(PS_Standard, 1), SC_PS(PS_Depth_DownSample, 1), SC_PS(PS_ReloadZCull, 0), SC_PS(PS_MSAA4_SSAA, 1),
-    SC_PS(PS_Lanczos3_H, 1), SC_PS(PS_Lanczos3_V, 1), SC_PS(PS_FXAA2, 1), SC_PS(PS_Standard_Resolved, 3),
+    SC_PS(PS_Lanczos3_H, 1), SC_PS(PS_Lanczos3_V, 1), SC_PS(PS_EdgeSmooth, 1), SC_PS(PS_Standard_Resolved, 3),
 };
 
 const PortShader kNullPs = {"PS_Null", Stage::Pixel, GX_PORT_BLOBS(PS_Null), 0, &kNone, nullptr, nullptr};
@@ -177,7 +177,7 @@ const OriginalShader kOriginals[] = {
     {"Scaler_VS_Standard", PortKind::Shader, "VS_Standard"},
     {"Scaler_VS_DownSample", PortKind::Shader, "VS_Standard"},
     {"Scaler_VS_Stretch", PortKind::Shader, "VS_Stretch"},
-    {"Scaler_VS_FXAA2", PortKind::Shader, "VS_FXAA2"},
+    {"Scaler_VS_FXAA2", PortKind::Shader, "VS_Standard"},
     {"Scaler_VS_MSAA4_SSAA2", PortKind::Shader, "VS_MSAA4_SSAA2"},
     {"Scaler_VS_MSAA4_SSAA4", PortKind::Shader, "VS_MSAA4_SSAA4"},
     {"Scaler_VS_ReloadZCull", PortKind::Shader, "VS_ReloadZCull"},
@@ -188,7 +188,7 @@ const OriginalShader kOriginals[] = {
     {"Scaler_PS_MSAA4_SSAA4", PortKind::Shader, "PS_MSAA4_SSAA"},
     {"Scaler_PS_Lanczos3_H", PortKind::Shader, "PS_Lanczos3_H"},
     {"Scaler_PS_Lanczos3_V", PortKind::Shader, "PS_Lanczos3_V"},
-    {"Scaler_PS_FXAA2", PortKind::Shader, "PS_FXAA2"},
+    {"Scaler_PS_FXAA2", PortKind::Shader, "PS_EdgeSmooth"},   // our own, not a translation
     {"Scaler_PS_Standard_MS", PortKind::MSResolve, "PS_Standard_Resolved"},
     {"Scaler_PS_Standard_MS2x", PortKind::MSResolve, "PS_Standard_Resolved"},
     {"Scaler_PS_Standard_MS4x", PortKind::MSResolve, "PS_Standard_Resolved"},
