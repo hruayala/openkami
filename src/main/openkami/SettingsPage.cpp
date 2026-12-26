@@ -2,6 +2,7 @@
 // OpenKami in-game Options menu page.
 // OpenKami's own code, no original addresses. Reuses id/idoption_20.idd frames, cursor, font, and sounds.
 #include "openkami/SettingsPage.h"
+#include "openkami/Cheats.h"
 #include "openkami/Trophies.h"
 #include "openkami/LayoutDraw.h"
 
@@ -60,7 +61,7 @@ constexpr uint16_t kSeCancel = 0x85;
 
 PageEvent NoEvent()
 {
-    PageEvent e = { 0, -1, false, false, false };
+    PageEvent e = { 0, -1, false, false, false, kItemNone };
     return e;
 }
 
@@ -73,8 +74,10 @@ PageEvent SeEvent(uint16_t se)
 
 // The row sets (PageRowSet): the settings each platform shows, top to bottom. No Renderer row on Linux: the kernel
 // reads renderer= on Windows only (port/src/gpu11/gpu11.cpp), Linux draws with Vulkan.
-const PageItem kRowsWindows[] = { kItemFps, kItemPause, kItemRenderer, kItemSkipIntro, kItemTrophies };
-const PageItem kRowsLinux[] = { kItemFps, kItemPause, kItemSkipIntro, kItemTrophies };
+const PageItem kRowsWindows[] = { kItemFps, kItemPause, kItemRenderer, kItemSkipIntro, kItemTrophies, kItemCheats };
+const PageItem kRowsLinux[] = { kItemFps, kItemPause, kItemSkipIntro, kItemTrophies, kItemCheats };
+const PageItem kRowsCheats[] = { kItemCheatBrush, kItemCheatInk, kItemCheatNoDamage, kItemCheatStrong,
+                                 kItemCheatPurse, kItemCheatPouch, kItemCheatPraise };
 struct RowTable {
     const PageItem* items;
     int count;
@@ -82,13 +85,38 @@ struct RowTable {
 const RowTable kRowTables[] = {
     { kRowsWindows, (int)(sizeof(kRowsWindows) / sizeof(kRowsWindows[0])) },
     { kRowsLinux, (int)(sizeof(kRowsLinux) / sizeof(kRowsLinux[0])) },
+    { kRowsCheats, (int)(sizeof(kRowsCheats) / sizeof(kRowsCheats[0])) },
 };
 static_assert(sizeof(kRowsWindows) / sizeof(kRowsWindows[0]) <= (size_t)SettingsPageModel::kMaxRows, "row set size");
 static_assert(sizeof(kRowsLinux) / sizeof(kRowsLinux[0]) <= (size_t)SettingsPageModel::kMaxRows, "row set size");
+static_assert(sizeof(kRowsCheats) / sizeof(kRowsCheats[0]) <= (size_t)SettingsPageModel::kMaxRows, "row set size");
 
 const RowTable& Rows(PageRowSet set)
 {
-    return kRowTables[set == kRowSetLinux ? 1 : 0];
+    return kRowTables[set == kRowSetCheats ? 2 : set == kRowSetLinux ? 1 : 0];
+}
+
+// The switch a row of the Cheats page shows; null: not a switch.
+bool SettingsData::*CheatSwitch(PageItem item)
+{
+    switch (item) {
+    case kItemCheatBrush:    return &SettingsData::cheatAllBrush;
+    case kItemCheatInk:      return &SettingsData::cheatInk;
+    case kItemCheatNoDamage: return &SettingsData::cheatNoDamage;
+    case kItemCheatStrong:   return &SettingsData::cheatStrong;
+    default:                 return nullptr;
+    }
+}
+
+// The action a row of the Cheats page runs; -1: none.
+int CheatActionOf(PageItem item)
+{
+    switch (item) {
+    case kItemCheatPurse:  return kCheatPurse;
+    case kItemCheatPouch:  return kCheatPouch;
+    case kItemCheatPraise: return kCheatPraise;
+    default:               return -1;
+    }
 }
 
 } // namespace
@@ -127,14 +155,20 @@ void SettingsPageModel::Open(bool inTitle)
     m_yes = true;
     m_infoCount = 0;
     m_infoPos = 0;
+    m_action = 0;
     GetSettings(&m_snapshot);
     m_draft = m_snapshot;
 }
 
 RowKind SettingsPageModel::Kind(int row) const
 {
+    if (CheatSwitch(Item(row)) != nullptr)
+        return kRowToggle;
+    if (CheatActionOf(Item(row)) >= 0)
+        return kRowAction;
     switch (Item(row)) {
-    case kItemTrophies:  return kRowLaunch;
+    case kItemTrophies:
+    case kItemCheats:    return kRowLaunch;
     case kItemPause:
     case kItemSkipIntro: return kRowToggle;
     default:             return kRowChoice;
@@ -143,6 +177,8 @@ RowKind SettingsPageModel::Kind(int row) const
 
 int SettingsPageModel::ValueCount(int row) const
 {
+    if (CheatSwitch(Item(row)) != nullptr)
+        return 2;
     switch (Item(row)) {
     case kItemFps:       return 2;
     case kItemPause:     return 2;
@@ -154,6 +190,8 @@ int SettingsPageModel::ValueCount(int row) const
 
 int SettingsPageModel::ValueIndex(int row, const SettingsData& d) const
 {
+    if (bool SettingsData::*cheat = CheatSwitch(Item(row)))
+        return d.*cheat ? 1 : 0;
     switch (Item(row)) {
     case kItemFps:       return d.fps == 30 ? 1 : 0;
     case kItemPause:     return d.pauseInBackground ? 1 : 0;
@@ -165,6 +203,10 @@ int SettingsPageModel::ValueIndex(int row, const SettingsData& d) const
 
 void SettingsPageModel::SetValueIndex(int row, int index)
 {
+    if (bool SettingsData::*cheat = CheatSwitch(Item(row))) {
+        m_draft.*cheat = index == 1;
+        return;
+    }
     switch (Item(row)) {
     case kItemFps:       m_draft.fps = index == 1 ? 30 : 60; break;
     case kItemPause:     m_draft.pauseInBackground = index == 1; break;
@@ -205,12 +247,28 @@ const char* SettingsPageModel::RowLabel(int row) const
     case kItemRenderer:  return "Renderer";
     case kItemSkipIntro: return "Skip Intro";
     case kItemTrophies:  return "Trophies";
+    case kItemCheats:    return "Cheats";
+    case kItemCheatBrush:    return "All Brush Techniques";
+    case kItemCheatInk:      return "Unlimited Ink";
+    case kItemCheatNoDamage: return "No Damage";
+    case kItemCheatStrong:   return "Strong Attacks";
+    case kItemCheatPurse:    return "Fill the Purse";
+    case kItemCheatPouch:    return "Fill the Astral Pouch";
+    case kItemCheatPraise:   return "Add 1000 Praise";
     default:             return "";
     }
 }
 
 const char* SettingsPageModel::RowValue(int row) const
 {
+    if (CheatSwitch(Item(row)) != nullptr)
+        return kOffOn[ValueIndex(row, m_draft)];
+    const int action = CheatActionOf(Item(row));
+    if (action >= 0) {
+        static char s_value[kCheatActions][16];
+        CheatActionReady((CheatAction)action, s_value[action], sizeof(s_value[action]));
+        return s_value[action];
+    }
     // An environment variable decides the value: the row is locked (arrows hidden) and says so.
     switch (Item(row)) {
     case kItemFps:
@@ -238,13 +296,51 @@ const char* SettingsPageModel::RowValue(int row) const
 int SettingsPageModel::RowAtSlot(int slot) const
 {
     int row = m_top + slot;
-    return (slot >= 0 && slot < kSlots && row < RowCount()) ? row : -1;
+    return (slot >= 0 && slot < SlotCount() && row < RowCount()) ? row : -1;
 }
 
 int SettingsPageModel::SlotOfRow(int row) const
 {
     int slot = row - m_top;
-    return (row >= 0 && row < RowCount() && slot >= 0 && slot < kSlots) ? slot : -1;
+    return (row >= 0 && row < RowCount() && slot >= 0 && slot < SlotCount()) ? slot : -1;
+}
+
+uint16_t SettingsPageModel::ActionMsg() const
+{
+    return (uint16_t)(kMsgAskPurse + m_action);
+}
+
+const char* SettingsPageModel::NoteLine(int line) const
+{
+    if (m_rowSet != kRowSetCheats || line < 0 || line >= kNoteLines)
+        return "";
+    const bool action = m_row < RowCount() && Kind(m_row) == kRowAction;
+    if (line == 1)
+        return action ? "Changes your save - cannot be undone after saving" : "Trophies are paused while a switch is on";
+    if (line == 2)
+        return action ? "Use a separate save for cheats" : "A story trophy missed meanwhile is lost for this playthrough";
+    switch (Item(m_row)) {
+    case kItemCheatBrush:    return "Draw every technique - paused in lessons and the last chapters";
+    case kItemCheatInk:      return "Drawing uses no ink";
+    case kItemCheatNoDamage: return "Hits and falls take no health";
+    case kItemCheatStrong:   return "Your attacks are ten times as strong";
+    case kItemCheatPurse:    return "Money up to the limit of your purse";
+    case kItemCheatPouch:    return "Food for a full astral pouch";
+    case kItemCheatPraise:   return "Praise to spend on Amaterasu";
+    default:                 return "Use a separate save for cheats";
+    }
+}
+
+void SettingsPageModel::TakeSavedCheats()
+{
+    SettingsData now;
+    GetSettings(&now);
+    for (PageItem item : kRowsCheats) {
+        if (bool SettingsData::*cheat = CheatSwitch(item)) {
+            m_snapshot.*cheat = now.*cheat;
+            m_draft.*cheat = now.*cheat;
+        }
+    }
 }
 
 // KeyAssign's window (0x1801562b0): the rows move through fixed slots, the window follows the cursor.
@@ -254,8 +350,8 @@ void SettingsPageModel::FollowCursor()
         return;
     if (m_row < m_top)
         m_top = m_row;
-    else if (m_row >= m_top + kSlots)
-        m_top = m_row - kSlots + 1;
+    else if (m_row >= m_top + SlotCount())
+        m_top = m_row - SlotCount() + 1;
 }
 
 PageEvent SettingsPageModel::Input(const PageInput& in)
@@ -278,10 +374,23 @@ PageEvent SettingsPageModel::ListInput(const PageInput& in)
         if (in.decide) {
             PageEvent e = NoEvent();
             e.launch = true;
+            e.launchItem = Item(m_row);
             return e;
         }
+    } else if (m_row < rowCount && Kind(m_row) == kRowAction) {
+        // Decide asks first; an action that has nothing to do now (its value says why) gives the cancel sound.
+        if (in.decide) {
+            const int action = CheatActionOf(Item(m_row));
+            if (!CheatActionReady((CheatAction)action, nullptr, 0))
+                return SeEvent(kSeCancel);
+            m_action = action;
+            m_state = kStateDialog;
+            m_dialog = kDialogAction;
+            m_yes = false;               // starts on No
+            return SeEvent(kSeDecide);
+        }
     } else if (m_row < rowCount) {
-        if ((in.left || in.right) && !IsRowLocked(m_row) && Kind(m_row) != kRowAction && ValueCount(m_row) > 0) {
+        if ((in.left || in.right) && !IsRowLocked(m_row) && ValueCount(m_row) > 0) {
             int n = ValueCount(m_row);
             int i = ValueIndex(m_row, m_draft);
             SetValueIndex(m_row, in.left ? (i + n - 1) % n : (i + 1) % n);
@@ -341,6 +450,13 @@ PageEvent SettingsPageModel::DialogInput(const PageInput& in)
     }
     if (in.decide) {
         e.se = kSeDecide;
+        if (m_dialog == kDialogAction) {
+            if (m_yes && !RunCheatAction((CheatAction)m_action))
+                e.se = kSeCancel;
+            m_state = kStateList;
+            m_dialog = kDialogNone;
+            return e;
+        }
         if (m_dialog == kDialogDefault) {
             if (m_yes) {
                 SettingsData def;
@@ -367,10 +483,12 @@ PageEvent SettingsPageModel::DialogInput(const PageInput& in)
         }
         m_infoCount = 0;
         m_infoPos = 0;
-        if (!m_inTitle && HasPendingFps())
+        if (RowOf(kItemFps) >= 0 && !m_inTitle && HasPendingFps())
             m_info[m_infoCount++] = kMsgInfoFps;
         if (RowOf(kItemRenderer) >= 0 && m_draft.renderer != m_snapshot.renderer)
             m_info[m_infoCount++] = kMsgInfoRenderer;
+        if (m_rowSet == kRowSetCheats && AnyCheatOn(m_draft) && !AnyCheatOn(m_snapshot))
+            m_info[m_infoCount++] = kMsgInfoCheats;
         m_snapshot = m_draft;
         if (m_infoCount == 0) {
             e.leave = true;
@@ -396,6 +514,18 @@ PageEvent SettingsPageModel::InfoInput(const PageInput& in)
     if (++m_infoPos >= m_infoCount)
         e.leave = true;
     return e;
+}
+
+bool NoteBoxes(const LRect& rows, float bottom, LRect out[SettingsPageModel::kNoteLines])
+{
+    const float gap = bottom - rows.y1;
+    if (!(gap > 1.0f) || !(rows.W() > 1.0f))
+        return false;
+    const float top = rows.y1 + 0.2f * gap;
+    const float line = (bottom - 0.04f * gap - top) / (float)SettingsPageModel::kNoteLines;
+    for (int i = 0; i < SettingsPageModel::kNoteLines; ++i)
+        out[i] = { rows.x0, top + line * (float)i, rows.x1, top + line * (float)(i + 1) };
+    return true;
 }
 
 // ---- Runtime ASCII -> glyph encoder ----------------------------------------------------------------------------
@@ -477,7 +607,11 @@ uint16_t LastPlainGlyph(const uint16_t* msg, size_t maxWords)
 
 namespace {
 
-SettingsPageModel g_model;
+SettingsPageModel g_mainModel;                  // the OpenKami page
+SettingsPageModel g_cheatsModel(kRowSetCheats);  // the Cheats page, shown in its place
+bool g_cheatsView = false;
+
+SettingsPageModel& Model() { return g_cheatsView ? g_cheatsModel : g_mainModel; }
 
 const uint16_t* GameGlyphTableLookup(int tableIndex, void*)
 {
@@ -503,10 +637,10 @@ const char* ResolveMsgAscii(uint16_t msgId)
 {
     if (msgId >= kMsgSlotLabel0 && msgId < kMsgSlotLabel0 + 2 * SettingsPageModel::kSlots) {
         int k = msgId - kMsgSlotLabel0;
-        int row = g_model.RowAtSlot(k / 2);
+        int row = Model().RowAtSlot(k / 2);
         if (row < 0)
             return "";
-        return (k & 1) ? g_model.RowValue(row) : g_model.RowLabel(row);
+        return (k & 1) ? Model().RowValue(row) : Model().RowLabel(row);
     }
     if (msgId >= kMsgTrophyTitle && msgId <= kMsgTrophyDesc) {
         const char* t = TrophyViewMsgAscii(msgId);
@@ -522,9 +656,18 @@ const char* ResolveMsgAscii(uint16_t msgId)
         return "";
     if (msgId == kMsgTrophyClose)
         return "Close Trophies";
+    if (msgId >= kMsgCheatNote0 && msgId < kMsgCheatNote0 + SettingsPageModel::kNoteLines)
+        return Model().NoteLine(msgId - kMsgCheatNote0);
     switch (msgId) {
     case kMsgInfoFps:      return "The frame rate changes at the next area";
     case kMsgInfoRenderer: return "The renderer changes at the next start";
+    case kMsgCheatsTitle:  return "Cheats";
+    case kMsgInfoCheats:
+        return "Trophies are paused while a switch is on\nA story trophy missed meanwhile is lost\nfor this playthrough\n"
+               "Use a separate save for cheats";
+    case kMsgAskPurse:     return "Fill the purse?\nThis changes your save and\ncannot be undone after saving";
+    case kMsgAskPouch:     return "Fill the astral pouch?\nThis changes your save and\ncannot be undone after saving";
+    case kMsgAskPraise:    return "Add 1000 praise?\nThis changes your save and\ncannot be undone after saving";
     default:               return "OpenKami";
     }
 }
@@ -584,12 +727,14 @@ private:
     void OpenLayout();
     void RebuildLayout();
     void DrawScrollCues();
+    void DrawCheatNotes();
 };
 
 void OpenKamiSettingsPage::open()
 {
     bool inTitle = (((*(u32*)ext::DAT_180b6b2ac) >> 14) & 1) != 0;
-    g_model.Open(inTitle);
+    g_cheatsView = false;
+    g_mainModel.Open(inTitle);
     m_trophyView = false;
     ((void(*)(void*))ext::FUN_1801b5360)(m_layout);
     void* sharedIdd = *(void**)((u8*)m_parent + 0xA70);
@@ -621,24 +766,25 @@ void OpenKamiSettingsPage::OpenLayout()
     // A launch row (Trophies) is drawn as the root list draws its launchers (Sound .. Controls): the bar and its
     // label only, no value plate, no value, no arrows.
     for (int s = 0; s < SettingsPageModel::kSlots; ++s) {
-        int row = g_model.RowAtSlot(s);
+        int row = Model().RowAtSlot(s);
         bool used = row >= 0;
-        bool valued = used && g_model.Kind(row) != kRowLaunch;
+        bool valued = used && Model().Kind(row) != kRowLaunch;
+        bool arrows = valued && Model().Kind(row) != kRowAction;
         Show((u8)(0x60 + s), used);
         Show((u8)(0x90 + s), valued);
-        Show((u8)(0x40 + 2 * s), valued);
-        Show((u8)(0x41 + 2 * s), valued);
+        Show((u8)(0x40 + 2 * s), arrows);
+        Show((u8)(0x41 + 2 * s), arrows);
         Show((u8)(0x16 + 2 * s), used);
         Show((u8)(0x17 + 2 * s), valued);
     }
     Show(0x32, true);
     Show(0x33, true);
 
-    Text(0x15, kMsgOpenKamiTitle);
+    Text(0x15, g_cheatsView ? kMsgCheatsTitle : kMsgOpenKamiTitle);
     Text(0x22, 0x291);   // Default
     Text(0x23, 0x292);   // OK
     for (int s = 0; s < SettingsPageModel::kSlots; ++s) {
-        if (g_model.RowAtSlot(s) >= 0)
+        if (Model().RowAtSlot(s) >= 0)
             Text((u32)(0x16 + 2 * s), (u16)(kMsgSlotLabel0 + 2 * s));
     }
 
@@ -649,13 +795,13 @@ void OpenKamiSettingsPage::OpenLayout()
 // 0x18015ba80 (message window: no Yes/No, the text drawn by FUN_180408250 every frame).
 void OpenKamiSettingsPage::SyncDialog()
 {
-    int state = g_model.State();
-    int dialog = g_model.Dialog();
+    int state = Model().State();
+    int dialog = Model().Dialog();
     if (state == m_shownState && dialog == m_shownDialog)
         return;
     if (state == kStateDialog) {
         Show(0x28, true);
-        Text(0x24, dialog == kDialogDefault ? 0x2a1 : 0x2a2);   // Restore defaults? / Save changes?
+        Text(0x24, dialog == kDialogAction ? Model().ActionMsg() : (u16)(dialog == kDialogDefault ? 0x2a1 : 0x2a2));   // Restore defaults? / Save changes?
         Show(0x25, false);
         Text(0x26, 0x294);   // Yes
         Text(0x27, 0x295);   // No
@@ -706,11 +852,18 @@ void OpenKamiSettingsPage::proc()
         updateDisp();
         return;
     }
-    PageEvent ev = g_model.Input(in);
+    PageEvent ev = Model().Input(in);
     if (UiSelfTestTakeLaunch())
         ev.launch = true;   // OPENKAMI_UI_SELFTEST=book: Trophies, as Decide on its row
     if (ev.launch) {
         PlaySe(kSeDecide);   // as the root list's entries play on Decide (0x84, cOption row handlers)
+        if (ev.launchItem == kItemCheats) {
+            g_cheatsModel.Open(g_mainModel.InTitle());
+            g_cheatsView = true;
+            RebuildLayout();
+            OpenLayout();
+            return;
+        }
         m_trophyView = true;
         RebuildLayout();
         TrophyViewOpen(this, m_layout);
@@ -720,13 +873,21 @@ void OpenKamiSettingsPage::proc()
         PlaySe(ev.se);
     if (ev.arrowSlot >= 0)
         ((void(*)(void*, u8, u8))ext::FUN_1801b3170)(m_layout, (u8)(0x40 + 2 * ev.arrowSlot + (ev.arrowRight ? 1 : 0)), 0x4c);
+    if (ev.leave && g_cheatsView) {
+        // Back to the OpenKami page, its cursor on Cheats and its own changes kept.
+        g_cheatsView = false;
+        g_mainModel.TakeSavedCheats();
+        RebuildLayout();
+        OpenLayout();
+        return;
+    }
     if (ev.leave) {
         // The Display page's state 6 (0x18015ba20): back to the root list.
         ((void(*)(void*, int))ext::FUN_18014a690)(m_parent, 0);
     }
     SyncDialog();
-    if (g_model.State() == kStateInfo && g_model.InfoMsg() != 0)
-        ((void(*)(void*, u16, u16))ext::FUN_180408250)(this, 0x24, g_model.InfoMsg());
+    if (Model().State() == kStateInfo && Model().InfoMsg() != 0)
+        ((void(*)(void*, u16, u16))ext::FUN_180408250)(this, 0x24, Model().InfoMsg());
 
     updateDisp();
 }
@@ -754,14 +915,14 @@ void OpenKamiSettingsPage::updateDisp()
     }
     u8* layout = m_layout;
     for (int s = 0; s < SettingsPageModel::kSlots; ++s) {
-        int row = g_model.RowAtSlot(s);
+        int row = Model().RowAtSlot(s);
         if (row < 0)
             continue;
         Text((u32)(0x16 + 2 * s), (u16)(kMsgSlotLabel0 + 2 * s));
         Text((u32)(0x17 + 2 * s), (u16)(kMsgSlotValue0 + 2 * s));
         // A row an environment variable decides has no arrows; a launch row has none and no value plate either.
-        bool launch = g_model.Kind(row) == kRowLaunch;
-        bool arrows = !launch && !g_model.IsRowLocked(row);
+        bool launch = Model().Kind(row) == kRowLaunch;
+        bool arrows = !launch && Model().Kind(row) != kRowAction && !Model().IsRowLocked(row);
         Show((u8)(0x90 + s), !launch);
         Show((u8)(0x17 + 2 * s), !launch);
         Show((u8)(0x40 + 2 * s), arrows);
@@ -775,10 +936,10 @@ void OpenKamiSettingsPage::updateDisp()
     u32 fc = *(u32*)ext::DAT_180b6ac20;
     float pulse = sinf((float)((fc * 10u) % 360u) * 0.017453292f) * 0.01f + 1.01f;
 
-    int row = g_model.CursorRow();
-    bool onButtons = row == g_model.ButtonsRow();
-    bool onDefault = g_model.CursorButton() == SettingsPageModel::kBtnDefault;
-    int slot = g_model.SlotOfRow(row);
+    int row = Model().CursorRow();
+    bool onButtons = row == Model().ButtonsRow();
+    bool onDefault = Model().CursorButton() == SettingsPageModel::kBtnDefault;
+    int slot = Model().SlotOfRow(row);
     u8 pulseId = onButtons ? (onDefault ? 0x32 : 0x33) : (u8)(0x60 + (slot < 0 ? 0 : slot));
     ((void(*)(void*, u8, float, float))ext::FUN_1801b6f20)(layout, pulseId, pulse, pulse);
 
@@ -786,13 +947,13 @@ void OpenKamiSettingsPage::updateDisp()
     Show(4, true);
     Anim(4, onButtons ? (onDefault ? 0x0d : 0x0e) : (u8)(5 + (slot < 0 ? 0 : slot)));
     // Yes/No cursor (item 0) as 0x18015a4a0: anim 2 on Yes, 3 on No.
-    if (g_model.State() == kStateDialog)
-        Anim(0, g_model.YesSelected() ? 2 : 3);
+    if (Model().State() == kStateDialog)
+        Anim(0, Model().YesSelected() ? 2 : 3);
 
     // Footer guide on the button row; its two prompts dimmed (alpha 0x40) on OK in the list, else 0x80.
     if (onButtons) {
         Show(0x50, true);
-        u32 alpha = (!onDefault && g_model.State() == kStateList) ? 0x40000000u : 0x80000000u;
+        u32 alpha = (!onDefault && Model().State() == kStateList) ? 0x40000000u : 0x80000000u;
         for (u8 id = 0x54; id <= 0x56; id += 2) {
             u8* item = (u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(layout, id);
             if (item != nullptr)
@@ -804,9 +965,9 @@ void OpenKamiSettingsPage::updateDisp()
 
     // Modified rows: bar colour 0x52, else 0x51.
     for (int s = 0; s < SettingsPageModel::kSlots; ++s) {
-        int r = g_model.RowAtSlot(s);
+        int r = Model().RowAtSlot(s);
         if (r >= 0)
-            ((void(*)(void*, u8, u8))ext::FUN_1801b3650)(layout, (u8)(0x60 + s), g_model.IsRowModified(r) ? 0x52 : 0x51);
+            ((void(*)(void*, u8, u8))ext::FUN_1801b3650)(layout, (u8)(0x60 + s), Model().IsRowModified(r) ? 0x52 : 0x51);
     }
 }
 
@@ -815,8 +976,11 @@ void OpenKamiSettingsPage::refresh()
     ((void(*)(void*))ext::FUN_180408a30)(this);   // update and draw the layout
     if (m_trophyView)
         TrophyViewDraw(this, m_layout);              // the trophy book: copies of the layout's items on top
-    else
+    else {
         DrawScrollCues();
+        if (g_cheatsView)
+            DrawCheatNotes();
+    }
 }
 
 // More rows than slots (settings-menu.md 8.2 "Growth"): a cue marks the hidden rows, as the root list's. The Display
@@ -838,16 +1002,16 @@ void LogCue(const char* text)
 
 void OpenKamiSettingsPage::DrawScrollCues()
 {
-    bool up = g_model.HiddenAbove();
-    bool down = g_model.HiddenBelow();
-    if ((!up && !down) || g_model.State() != kStateList) {
+    bool up = Model().HiddenAbove();
+    bool down = Model().HiddenBelow();
+    if ((!up && !down) || Model().State() != kStateList) {
         LogCue(!up && !down ? "none (no hidden rows)" : "none (not the list state)");
         return;
     }
     u8* layout = m_layout;
     const u8* arrow = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(layout, 0x41);
     const u8* top = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(layout, 0x90);
-    const u8* bottom = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(layout, (u32)(0x90 + SettingsPageModel::kSlots - 1));
+    const u8* bottom = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(layout, (u32)(0x90 + Model().SlotCount() - 1));
     const u8* label = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(layout, 0x16);
     LRect a, t, b;
     if (arrow == nullptr || top == nullptr || bottom == nullptr || label == nullptr) {
@@ -899,8 +1063,39 @@ void OpenKamiSettingsPage::DrawScrollCues()
              "up %d rect %.1f,%.1f..%.1f,%.1f | down %d rect %.1f,%.1f..%.1f,%.1f | colour %08x (arrow %08x) | key %d/%d"
              " (arrow's %d/%d) | layout space 512 wide, top %d", up ? 1 : 0, ru.x0, ru.y0, ru.x1, ru.y1, down ? 1 : 0,
              rd.x0, rd.y0, rd.x1, rd.y1, colour, *(const uint32_t*)(arrow + 0x50), keyList, keyPriority, arrow[0x80],
-             *(const s16*)(arrow + 0x7a), g_model.Top());
+             *(const s16*)(arrow + 0x7a), Model().Top());
     LogCue(m);
+}
+
+// The Cheats page's notes: three lines in the place of the last slot, between the rows (and the cue under them) and the
+// buttons, over the width of a row. Each line is the row label's text, only as large as it fits.
+void OpenKamiSettingsPage::DrawCheatNotes()
+{
+    if (g_cheatsModel.State() != kStateList)
+        return;
+    const int last = g_cheatsModel.SlotCount() - 1;
+    const u8* bar = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, (u32)(0x60 + last));
+    const u8* plate = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, (u32)(0x90 + last));
+    const u8* button = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, 0x32);
+    const u8* label = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, 0x16);
+    LRect b, p, d;
+    if (bar == nullptr || plate == nullptr || button == nullptr || label == nullptr || !ItemDrawnRect(bar, &b) ||
+        !ItemDrawnRect(plate, &p) || !ItemDrawnRect(button, &d))
+        return;
+    const LRect rows = { b.x0, b.y0, p.x1 > b.x1 ? p.x1 : b.x1, p.y1 > b.y1 ? p.y1 : b.y1 };
+    LRect box[SettingsPageModel::kNoteLines];
+    if (!NoteBoxes(rows, d.y0, box))
+        return;
+    LayoutDrawer draw;
+    draw.Begin(m_layout);
+    draw.SetKey(label[0x80], *(const s16*)(label + 0x7a));
+    for (int i = 0; i < SettingsPageModel::kNoteLines; ++i) {
+        float w = 0.0f, h = 0.0f;
+        if (MeasureItemText(label, g_cheatsModel.NoteLine(i), &w, &h))
+            draw.Text(label, (u16)(kMsgCheatNote0 + i), box[i].Cx(), box[i].Cy(),
+                      FitTextScale(w, h, box[i].W(), box[i].H(), 0.8f));
+    }
+    draw.End();
 }
 
 // No global object with a constructor (its vtable pointer would be set by a static initializer, which main.dll never
@@ -1134,13 +1329,14 @@ void PlaySystemSe(uint32_t seId)
 
 const uint16_t* LookupOptionStringGlyphs(uint16_t msgId)
 {
-    // One buffer per message id (0xF000..kMsgEnd - 1), each up to 64 glyphs including the 0x8000 terminator.
-    static uint16_t s_bufs[kMsgEnd - kMsgOpenKamiTitle][64];
+    // One buffer per message id (0xF000..kMsgEnd - 1), each up to kGlyphs glyphs including the 0x8000 terminator.
+    constexpr size_t kGlyphs = 160;
+    static uint16_t s_bufs[kMsgEnd - kMsgOpenKamiTitle][kGlyphs];
     int slot = (int)(msgId - kMsgOpenKamiTitle);
     if (slot < 0 || slot >= kMsgEnd - kMsgOpenKamiTitle)
         slot = 0;
     const char* text = ResolveMsgAscii(msgId);
-    EncodeAsciiToGlyphs(text, s_bufs[slot], 64, GameGlyphTableLookup, nullptr);
+    EncodeAsciiToGlyphs(text, s_bufs[slot], kGlyphs, GameGlyphTableLookup, nullptr);
     return s_bufs[slot];
 }
 

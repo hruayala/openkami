@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Unit tests for openkami::SettingsPageModel and EncodeAsciiToGlyphs (no game data).
-// F6UNIT_LINK: src/main/openkami/Settings.cpp src/main/openkami/SettingsPage.cpp src/main/openkami/Trophies.cpp src/main/openkami/TrophyText.cpp src/main/openkami/TrophyPage.cpp
+// F6UNIT_LINK: src/main/openkami/Settings.cpp src/main/openkami/Cheats.cpp src/main/openkami/SettingsPage.cpp src/main/openkami/Trophies.cpp src/main/openkami/TrophyText.cpp src/main/openkami/TrophyPage.cpp
+#include "f6unit_rt.h"
+#include "openkami/Cheats.h"
 #include "openkami/SettingsPage.h"
 #include "openkami/Trophies.h"
 
@@ -94,9 +96,9 @@ static void TestPageBehavesLikeDisplayPage()
     page.Open(/*inTitle=*/false);
     CHECK(page.CursorRow() == 0 && page.State() == kStateList, "opens on row 0, list");
     CHECK(strcmp(page.RowValue(page.RowOf(kItemFps)), "60") == 0, "frame rate 60");
-    CHECK(page.RowCount() == M::kSlots && page.RowAtSlot(0) == 0 && page.RowAtSlot(4) == page.RowOf(kItemTrophies) &&
-          page.SlotOfRow(page.RowOf(kItemTrophies)) == 4 && page.RowAtSlot(5) == -1, "5 rows, all on screen (Trophies in slot 4)");
-    CHECK(!page.HiddenAbove() && !page.HiddenBelow(), "no cue: nothing hidden");
+    CHECK(page.RowCount() == M::kSlots + 1 && page.RowAtSlot(0) == 0 && page.RowAtSlot(4) == page.RowOf(kItemTrophies) &&
+          page.SlotOfRow(page.RowOf(kItemTrophies)) == 4 && page.RowAtSlot(5) == -1, "6 rows, 5 on screen (Trophies in slot 4)");
+    CHECK(!page.HiddenAbove() && page.HiddenBelow(), "cue below: Cheats is hidden");
 
     // Rows: Left/Right edges change the draft (0x83 + the arrow of that side); held repeat does nothing.
     PageEvent e = page.Input(Key("right"));
@@ -122,16 +124,19 @@ static void TestPageBehavesLikeDisplayPage()
     e = page.Input(Key("down"));
     CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemTrophies) && page.Top() == 0 && page.SlotOfRow(page.RowOf(kItemTrophies)) == 4,
           "Down: the Trophies row, slot 4, no scroll");
-    CHECK(!page.HiddenAbove() && !page.HiddenBelow() && page.RowAtSlot(0) == page.RowOf(kItemFps), "still no cue");
+    CHECK(!page.HiddenAbove() && page.HiddenBelow() && page.RowAtSlot(0) == page.RowOf(kItemFps), "still the cue below");
     e = page.Input(Key("down"));
-    CHECK(page.CursorRow() == page.ButtonsRow() && page.CursorButton() == M::kBtnOk && page.Top() == 0,
+    CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemCheats) && page.Top() == 1 && page.SlotOfRow(page.CursorRow()) == 4 &&
+          page.HiddenAbove() && !page.HiddenBelow(), "Down: Cheats, the list scrolls, cue above");
+    e = page.Input(Key("down"));
+    CHECK(page.CursorRow() == page.ButtonsRow() && page.CursorButton() == M::kBtnOk && page.Top() == 1,
           "Down to the button row: OK, window kept");
     e = page.Input(Key("down"));
     CHECK(e.se == 0x83 && page.CursorRow() == 0 && page.Top() == 0, "Down from the buttons wraps to row 0, window back");
     e = page.Input(Key("up"));
     CHECK(page.CursorRow() == page.ButtonsRow() && page.CursorButton() == M::kBtnOk, "Up from row 0: buttons, OK");
     e = page.Input(Key("up"));
-    CHECK(page.CursorRow() == page.RowOf(kItemTrophies) && page.Top() == 0 && !page.HiddenAbove(), "Up from the buttons: Trophies, no scroll");
+    CHECK(page.CursorRow() == page.RowOf(kItemCheats) && page.Top() == 1 && page.HiddenAbove(), "Up from the buttons: Cheats");
     page.Input(Key("down"));
 
     // Cancel: to OK with 0x85; on OK already nothing.
@@ -257,7 +262,7 @@ static void TestTrophiesRow(openkami::PageRowSet set)
     e = page.Input(Key("left"));
     CHECK(e.se == 0 && !e.launch, "Left: nothing");
     e = page.Input(Key("decide"));
-    CHECK(e.launch && e.se == 0 && !e.leave && page.State() == kStateList, "Decide: open the list, no sound");
+    CHECK(e.launch && e.launchItem == kItemTrophies && e.se == 0 && !e.leave && page.State() == kStateList, "Decide: open the list, no sound");
     CHECK(!page.AnyModified(), "nothing modified");
     // Default leaves the row alone.
     page.Input(Key("cancel"));
@@ -284,8 +289,8 @@ static void TestQuickOptionRows(openkami::PageRowSet set)
     page.Open(/*inTitle=*/true);
     CHECK(page.Kind(page.RowOf(kItemSkipIntro)) == kRowToggle && page.Kind(page.RowOf(kItemTrophies)) == kRowLaunch, "toggle, launcher");
     CHECK(strcmp(page.RowLabel(page.RowOf(kItemSkipIntro)), "Skip Intro") == 0, "Skip Intro label");
-    CHECK(strcmp(page.RowLabel(page.RowOf(kItemTrophies)), "Trophies") == 0 && page.RowOf(kItemTrophies) == page.RowCount() - 1,
-          "Trophies is the last row");
+    CHECK(strcmp(page.RowLabel(page.RowOf(kItemTrophies)), "Trophies") == 0 && page.RowOf(kItemTrophies) == page.RowCount() - 2 &&
+          page.RowOf(kItemCheats) == page.RowCount() - 1, "Trophies, then Cheats, are the last rows");
     CHECK(strcmp(page.RowValue(page.RowOf(kItemSkipIntro)), "Off") == 0, "default Off");
     CHECK(!page.IsRowLocked(page.RowOf(kItemSkipIntro)), "never locked");
     CHECK(g_openkamiSkipIntro == 0, "flag off");
@@ -387,7 +392,7 @@ static bool FileContains(const char* path, const char* needle)
 }
 
 // The Linux row set (SettingsPage.h kRowSetLinux; the Linux build's default): no Renderer row (Vulkan is the only
-// backend there), 4 rows in the 5 slots, the last slot empty. Everything that indexes rows: labels, cursor and wrap,
+// backend there), 5 rows in the 5 slots. Everything that indexes rows: labels, cursor and wrap,
 // Up from the buttons, Default, the Save prompt's messages (never the renderer's), env tags, the window and cues.
 // (The ini side, renderer= lines kept verbatim on Linux, is FormatIniTextFor's test in openkami_settings.cpp.)
 static void TestLinuxRowSet()
@@ -396,8 +401,8 @@ static void TestLinuxRowSet()
     typedef SettingsPageModel M;
     CHECK(kPlatformRowSet == kRowSetWindows && SettingsPageModel().RowSet() == kRowSetWindows,
           "the Windows unit build defaults to the Windows row set");
-    CHECK(SettingsPageModel(kRowSetWindows).RowCount() == 5 && SettingsPageModel(kRowSetLinux).RowCount() == 4,
-          "5 rows on Windows, 4 on Linux");
+    CHECK(SettingsPageModel(kRowSetWindows).RowCount() == 6 && SettingsPageModel(kRowSetLinux).RowCount() == 5,
+          "6 rows on Windows, 5 on Linux");
 
     const char* path = ScratchPath("test_page_linux.ini");
     remove(path);
@@ -409,33 +414,37 @@ static void TestLinuxRowSet()
 
     SettingsPageModel page(kRowSetLinux);
     page.Open(/*inTitle=*/false);
-    const char* labels[] = { "Frame Rate", "Pause in Background", "Skip Intro", "Trophies" };
-    for (int r = 0; r < 4; ++r)
+    const char* labels[] = { "Frame Rate", "Pause in Background", "Skip Intro", "Trophies", "Cheats" };
+    for (int r = 0; r < 5; ++r)
         CHECK(strcmp(page.RowLabel(r), labels[r]) == 0, "Linux row labels in order");
-    CHECK(page.RowOf(kItemRenderer) == -1 && page.Item(4) == kItemNone && page.RowLabel(4)[0] == '\0',
-          "no Renderer row, nothing past row 3");
-    CHECK(page.RowOf(kItemSkipIntro) == 2 && page.RowOf(kItemTrophies) == 3 && page.ButtonsRow() == 4, "row indices");
-    CHECK(page.RowAtSlot(3) == 3 && page.RowAtSlot(4) == -1 && page.SlotOfRow(4) == -1 && page.SlotOfRow(3) == 3,
-          "4 rows in 5 slots: slot 4 empty");
+    CHECK(page.RowOf(kItemRenderer) == -1 && page.Item(5) == kItemNone && page.RowLabel(5)[0] == '\0',
+          "no Renderer row, nothing past row 4");
+    CHECK(page.RowOf(kItemSkipIntro) == 2 && page.RowOf(kItemTrophies) == 3 && page.RowOf(kItemCheats) == 4 && page.ButtonsRow() == 5, "row indices");
+    CHECK(page.RowAtSlot(3) == 3 && page.RowAtSlot(4) == 4 && page.SlotOfRow(5) == -1 && page.SlotOfRow(4) == 4,
+          "5 rows in 5 slots");
     CHECK(!page.HiddenAbove() && !page.HiddenBelow(), "no cue");
     CHECK(page.Kind(2) == kRowToggle && page.Kind(3) == kRowLaunch && page.Kind(1) == kRowToggle, "kinds");
     CHECK(!page.IsRowLocked(0) && !page.IsRowLocked(2), "nothing locked");
 
-    // Cursor: Down 3 to Trophies, Down to the buttons (OK), Down wraps to row 0; Up to the buttons, Up to Trophies.
+    // Cursor: Down 3 to Trophies, Down to Cheats, Down to the buttons (OK), Down wraps to row 0; Up twice to Cheats.
     PageEvent e = {};
     for (int i = 0; i < 3; ++i)
         e = page.Input(Key("down"));
     CHECK(e.se == 0x83 && page.CursorRow() == page.RowOf(kItemTrophies) && page.Top() == 0, "3 Downs: Trophies");
+    page.Input(Key("down"));
+    CHECK(page.CursorRow() == page.RowOf(kItemCheats) && page.Top() == 0, "Down: Cheats, no scroll");
     e = page.Input(Key("down"));
     CHECK(page.CursorRow() == page.ButtonsRow() && page.CursorButton() == M::kBtnOk && page.Top() == 0,
           "Down: the buttons, OK");
     e = page.Input(Key("down"));
     CHECK(e.se == 0x83 && page.CursorRow() == 0 && page.Top() == 0, "Down from the buttons wraps to row 0");
     page.Input(Key("up"));
-    CHECK(page.CursorRow() == 4, "Up from row 0: the buttons");
+    CHECK(page.CursorRow() == 5, "Up from row 0: the buttons");
+    page.Input(Key("up"));
+    CHECK(page.CursorRow() == 4 && page.SlotOfRow(4) == 4, "Up from the buttons: Cheats");
     page.Input(Key("up"));
     CHECK(page.CursorRow() == 3 && page.SlotOfRow(3) == 3 && !page.HiddenAbove() && !page.HiddenBelow(),
-          "Up from the buttons: Trophies in slot 3, no scroll");
+          "then Trophies in slot 3, no scroll");
     page.Input(Key("up"));
     e = page.Input(Key("right"));
     CHECK(e.arrowSlot == 2 && strcmp(page.RowValue(2), "On") == 0, "Skip Intro in row 2 / slot 2");
@@ -478,6 +487,164 @@ static void TestLinuxRowSet()
     remove(path);
 }
 
+
+// The Cheats page (kRowSetCheats): opened from the last row of either set, four switches and three actions in four
+// slots. The actions act on a save block and counters of the memory image.
+static void TestCheatsPage(openkami::PageRowSet mainSet)
+{
+    using namespace openkami;
+    typedef SettingsPageModel M;
+    const char* path = ScratchPath("test_page_cheats.ini");
+    remove(path);
+    ResetSettingsForTest(path, nullptr, nullptr);
+    f6u::reset_globals();
+    alignas(16) static unsigned char save[0x2000], hud[0x4000];
+    memset(save, 0, sizeof(save));
+    memset(hud, 0, sizeof(hud));
+    f6u::ref<void*>(0x180b205c0ull) = save;
+    f6u::ref<void*>(0x1807a9040ull) = hud;
+    int& money = *(int*)(save + 0x10);
+
+    // From the main page, with a change of its own not saved yet.
+    SettingsPageModel page(mainSet);
+    page.Open(false);
+    page.Input(Key("right"));             // 30
+    while (page.CursorRow() != page.RowOf(kItemCheats))
+        page.Input(Key("down"));
+    CHECK(page.Kind(page.CursorRow()) == kRowLaunch && strcmp(page.RowLabel(page.CursorRow()), "Cheats") == 0 &&
+          page.RowValue(page.CursorRow())[0] == '\0', "the Cheats row: a launcher");
+    PageEvent e = page.Input(Key("decide"));
+    CHECK(e.launch && e.launchItem == kItemCheats && !e.leave, "Decide opens the Cheats page");
+
+    SettingsPageModel c(kRowSetCheats);
+    c.Open(false);
+    CHECK(c.RowCount() == 7 && c.SlotCount() == 4 && c.RowAtSlot(3) == 3 && c.RowAtSlot(4) == -1 && c.HiddenBelow() &&
+          !c.HiddenAbove(), "7 rows, 4 on screen, the last slot free for the notes, cue below");
+    const PageItem items[] = { kItemCheatBrush, kItemCheatInk, kItemCheatNoDamage, kItemCheatStrong,
+                               kItemCheatPurse, kItemCheatPouch, kItemCheatPraise };
+    for (int r = 0; r < 7; ++r) {
+        CHECK(c.Item(r) == items[r] && c.Kind(r) == (r < 4 ? kRowToggle : kRowAction), "rows in order");
+        CHECK(r >= 4 || strcmp(c.RowValue(r), "Off") == 0, "switches off by default");
+    }
+
+    // A switch: only the draft until Yes; then the message about trophies, and the flag.
+    e = c.Input(Key("right"));
+    CHECK(e.se == 0x83 && e.arrowSlot == 0 && strcmp(c.RowValue(0), "On") == 0 && c.IsRowModified(0), "Right: On");
+    CHECK(g_openkamiCheatBrush == 0, "nothing applied yet");
+    c.Input(Key("cancel"));
+    CHECK(c.CursorRow() == c.ButtonsRow() && c.Top() == 0, "Cancel: OK");
+    c.Input(Key("decide"));
+    e = c.Input(Key("decide"));
+    CHECK(!e.leave && c.State() == kStateInfo && c.InfoMsg() == kMsgInfoCheats, "first switch on: the message");
+    CHECK(g_openkamiCheatBrush == kMagicCheatBrush && TrophiesPaused(), "applied");
+    e = c.Input(Key("decide"));
+    CHECK(e.leave, "Decide: back");
+
+    // Back on the main page: its own change is still a change, the saved switch is not undone by its Yes.
+    page.TakeSavedCheats();
+    CHECK(page.CursorRow() == page.RowOf(kItemCheats) && page.IsRowModified(0) && GetConfiguredFps() == 60,
+          "the main page as it was");
+    page.Input(Key("cancel"));
+    page.Input(Key("decide"));
+    page.Input(Key("decide"));
+    CHECK(GetConfiguredFps() == 30 && g_openkamiCheatBrush == kMagicCheatBrush, "both saved");
+
+    // A second switch: no message again (and none about the waiting frame rate).
+    c.Open(false);
+    c.Input(Key("down"));
+    c.Input(Key("left"));
+    c.Input(Key("cancel"));
+    c.Input(Key("decide"));
+    e = c.Input(Key("decide"));
+    CHECK(e.leave && g_openkamiCheatInk == kMagicCheatInk && GetConfiguredFps() == 30, "second switch: leaves at once");
+
+    // Default: the switches off, nothing else touched.
+    c.Open(false);
+    c.Input(Key("cancel"));
+    c.Input(Key("leftrep"));
+    c.Input(Key("decide"));
+    c.Input(Key("left"));
+    c.Input(Key("decide"));
+    CHECK(strcmp(c.RowValue(0), "Off") == 0 && strcmp(c.RowValue(1), "Off") == 0 && c.Draft().fps == 30, "Default");
+    c.Input(Key("rightrep"));
+    c.Input(Key("decide"));
+    e = c.Input(Key("decide"));
+    CHECK(e.leave && !TrophiesPaused() && g_openkamiCheatBrush == 0 && g_openkamiCheatInk == 0, "all off, no message");
+
+    // The purse: Decide asks, starting on No; Cancel and No do nothing; Yes fills it; then there is nothing to do.
+    const int limit = f6u::ref<int>(0x1806b22a8ull);
+    money = 12;
+    c.Open(false);
+    for (int i = 0; i < 4; ++i)
+        c.Input(Key("down"));
+    CHECK(c.CursorRow() == 4 && c.Top() == 1 && c.HiddenAbove() && c.HiddenBelow(), "the list scrolls, both cues");
+    CHECK(strcmp(c.RowValue(4), "12") == 0, "the purse row shows the money");
+    e = c.Input(Key("right"));
+    CHECK(e.se == 0 && e.arrowSlot < 0, "Right on an action: nothing");
+    e = c.Input(Key("decide"));
+    CHECK(e.se == 0x84 && c.State() == kStateDialog && c.Dialog() == kDialogAction && !c.YesSelected() &&
+          c.ActionMsg() == kMsgAskPurse, "Decide: the question, on No");
+    e = c.Input(Key("cancel"));
+    CHECK(e.se == 0x85 && c.State() == kStateList && money == 12, "Cancel: nothing");
+    c.Input(Key("decide"));
+    e = c.Input(Key("decide"));
+    CHECK(c.State() == kStateList && !e.leave && money == 12, "No: nothing");
+    c.Input(Key("decide"));
+    c.Input(Key("left"));
+    e = c.Input(Key("decide"));
+    CHECK(e.se == 0x84 && !e.leave && c.State() == kStateList && money == limit && limit > 12, "Yes: filled, back in the list");
+    CHECK(strcmp(c.RowValue(4), "Full") == 0 && !c.AnyModified() && !TrophiesPaused(), "full; no setting changed");
+    e = c.Input(Key("decide"));
+    CHECK(e.se == 0x85 && c.State() == kStateList, "nothing to do: the cancel sound, no question");
+
+    // The other two ask their own question.
+    f6u::ref<short>(0x180b4df96ull) = 100;
+    c.Input(Key("down"));
+    c.Input(Key("decide"));
+    CHECK(c.ActionMsg() == kMsgAskPouch, "the pouch's question");
+    c.Input(Key("left"));
+    c.Input(Key("decide"));
+    CHECK(f6u::ref<short>(0x180b4df94ull) == 100, "pouch filled");
+    c.Input(Key("down"));
+    CHECK(c.CursorRow() == 6 && c.Top() == 3 && !c.HiddenBelow(), "the last row");
+    c.Input(Key("decide"));
+    CHECK(c.ActionMsg() == kMsgAskPraise, "the praise's question");
+    c.Input(Key("cancel"));
+
+    // The title screen: no save to change.
+    f6u::ref<unsigned>(0x180b6b2acull) |= 1u << 14;
+    CHECK(strcmp(c.RowValue(6), "In game only") == 0, "title: says so");
+    e = c.Input(Key("decide"));
+    CHECK(e.se == 0x85 && c.State() == kStateList, "title: no question");
+    f6u::ref<unsigned>(0x180b6b2acull) = 0;
+
+    // Every text in the glyphs there are; the notes only on this page.
+    c.Open(false);
+    for (int r = 0; r <= c.RowCount(); ++r) {
+        const char* texts[] = { c.RowLabel(r), c.RowValue(r), c.NoteLine(0), c.NoteLine(1), c.NoteLine(2) };
+        for (const char* t : texts) {
+            for (const char* q = t; *q; ++q) {
+                bool ok = (*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z') || (*q >= '0' && *q <= '9') || *q == ' ' ||
+                          *q == '+' || *q == '-';
+                CHECK(ok, "glyph rules");
+            }
+        }
+        CHECK(c.NoteLine(0)[0] != '\0' && c.NoteLine(1)[0] != '\0' && c.NoteLine(2)[0] != '\0', "three notes per row");
+        c.Input(Key("down"));
+    }
+    CHECK(page.NoteLine(0)[0] == '\0', "no notes on the main page");
+
+    // The notes: below the cue's strip, above the buttons, over the rows' width, not overlapping.
+    LRect rows = { 75.0f, 223.0f, 400.0f, 267.0f }, box[M::kNoteLines];
+    CHECK(NoteBoxes(rows, 381.0f, box), "room for the notes");
+    for (int i = 0; i < M::kNoteLines; ++i) {
+        CHECK(box[i].y0 > rows.y1 + 20.0f && box[i].y1 < 381.0f && box[i].x0 == rows.x0 && box[i].x1 == rows.x1 &&
+              box[i].H() > 20.0f, "in the free band");
+        CHECK(i == 0 || !RectsOverlap(box[i - 1], box[i]), "one under the other");
+    }
+    CHECK(!NoteBoxes(rows, 267.0f, box), "no room: none");
+    remove(path);
+}
 
 // Root Options list: 7 entries (Camera, Vibration, Sound, Visual Effects, Display, Controls, OpenKami) in 6 slots.
 // Rows are cOption+0x50 (6 = button row); the original moves its row before RootListAfterInput sees it.
@@ -570,6 +737,8 @@ int main()
     TestLinuxRowSet();
     TestTrophiesRow(openkami::kRowSetLinux);
     TestQuickOptionRows(openkami::kRowSetLinux);
+    TestCheatsPage(openkami::kRowSetWindows);
+    TestCheatsPage(openkami::kRowSetLinux);
     if (g_failures > 0) {
         fprintf(stderr, "openkami_page: %d failure(s)\n", g_failures);
         return 1;
