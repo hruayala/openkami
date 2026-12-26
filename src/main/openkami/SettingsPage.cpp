@@ -310,17 +310,15 @@ uint16_t SettingsPageModel::ActionMsg() const
     return (uint16_t)(kMsgAskPurse + m_action);
 }
 
-const char* SettingsPageModel::NoteLine(int line) const
+// Each fact once: what the row does, then what the switches cost. An action's question says that it changes the save.
+const char* SettingsPageModel::NoteLineOf(int row, int line) const
 {
     if (m_rowSet != kRowSetCheats || line < 0 || line >= kNoteLines)
         return "";
-    const bool action = m_row < RowCount() && Kind(m_row) == kRowAction;
     if (line == 1)
-        return action ? "Changes your save - cannot be undone after saving" : "Trophies are paused while a switch is on";
-    if (line == 2)
-        return action ? "Use a separate save for cheats" : "A story trophy missed meanwhile is lost for this playthrough";
-    switch (Item(m_row)) {
-    case kItemCheatBrush:    return "Draw every technique - paused in lessons and the last chapters";
+        return row < RowCount() && Kind(row) == kRowAction ? "" : "Trophies are paused while a switch is on";
+    switch (Item(row)) {
+    case kItemCheatBrush:    return "Draw every technique - paused in some story scenes";
     case kItemCheatInk:      return "Drawing uses no ink";
     case kItemCheatNoDamage: return "Hits and falls take no health";
     case kItemCheatStrong:   return "Your attacks are ten times as strong";
@@ -487,8 +485,6 @@ PageEvent SettingsPageModel::DialogInput(const PageInput& in)
             m_info[m_infoCount++] = kMsgInfoFps;
         if (RowOf(kItemRenderer) >= 0 && m_draft.renderer != m_snapshot.renderer)
             m_info[m_infoCount++] = kMsgInfoRenderer;
-        if (m_rowSet == kRowSetCheats && AnyCheatOn(m_draft) && !AnyCheatOn(m_snapshot))
-            m_info[m_infoCount++] = kMsgInfoCheats;
         m_snapshot = m_draft;
         if (m_infoCount == 0) {
             e.leave = true;
@@ -662,9 +658,6 @@ const char* ResolveMsgAscii(uint16_t msgId)
     case kMsgInfoFps:      return "The frame rate changes at the next area";
     case kMsgInfoRenderer: return "The renderer changes at the next start";
     case kMsgCheatsTitle:  return "Cheats";
-    case kMsgInfoCheats:
-        return "Trophies are paused while a switch is on\nA story trophy missed meanwhile is lost\nfor this playthrough\n"
-               "Use a separate save for cheats";
     case kMsgAskPurse:     return "Fill the purse?\nThis changes your save and\ncannot be undone after saving";
     case kMsgAskPouch:     return "Fill the astral pouch?\nThis changes your save and\ncannot be undone after saving";
     case kMsgAskPraise:    return "Add 1000 praise?\nThis changes your save and\ncannot be undone after saving";
@@ -1067,33 +1060,43 @@ void OpenKamiSettingsPage::DrawScrollCues()
     LogCue(m);
 }
 
-// The Cheats page's notes: three lines in the place of the last slot, between the rows (and the cue under them) and the
-// buttons, over the width of a row. Each line is the row label's text, only as large as it fits.
+// The Cheats page's notes, in the place of the last slot, between the rows (and the cue under them) and the buttons, over
+// the width of a row. All in the row label's text and one size, the largest that fits every note. The selected bar or
+// button pulses in size (updateDisp), so the place is taken from the ones at rest; the value plates never pulse.
 void OpenKamiSettingsPage::DrawCheatNotes()
 {
-    if (g_cheatsModel.State() != kStateList)
+    const SettingsPageModel& m = g_cheatsModel;
+    if (m.State() != kStateList)
         return;
-    const int last = g_cheatsModel.SlotCount() - 1;
-    const u8* bar = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, (u32)(0x60 + last));
+    const int last = m.SlotCount() - 1;
+    const int restSlot = m.SlotOfRow(m.CursorRow()) == last ? 0 : last;
+    const bool onDefault = m.CursorRow() == m.ButtonsRow() && m.CursorButton() == SettingsPageModel::kBtnDefault;
+    const u8* bar = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, (u32)(0x60 + restSlot));
     const u8* plate = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, (u32)(0x90 + last));
-    const u8* button = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, 0x32);
+    const u8* button = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, onDefault ? 0x33 : 0x32);
     const u8* label = (const u8*)((u64(*)(void*, u32))ext::FUN_1801b4a00)(m_layout, 0x16);
     LRect b, p, d;
     if (bar == nullptr || plate == nullptr || button == nullptr || label == nullptr || !ItemDrawnRect(bar, &b) ||
         !ItemDrawnRect(plate, &p) || !ItemDrawnRect(button, &d))
         return;
-    const LRect rows = { b.x0, b.y0, p.x1 > b.x1 ? p.x1 : b.x1, p.y1 > b.y1 ? p.y1 : b.y1 };
+    const LRect rows = { b.x0, p.y0, p.x1 > b.x1 ? p.x1 : b.x1, p.y1 };
     LRect box[SettingsPageModel::kNoteLines];
     if (!NoteBoxes(rows, d.y0, box))
         return;
+    float scale = 0.8f;
+    for (int row = 0; row <= m.RowCount(); ++row) {
+        for (int i = 0; i < SettingsPageModel::kNoteLines; ++i) {
+            float w = 0.0f, h = 0.0f;
+            if (MeasureItemText(label, m.NoteLineOf(row, i), &w, &h))
+                scale = FitTextScale(w, h, box[i].W(), box[i].H(), scale);
+        }
+    }
     LayoutDrawer draw;
     draw.Begin(m_layout);
     draw.SetKey(label[0x80], *(const s16*)(label + 0x7a));
     for (int i = 0; i < SettingsPageModel::kNoteLines; ++i) {
-        float w = 0.0f, h = 0.0f;
-        if (MeasureItemText(label, g_cheatsModel.NoteLine(i), &w, &h))
-            draw.Text(label, (u16)(kMsgCheatNote0 + i), box[i].Cx(), box[i].Cy(),
-                      FitTextScale(w, h, box[i].W(), box[i].H(), 0.8f));
+        if (m.NoteLine(i)[0] != '\0')
+            draw.Text(label, (u16)(kMsgCheatNote0 + i), box[i].Cx(), box[i].Cy(), scale);
     }
     draw.End();
 }

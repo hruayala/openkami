@@ -29,13 +29,12 @@ enum OptionMsgId : uint16_t {
     kMsgTrophyPage = 0xF02E,
     kMsgBlank = 0xF02F,         // "": an item the layout must not draw itself (we draw a copy)
     kMsgTrophyClose = 0xF030,   // the trophy view's exit button
-    kMsgCheatsTitle = 0xF031,   // the Cheats page (Cheats.h): title, the message when the first switch goes on,
-    kMsgInfoCheats = 0xF032,
+    kMsgCheatsTitle = 0xF031,   // the Cheats page (Cheats.h): title (0xF032 is free)
     kMsgAskPurse = 0xF033,      // the actions' questions, in the order of CheatAction,
     kMsgAskPouch = 0xF034,
     kMsgAskPraise = 0xF035,
-    kMsgCheatNote0 = 0xF036,    // the note lines under the rows (0..2)
-    kMsgEnd = 0xF039,
+    kMsgCheatNote0 = 0xF036,    // the note lines under the rows (0..1)
+    kMsgEnd = 0xF038,
 };
 
 // The OpenKami page behaves as the game's Display page (cOptionScreenSettingPC, settings-menu.md 8.1): a list of
@@ -143,8 +142,9 @@ public:
     const char* RowValue(int row) const;
     const SettingsData& Draft() const { return m_draft; }
     uint16_t ActionMsg() const;                // the action dialog's question
-    const char* NoteLine(int line) const;      // the Cheats page's notes (kNoteLines) for the row under the cursor
-    static constexpr int kNoteLines = 3;
+    static constexpr int kNoteLines = 2;
+    const char* NoteLine(int line) const { return NoteLineOf(m_row, line); }   // for the row under the cursor
+    const char* NoteLineOf(int row, int line) const;   // the Cheats page's notes (row RowCount(): the buttons)
     // Back from the Cheats page: what it saved is this page's state too (its own changes in the rows are kept).
     void TakeSavedCheats();
 
@@ -173,7 +173,7 @@ private:
     int m_action;              // the action the dialog asks about (CheatAction)
 };
 
-// Where the Cheats page's note lines go: rows is the last row as drawn (bar and value plate), bottom the buttons' upper
+// Where the Cheats page's note lines go: rows is the last row at rest, bottom the buttons' upper
 // edge. The first fifth of the gap is the scroll cue's. False when there is no room.
 bool NoteBoxes(const LRect& rows, float bottom, LRect out[SettingsPageModel::kNoteLines]);
 
