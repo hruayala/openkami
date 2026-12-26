@@ -121,6 +121,7 @@ Run these on the Linux machine. The steps are in [docs/BUILD.md](../docs/BUILD.m
 
 | Tool | What it does |
 |---|---|
+| `linux_inputs.py` | Makes the files the build needs first: compiled shaders, and the parts of your `main.dll` that are still used. |
 | `linuxgame.py` | Compiles and links the whole game as one Linux program. |
 | `build_sdl3.py` | Builds the SDL 3 library that the Linux package includes. |
 | `elf_check.py` | Checks the generated Linux data object, and fills it from your `main.dll`. |

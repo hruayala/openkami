@@ -26,7 +26,7 @@ EHANDLER, UHANDLER, CHAININFO = 1, 2, 4
 
 
 def main():
-    P = lift.Prog()
+    P = lift.Prog(fields={})   # only decodes: needs main.dll, not the signature data (numpy, unicorn) of other tools
     tables = {}   # table address -> targets, recorded by the lifter's own decoder (lift.Prog.jump_table)
     jt0 = P.jump_table
 

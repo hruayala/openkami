@@ -21,14 +21,14 @@ if you need to show a visual bug; keep them small.
 - **Readable code.** A large part of `src/main/` is machine-generated, with names like `FUN_1803e3440`. Giving
   functions real names, types and structure without changing behaviour is the main long-term task.
 - **Documentation**: corrections, clearer wording, translations of the release READMEs.
-- **Build and tooling**: anything that moves the project toward building on Linux alone (planned for 1.1).
+- **Build and tooling**: anything that makes building easier.
 
 If you plan a large change, open an issue first so we can agree on the approach.
 
 ## Setting up
 
-Follow [docs/BUILD.md](docs/BUILD.md). Building needs a Windows PC with the Visual Studio Build Tools and your own copy
-of Okami HD, and the setup takes a while. If you only want to fix documentation or read code, you do not need any of
+Follow [docs/BUILD.md](docs/BUILD.md). Building needs your own copy of Okami HD, and the setup takes a
+while. The full check below runs on a Windows PC with the Visual Studio Build Tools; the Linux package builds on Linux. If you only want to fix documentation or read code, you do not need any of
 it.
 
 ## Before you open a pull request

@@ -334,6 +334,15 @@ def main(argv=None):
     lk.all_funcs = lift_targets.all_functions(lk.c.img)
     lk.all_starts = sorted(lk.all_funcs)
     lk.link()
+    if is_elf:
+        # Objects of the Linux headers (tools/linux_inputs.py) lack inline functions of Microsoft's STL and FILE. The
+        # sources have them all the same: the Linux link takes each one from its own objects or stops.
+        absent = [x for x in lk.c.annots if x.kind == "FUNCTION" and x.addr not in lk.replace and x.addr not in lk.exclude]
+        for x in absent:
+            lk.replace[x.addr] = (None, None)
+            if x.name and "*" not in x.name:
+                lk.c.known.setdefault(x.name, x.addr)
+        print(f"  annotated functions without a compiled copy here: {len(absent)}")
     img, pe, base = lk.img, lk.img.pe, lk.base
 
     secs = {s.Name.rstrip(b"\0").decode(): s for s in pe.sections}
