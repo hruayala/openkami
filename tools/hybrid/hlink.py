@@ -6,7 +6,7 @@ a copy of the original main.dll with our functions put in.
 
     python -I tools/hybrid/hlink.py [--only ADDR,...] [--exclude ADDR,...] [--matched-too] [--out build/hybrid/main.dll]
 
-Run tools/build.py MAIN first. How it works:
+Run tools/build.py MAIN first (or name other objects in OPENKAMI_OBJ_MAIN). How it works:
 - The comparer (tools/compare.py) is run first. Its results give, for every symbol our objects use, the address the
   original main.dll uses for it: annotations (FUNCTION/GLOBAL), exports, imports (IAT slots), names learned from
   byte-identical functions, and whole sections bound to original data (strings, tables).
@@ -32,6 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import coff  # noqa: E402
+import link_names  # noqa: E402
 from compare import Comparer, ROOT, PLACEHOLDER_RE  # noqa: E402
 
 SKIP_SECTIONS = (".debug$S", ".debug$T", ".drectve", ".chks64")
@@ -99,45 +100,27 @@ class Linker:
                 n += 1
             self.report.append(f"shadows linked: {n}")
         self.objs_by_path = {str(o.path): o for o in c.objs}
-        self.data_bind = {}       # (object below obj/, symbol or CodeView name) -> original VA (_msvc_data_bind)
-        # SECREL (offset inside the TLS template, e.g. _Init_thread_epoch for thread-safe statics): taken from the
-        # original bytes of byte-identical functions, where the field is exactly the original's.
+        # (object below obj/, symbol or CodeView name) -> original VA
+        self.data_bind = {}
+        # SECREL (offset inside the TLS template, e.g. _Init_thread_epoch for thread-safe statics)
         self.secrel = {}
-        sec_map, sec_res = mapping, results
         if os.environ.get(f"OPENKAMI_OBJ_{module}"):
-            # another compiler's objects (clang): nothing is byte-identical there, so the TLS offsets come from
-            # the MSVC objects' MATCH functions (same symbol names)
-            saved = os.environ.pop(f"OPENKAMI_OBJ_{module}")
-            try:
-                cm = Comparer(module)
-                sec_res, sec_map = cm.run(), cm.map_annotations()
-                # names the MSVC objects' MATCH functions resolve (__security_cookie, operator new, imports, callees
-                # without source): the same names in the other compiler's objects mean the same addresses
-                n0 = len(c.learned)
-                for k, v in cm.learned.items():
-                    c.learned.setdefault(k, v)
-                self.report.append(f"names learned from the MSVC objects: {len(c.learned) - n0}")
-                self.data_bind = self._msvc_data_bind(cm)
-                if not self.data_bind:
-                    # without them the link succeeds, but our code gets private copies of the game's variables
-                    raise SystemExit(f"FAILED: no compiled objects of {module} from the comparison build. Run "
-                                     f"python -I tools/build.py {module} (or tools/check.py) first.")
-                self.report.append(f"data bound through the MSVC objects: {len(self.data_bind)} names")
-                # for tools/difftest.py --other-compiler (its own small linker binds the same way)
-                out = ROOT / "build" / "hybrid" / f"data_bind_{module}.json"
-                out.parent.mkdir(parents=True, exist_ok=True)
-                out.write_text(json.dumps({f"{r}|{n}": v for (r, n), v in self.data_bind.items()}))
-            finally:
-                os.environ[f"OPENKAMI_OBJ_{module}"] = saved
-        for a, hit in sec_map:
-            r = sec_res.get(a.addr)
-            if not hit or not r or r.status != "MATCH":
-                continue
-            o, p = hit[:2]
-            for rel in o.sections[p.section].relocs:
-                if rel.type == coff.REL_SECREL and p.offset <= rel.offset < p.offset + p.length:
-                    v = struct.unpack("<I", self.img.read(a.addr + rel.offset - p.offset, 4))[0]
-                    self.secrel.setdefault(o.symbols[rel.sym].name, v)
+            # another compiler's objects (clang): nothing is byte-identical there, so these names come from
+            # config/link_names.json, made from the comparison build by tools/link_names.py
+            names = link_names.load(module)
+            n0 = len(c.learned)
+            for k, v in names["functions"].items():
+                c.learned.setdefault(k, v)
+            self.report.append(f"names from {link_names.PATH.name}: {len(c.learned) - n0}")
+            self.data_bind = {(rel, n): v for rel, d in names["data"].items() for n, v in d.items()}
+            self.report.append(f"data bound through {link_names.PATH.name}: {len(self.data_bind)} names")
+            self.secrel = dict(names["tls"])
+            # for tools/difftest.py --other-compiler (its own small linker binds the same way)
+            out = ROOT / "build" / "hybrid" / f"data_bind_{module}.json"
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps({f"{r}|{n}": v for (r, n), v in self.data_bind.items()}))
+        else:
+            self.secrel = link_names.tls_offsets(c, results, mapping)
         # import thunks (`jmp [__imp_X]`) let us resolve direct calls to imported functions
         self.thunks = {}
         text = self.img.section(".text")
@@ -145,38 +128,10 @@ class Linker:
             pass
         self._find_import_thunks()
 
-    @staticmethod
-    def _rel(path, root):
-        """An object's path below its build's object directory (the same for both compilers' builds of one source)."""
-        try:
-            return Path(path).resolve().relative_to(Path(root).resolve()).as_posix().lower()
-        except ValueError:
-            return None
-
-    def _msvc_data_bind(self, cm):
-        """the original addresses the MSVC objects' MATCH functions bound their data sections to (cm.sec_bind),
-        per symbol name and per CodeView data name. Another compiler names the same variables (vtables, statics),
-        sometimes where MSVC addresses a static only through its section (m2::s_resolutions), so without this its
-        objects get private copies of game state."""
-        out = {}
-        objs = {str(o.path): o for o in cm.objs}
-        for (path, idx), va in cm.sec_bind.items():
-            o = objs.get(path)
-            if o is None or va is None or o.sections[idx].is_code:
-                continue
-            rel = self._rel(path, cm.obj_dir)
-            secname = o.sections[idx].name
-            for i, s in o.symbols.items():
-                if s.section == idx and s.storage in (2, 3) and s.name != secname and not s.name.startswith("$"):
-                    out.setdefault((rel, s.name), va + s.value)
-            for i, (cv, off) in o.data_names().items():
-                s = o.symbols.get(i)
-                if s is not None and s.section == idx:
-                    out.setdefault((rel, "cv:" + cv), va + s.value + off)
-        return out
+    _rel = staticmethod(link_names.below)
 
     def _bound_data(self, o, sym):
-        """Original VA of a data symbol of another compiler's object (see _msvc_data_bind), else None."""
+        """Original VA of a data symbol of another compiler's object (config/link_names.json), else None."""
         if not self.data_bind:
             return None
         rel = self._rel(o.path, self.c.obj_dir)
