@@ -535,10 +535,8 @@ static void TestCheatsPage(openkami::PageRowSet mainSet)
     CHECK(c.CursorRow() == c.ButtonsRow() && c.Top() == 0, "Cancel: OK");
     c.Input(Key("decide"));
     e = c.Input(Key("decide"));
-    CHECK(!e.leave && c.State() == kStateInfo && c.InfoMsg() == kMsgInfoCheats, "first switch on: the message");
+    CHECK(e.leave && c.State() != kStateInfo, "saved: back at once, no message (the page has said it)");
     CHECK(g_openkamiCheatBrush == kMagicCheatBrush && TrophiesPaused(), "applied");
-    e = c.Input(Key("decide"));
-    CHECK(e.leave, "Decide: back");
 
     // Back on the main page: its own change is still a change, the saved switch is not undone by its Yes.
     page.TakeSavedCheats();
@@ -621,7 +619,7 @@ static void TestCheatsPage(openkami::PageRowSet mainSet)
     // Every text in the glyphs there are; the notes only on this page.
     c.Open(false);
     for (int r = 0; r <= c.RowCount(); ++r) {
-        const char* texts[] = { c.RowLabel(r), c.RowValue(r), c.NoteLine(0), c.NoteLine(1), c.NoteLine(2) };
+        const char* texts[] = { c.RowLabel(r), c.RowValue(r), c.NoteLine(0), c.NoteLine(1) };
         for (const char* t : texts) {
             for (const char* q = t; *q; ++q) {
                 bool ok = (*q >= 'a' && *q <= 'z') || (*q >= 'A' && *q <= 'Z') || (*q >= '0' && *q <= '9') || *q == ' ' ||
@@ -629,7 +627,10 @@ static void TestCheatsPage(openkami::PageRowSet mainSet)
                 CHECK(ok, "glyph rules");
             }
         }
-        CHECK(c.NoteLine(0)[0] != '\0' && c.NoteLine(1)[0] != '\0' && c.NoteLine(2)[0] != '\0', "three notes per row");
+        const bool action = r >= 4 && r < c.RowCount();
+        CHECK(c.NoteLine(0)[0] != '\0' && (c.NoteLine(1)[0] == '\0') == action && c.NoteLine(2)[0] == '\0',
+              "what it does; trophies only where a switch can be set");
+        CHECK(strlen(c.NoteLine(0)) < 64 && strcmp(c.NoteLine(0), c.NoteLineOf(r, 0)) == 0, "fits the glyph buffer");
         c.Input(Key("down"));
     }
     CHECK(page.NoteLine(0)[0] == '\0', "no notes on the main page");
