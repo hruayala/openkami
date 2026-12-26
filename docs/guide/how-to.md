@@ -175,7 +175,7 @@ high.
 2. **Find the function** that moves or times that thing (see "First: find the code").
 3. **Fix it with a helper** from the table above. The rule: at 30 Hz the code must give exactly the original values.
    At 60 Hz, two steps must give the same result as one 30 Hz step. Do not add support for other frame rates, and do
-   not use interpolation (drawing made-up in-between pictures). Both are fixed decisions of the project.
+   not use interpolation (drawing extra frames between two game steps): neither is planned.
 4. **Mark the line** with a comment that starts with `// F6:` and says why.
 5. **Add a unit test** if the formula is new. Copy a file in `tools\f6unit` and adapt it. Run it by name:
 
