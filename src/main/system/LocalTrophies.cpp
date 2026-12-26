@@ -17,6 +17,7 @@
 
 #include "auto/d2auto.h"
 #include "m2/Platform.h"
+#include "openkami/Cheats.h"
 #include "openkami/Trophies.h"
 
 namespace ext {
@@ -153,6 +154,7 @@ extern "C" u64* FUN_1801517d0(u64* self, u64 table, u32 count, u64) {
 }
 
 // Unlocks trophy index of the table (when not unlocked yet and the statistics are ready). 1 when it is unlocked.
+// OpenKami: not while a switch of the Cheats page is on (Cheats.h); the game does not ask again for most of them.
 // FUNCTION: MAIN 0x180152150
 extern "C" u64 FUN_180152150(u64 self, int index) {
     u8* s = stats();
@@ -162,7 +164,7 @@ extern "C" u64 FUN_180152150(u64 self, int index) {
     u8* e = table + index * kEntrySize;
     if (e[kUnlockedAt] != 0)
         return 1;
-    if (s[0x14] == 0)
+    if (s[0x14] == 0 || openkami::TrophiesPaused())
         return 0;
     int date = record(*(const char**)(e + kNameAt));
     e[kUnlockedAt] = 1;
@@ -171,10 +173,10 @@ extern "C" u64 FUN_180152150(u64 self, int index) {
     return 1;
 }
 
-// Unlocks a trophy by name (when the statistics are ready).
+// Unlocks a trophy by name (when the statistics are ready; not while a cheat is on, as above).
 // FUNCTION: MAIN 0x180151cb0
 extern "C" u64 FUN_180151cb0(s64 self, const char* name) {
-    if (*(char*)(self + 0x14) == 0)
+    if (*(char*)(self + 0x14) == 0 || openkami::TrophiesPaused())
         return 0;
     record(name);
     return 1;

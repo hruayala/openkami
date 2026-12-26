@@ -2,9 +2,10 @@
 // Unit tests for the Cheats page's switches and actions (include/openkami/Cheats.h) with the game's real functions:
 // each switch off / on / off / on, the game's own technique mask and what a save gets while a switch is on, the pause
 // in the scenes that hold the mask and in the last chapter, the actions at their limits.
-// F6UNIT_LINK: src/main/openkami/Cheats.cpp src/main/openkami/Settings.cpp src/main/game/Object180496530.cpp src/main/game/B_1803388d0.cpp src/main/readable/misc_1803c0000_1803d0000.cpp src/main/readable/misc_1802d0000_1802e0000.cpp src/main/readable/misc_1805f0000_180600000.cpp src/main/readable/misc_180430000_180440000.cpp src/main/readable/misc_1804c0000_1804d0000.cpp src/main/auto/18012bb20_180230000.cpp src/main/auto/1803368d0_1804fbb50.cpp src/main/lifted/180170000_180180000.cpp src/main/lifted/1805f0000_180600000.cpp src/main/game/FudesetModel.cpp
+// F6UNIT_LINK: src/main/openkami/Cheats.cpp src/main/openkami/Settings.cpp src/main/game/Object180496530.cpp src/main/game/B_1803388d0.cpp src/main/readable/misc_1803c0000_1803d0000.cpp src/main/readable/misc_1802d0000_1802e0000.cpp src/main/readable/misc_1805f0000_180600000.cpp src/main/readable/misc_180430000_180440000.cpp src/main/readable/misc_1804c0000_1804d0000.cpp src/main/auto/18012bb20_180230000.cpp src/main/auto/1803368d0_1804fbb50.cpp src/main/lifted/180170000_180180000.cpp src/main/lifted/1805f0000_180600000.cpp src/main/game/FudesetModel.cpp src/main/system/LocalTrophies.cpp src/main/openkami/Trophies.cpp src/main/openkami/TrophyText.cpp
 #include "f6unit_rt.h"
 #include "openkami/Cheats.h"
+#include "openkami/Trophies.h"
 
 #include <direct.h>
 
@@ -24,11 +25,20 @@ void FUN_1805fa2a0();
 void FUN_1805f9c50(uint32_t, char);
 void FUN_180436c30(int64_t*);
 void FUN_180436ea0(int64_t*);
+uint64_t* FUN_1801517d0(uint64_t*, uint64_t, uint32_t, uint64_t);
+uint64_t FUN_180152150(uint64_t, int);
+uint64_t FUN_180151cb0(int64_t, const char*);
 }
 
 // The invincibility item as the game asks for it (0x180413b60 -> 0x180424980): not owned.
 static uint8_t g_item = 0;
 extern "C" uint8_t FUN_180424980(uint64_t, uint32_t) { return g_item; }
+
+// The folder of trophies.txt and its memory.
+static const char* TestUserFolder() { return "build/f6unit/openkami/cheats_user"; }
+extern "C" const char* (*g_impUserFolder)() __asm__("__imp_?GetLocalUserDataRootDirectory@m2@@YAPEBDXZ");
+extern "C" const char* (*g_impUserFolder)() = &TestUserFolder;   // the kernel's, as the game imports it
+static void* TestAlloc(size_t n, unsigned, uint64_t) { return malloc(n); }
 
 static int g_failures = 0;
 #define CHECK(cond, msg) do { \
@@ -334,6 +344,62 @@ static void TestActions()
     CHECK(!RunCheatAction(kCheatPurse) && !RunCheatAction(kCheatPouch) && !RunCheatAction(kCheatPraise), "no save: nothing");
 }
 
+static bool TrophyFileHas(const char* name)
+{
+    char buf[512] = {};
+    if (FILE* f = fopen("build/f6unit/openkami/cheats_user/trophies.txt", "rb")) {
+        fread(buf, 1, sizeof(buf) - 1, f);
+        fclose(f);
+    }
+    return FindTrophyInFile(buf, name, nullptr);
+}
+
+// The game's two ways to unlock a trophy, with each switch on and off.
+static void TestTrophyPause()
+{
+    Fresh();
+    _mkdir("build/f6unit/openkami/cheats_user");
+    remove("build/f6unit/openkami/cheats_user/trophies.txt");
+    ResetTrophyState();
+    f6u::ref<void*>(0x180671388ull) = (void*)&TestAlloc;
+    f6u::ref<void*>(0x180671380ull) = (void*)&free;
+    static uint8_t table[8 * 0x198];
+    static char names[8][8];
+    static uint64_t stats[16];
+    memset(table, 0, sizeof(table));
+    for (int i = 0; i < 8; ++i) {
+        snprintf(names[i], sizeof(names[i]), "T_%d", i);
+        *(const char**)(table + i * 0x198 + 8) = names[i];
+    }
+    FUN_1801517d0(stats, (uint64_t)table, 8, 0);
+    f6u::ref<void*>(0x1807e6b30ull) = stats;
+
+    CHECK(FUN_180152150(0, 5) == 1 && TrophyFileHas("T_5") && IsTrophyUnlocked(5), "off: unlocked");
+    bool SettingsData::*const all[] = { &SettingsData::cheatAllBrush, &SettingsData::cheatInk,
+                                       &SettingsData::cheatNoDamage, &SettingsData::cheatStrong };
+    for (int i = 0; i < 4; ++i) {
+        const int id = i + 1;
+        Switch(all[i], true);
+        CHECK(FUN_180152150(0, id) == 0 && FUN_180151cb0((int64_t)stats, names[id]) == 0, "on: not unlocked");
+        CHECK(!TrophyFileHas(names[id]) && !IsTrophyUnlocked(id) && table[id * 0x198 + 0x190] == 0, "on: nowhere recorded");
+        CHECK(FUN_180152150(0, 5) == 1 && TrophyFileHas("T_5"), "on: one unlocked before stays");
+        Switch(all[i], false);
+        CHECK(!TrophyFileHas(names[id]), "off again: not made up for");
+        CHECK(FUN_180152150(0, id) == 1 && TrophyFileHas(names[id]) && IsTrophyUnlocked(id), "off again: unlocked when asked");
+    }
+    // Paused scenes do not matter: the switch is on, so the trophies stay paused.
+    Switch(&SettingsData::cheatAllBrush, true);
+    OnBrushMaskSaved(kSceneEndHooked);
+    CHECK(BrushCheatPaused() && FUN_180152150(0, 6) == 0, "in a scene that pauses the techniques too");
+    OnBrushMaskRestored();
+    Switch(&SettingsData::cheatAllBrush, false);
+    // An action does not pause them.
+    SaveInt(0x10) = 5;
+    CHECK(RunCheatAction(kCheatPurse) && FUN_180152150(0, 7) == 1, "after an action: unlocked");
+    remove("build/f6unit/openkami/cheats_user/trophies.txt");
+    _rmdir("build/f6unit/openkami/cheats_user");
+}
+
 static void TestKeys()
 {
     Fresh();
@@ -381,6 +447,7 @@ int main()
     TestNoDamage();
     TestStrong();
     TestActions();
+    TestTrophyPause();
     TestKeys();
     if (g_failures) {
         fprintf(stderr, "openkami_cheats: %d FAILED\n", g_failures);
