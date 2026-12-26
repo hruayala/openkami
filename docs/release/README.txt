@@ -95,6 +95,7 @@ Open Options from the title screen or from the in-game pause menu and scroll pas
 - Skip Intro (Off / On): when On, the title goes straight to "press any button", without the logos and the opening
   movie (ini key skip_intro). Applies at the next title screen.
 - Trophies: opens the trophy book (see Trophies below).
+- Cheats: opens the Cheats page (see Cheats below).
 
 Change values with Left / Right; leaving the page with OK asks whether to save the changes, and Default restores
 the defaults. The settings are stored in user\openkami.ini (fps, pause_in_background, renderer, skip_intro).
@@ -106,6 +107,29 @@ Environment overrides (when set, they override openkami.ini and mark the menu ro
 - OPENKAMI_FPS=60 or OPENKAMI_FPS=30
 - SDL_GPU_DRIVER=direct3d12 or SDL_GPU_DRIVER=vulkan
 - OPENKAMI_LANGUAGE=english (default), japanese, french, or german
+
+
+Cheats
+------
+Options > OpenKami > Cheats. Everything is off by default. Use a separate save for cheats.
+
+Switches (ini keys cheat_all_brush, cheat_unlimited_ink, cheat_no_damage,
+cheat_strong_attacks; they are not part of the save):
+- All Brush Techniques: every technique can be drawn, also ones the story has not given you yet, so the story's
+  order can break. Off: only your own techniques again. It pauses in the scenes that take your techniques away
+  and in the last chapters, until you have them back.
+- Unlimited Ink: drawing uses no ink.
+- No Damage: hits and falls take no health.
+- Strong Attacks: attacks are ten times as strong.
+
+While a switch is on, no trophy is unlocked. A trophy of the story that you pass meanwhile is lost for that
+playthrough.
+
+Actions. They change your save, and once you have saved they cannot be undone. Each asks first. They work in the
+game, not on the title screen, and do not pause trophies:
+- Fill the Purse: money up to your purse's limit. It does not count as money earned.
+- Fill the Astral Pouch: food up to its maximum.
+- Add 1000 Praise: praise to spend. It does not count as praise earned.
 
 
 Trophies

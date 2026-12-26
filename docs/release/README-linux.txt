@@ -93,7 +93,7 @@ the file and the page.
 The OpenKami options page
 -------------------------
 Open Options from the title screen or from the in-game pause menu and scroll past Controls to OpenKami. The page
-has four rows:
+has five rows:
 - Frame Rate (60 / 30): the game logic runs at 60 Hz (smooth movement, camera, combat and menus, with no frame
   interpolation) or at the original 30 Hz (ini key fps). Changed on the title screen, it applies at once; changed
   in the game, it applies after the next area load, so that running scene timers stay consistent.
@@ -102,6 +102,7 @@ has four rows:
 - Skip Intro (Off / On): when On, the title goes straight to "press any button", without the logos and the
   opening movie (ini key skip_intro).
 - Trophies: opens the trophy book (see Trophies below).
+- Cheats: opens the Cheats page (see Cheats below).
 
 OpenKami on Linux draws with Vulkan only (through SDL's GPU layer), so the page has no Renderer row (the Windows
 version has one). A renderer= line in openkami.ini, for example from a file shared with a Windows install, is not
@@ -116,6 +117,29 @@ Environment overrides (when set, they win over openkami.ini):
 - OPENKAMI_FPS=60 or OPENKAMI_FPS=30 (the Frame Rate row then shows "env" and cannot be changed)
 - SDL_GPU_DRIVER=vulkan (the only graphics backend on Linux; GPU11_DRIVER is read the same way)
 - OPENKAMI_LANGUAGE=english (default), japanese, french, or german
+
+
+Cheats
+------
+Options > OpenKami > Cheats. Everything is off by default. Use a separate save for cheats.
+
+Switches (ini keys cheat_all_brush, cheat_unlimited_ink, cheat_no_damage,
+cheat_strong_attacks; they are not part of the save):
+- All Brush Techniques: every technique can be drawn, also ones the story has not given you yet, so the story's
+  order can break. Off: only your own techniques again. It pauses in the scenes that take your techniques away
+  and in the last chapters, until you have them back.
+- Unlimited Ink: drawing uses no ink.
+- No Damage: hits and falls take no health.
+- Strong Attacks: attacks are ten times as strong.
+
+While a switch is on, no trophy is unlocked. A trophy of the story that you pass meanwhile is lost for that
+playthrough.
+
+Actions. They change your save, and once you have saved they cannot be undone. Each asks first. They work in the
+game, not on the title screen, and do not pause trophies:
+- Fill the Purse: money up to your purse's limit. It does not count as money earned.
+- Fill the Astral Pouch: food up to its maximum.
+- Add 1000 Praise: praise to spend. It does not count as praise earned.
 
 
 Trophies

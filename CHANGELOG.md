@@ -7,6 +7,9 @@ Changes that players, builders or contributors notice. The format follows
 
 ### Added
 - `tools/leak_audit.py`: every release is checked byte by byte for parts of the original `main.dll`.
+- A Cheats page (Options > OpenKami > Cheats), everything off by default. Four switches: All Brush Techniques, Unlimited
+  Ink, No Damage, Strong Attacks. Three actions that change the save and ask first: Fill the Purse, Fill the Astral Pouch,
+  Add 1000 Praise. No trophy is unlocked while a switch is on.
 
 ### Changed
 - The build no longer translates CRI's audio and video library. `main.dll` uses the library's original code, which comes
