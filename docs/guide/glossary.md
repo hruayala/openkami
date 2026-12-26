@@ -177,8 +177,11 @@ Example: files named `F6....h` in `include\game`.
 behave exactly as before. Typical forms: add half as much each step, or count only every second step.
 Example: `x += F6RK(2.0f);` adds 2 at 30 Hz and 1 twice at 60 Hz.
 
-**Interpolation.** Drawing made-up pictures between real game steps. OpenKami does **not** do this.
-Example: it is ruled out for this project.
+**Interpolation.** Drawing extra frames between two game steps, with each object, bone and the camera placed part of the way
+between its last two positions. It makes motion smoother on fast displays and adds about one step of delay. It is not the
+same as frame generation, which computes new pictures from finished ones. OpenKami does neither: it draws one frame for
+each game step.
+Example: with 60 steps per second, a 120 Hz display shows each frame twice.
 
 **Rate-aware, rate-free.** Rate-aware code already handles both rates. Rate-free code gives the same result at any
 rate and needs no change.
