@@ -24,6 +24,16 @@ uint64_t BrushExtraNow();
 
 inline uint64_t CheatBrushExtra() { return g_openkamiCheatBrush == kMagicCheatBrush ? BrushExtraNow() : 0; }
 inline bool CheatBrushHas(int bit) { return ((CheatBrushExtra() >> bit) & 1) != 0; }
+// Two techniques have an upgrade level, 1 to 3 (the brush object's table +0x80, one byte per technique; the save's
+// +0x280): Power Slash and Cherry Bomb. The switch makes the code that uses a level see 3. The table itself is never
+// written, and the save and the scene that raises a level (0x1804a5670) read it as it is.
+constexpr int kPowerSlashBit = 0xc;
+constexpr int kCherryBombBit = 0x19;
+constexpr uint32_t kTopBrushLevel = 3;
+inline uint32_t CheatBrushLevel(uint32_t bit, uint32_t level)
+{
+    return (bit == kPowerSlashBit || bit == kCherryBombBit) && CheatBrushExtra() != 0 ? kTopBrushLevel : level;
+}
 inline bool CheatInk() { return g_openkamiCheatInk == kMagicCheatInk; }
 inline bool CheatNoDamage() { return g_openkamiCheatNoDamage == kMagicCheatNoDamage; }
 inline bool CheatStrong() { return g_openkamiCheatStrong == kMagicCheatStrong; }

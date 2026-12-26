@@ -116,8 +116,9 @@ Options > OpenKami > Cheats. Everything is off by default. Use a separate save f
 Switches (ini keys cheat_all_brush, cheat_unlimited_ink, cheat_no_damage,
 cheat_strong_attacks; they are not part of the save):
 - All Brush Techniques: every technique can be drawn, also ones the story has not given you yet, so the story's
-  order can break. Off: only your own techniques again. It pauses in the scenes that take your techniques away
-  and in the last chapters, until you have them back.
+  order can break. Power Slash and Cherry Bomb work at level 3; the brush menu still shows what you own. Off: only
+  your own techniques and levels again. It pauses in the scenes that take your techniques away and in the last
+  chapters, until you have them back.
 - Unlimited Ink: drawing uses no ink.
 - No Damage: hits and falls take no health.
 - Strong Attacks: attacks are ten times as strong.
