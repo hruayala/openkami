@@ -636,7 +636,7 @@ bool frame4(GXPacket& gx, m2::render::Texture2D* tex)
     return true;
 }
 
-// Frame 5 (P3 GXPacket coverage): Scaler post-process output (FXAA2 + Lanczos3 stretchRect from off-screen targets
+// Frame 5 (P3 GXPacket coverage): Scaler post-process output (copy + Lanczos3 stretchRect from off-screen targets
 // into the back buffer through the kernel's own m2::render::Scaler).
 bool frame5(GXPacket& gx, m2::render::Texture2D* tex)
 {
@@ -668,13 +668,15 @@ bool frame5(GXPacket& gx, m2::render::Texture2D* tex)
     if (!draw(gx, v, 6))
         return false;
 
-    // Run Scaler::fxaa2(backBuffer, RT4) followed by Scaler::stretchRect(backBuffer right inset, RTHalf, LANCZOS3_H)
+    // Run Scaler::fxaa2 and Scaler::copy(backBuffer, RT4) followed by Scaler::stretchRect(backBuffer right inset, RTHalf, LANCZOS3_H)
     gx.swapRenderTarget(GXPacket::RENDER_TARGET_MAIN, false);
     m2::render::Texture2D* back = gx.getRenderTargetTexture(GXPacket::RENDER_TARGET_MAIN);
     m2::render::Texture2D* rt4 = gx.getRenderTargetTexture(GXPacket::RENDER_TARGET_4);
     m2::render::Texture2D* rtHalf = gx.getRenderTargetTexture(GXPacket::RENDER_TARGET_HALF);
     m2::render::Scaler* scaler = M2Render_()->getDevice()->getScaler();
+    // OpenKami's edge smoothing is not the original's picture (gxcheck measures it): run it, then copy over it.
     scaler->fxaa2(back, rt4);
+    scaler->copy(back, rt4);
     hx::RectF srcInset = {8.0f, 8.0f, (float)rtHalf->getWidth() - 16.0f, (float)rtHalf->getHeight() - 16.0f};
     hx::RectF dstInset = {0.0f, 0.0f, 280.0f, 200.0f};
     scaler->stretchRect(back, &dstInset, rtHalf, &srcInset, m2::render::Scaler::FILTER_TYPE_LANCZOS3_H);

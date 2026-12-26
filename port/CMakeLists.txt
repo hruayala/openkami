@@ -105,7 +105,6 @@ ok_add_shaders(gx_shaders
     # Scaler and Device shaders (gx_scaler.hlsl, gx_device.hlsl)
     shaders/gx/gx_scaler_sdl.hlsl VS_Standard vs_6_0
     shaders/gx/gx_scaler_sdl.hlsl VS_Stretch vs_6_0
-    shaders/gx/gx_scaler_sdl.hlsl VS_FXAA2 vs_6_0
     shaders/gx/gx_scaler_sdl.hlsl VS_MSAA4_SSAA2 vs_6_0
     shaders/gx/gx_scaler_sdl.hlsl VS_MSAA4_SSAA4 vs_6_0
     shaders/gx/gx_scaler_sdl.hlsl VS_ReloadZCull vs_6_0
@@ -115,7 +114,7 @@ ok_add_shaders(gx_shaders
     shaders/gx/gx_scaler_sdl.hlsl PS_MSAA4_SSAA ps_6_0
     shaders/gx/gx_scaler_sdl.hlsl PS_Lanczos3_H ps_6_0
     shaders/gx/gx_scaler_sdl.hlsl PS_Lanczos3_V ps_6_0
-    shaders/gx/gx_scaler_sdl.hlsl PS_FXAA2 ps_6_0
+    shaders/gx/gx_scaler_sdl.hlsl PS_EdgeSmooth ps_6_0
     shaders/gx/gx_scaler_sdl.hlsl PS_Standard_Resolved ps_6_0
     shaders/gx/gx_device_sdl.hlsl VS_Screen vs_6_0
     shaders/gx/gx_device_sdl.hlsl PS_Color ps_6_0

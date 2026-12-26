@@ -32,8 +32,8 @@ struct Shaders {
 
 // Original shaders the Scaler/Device/MSAA scenes use (loaded into Shaders::more).
 inline const char* const kMoreShaders[] = {
-    "Scaler_VS_Standard", "Scaler_VS_DownSample", "Scaler_VS_Stretch", "Scaler_VS_FXAA2", "Scaler_VS_MSAA4_SSAA4",
-    "Scaler_VS_ReloadZCull", "Scaler_PS_Standard", "Scaler_PS_Lanczos3_V", "Scaler_PS_FXAA2", "Scaler_PS_MSAA4_SSAA4",
+    "Scaler_VS_Standard", "Scaler_VS_DownSample", "Scaler_VS_Stretch", "Scaler_VS_MSAA4_SSAA4",
+    "Scaler_VS_ReloadZCull", "Scaler_PS_Standard", "Scaler_PS_Lanczos3_V", "Scaler_PS_Lanczos3_H", "Scaler_PS_MSAA4_SSAA4",
     "Scaler_PS_Depth_DownSample", "Scaler_PS_ReloadZCull", "Scaler_PS_Standard_MS2x", "Scaler_PS_Standard_MS",
     "GXPacket_PS_Perspective_8x", "Device_vsScreen", "Device_psColor",
 };
@@ -46,7 +46,7 @@ enum Scene {
     kCoverageDither,
     kDeferredFrame,     // deferred context: forceDraw-style mid-frame list, carried state, release on a thread
     kDeferredOrder,     // command lists executed out of recording order, restore TRUE/FALSE, nested execution
-    kScalerFilters,     // Scaler copy, Lanczos3, FXAA2, SSAA4 (one per quadrant)
+    kScalerFilters,     // Scaler copy, Lanczos3 (both directions), SSAA4 (one per quadrant)
     kScalerDepth,       // depth copy (Depth_DownSample), ReloadZCull, Device_vsScreen/psColor depth visualisation
     kMsaaResolve,       // 2x/4x/8x targets read by Standard_MS2x, Standard_MS (4x), Perspective_8x (gpu11: resolves)
     kSwapChain,         // the kernel's DXGI chain, back buffer render + readback, Present, ResizeBuffers rules

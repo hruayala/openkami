@@ -757,6 +757,112 @@ bool testPixelShader(const fs::path& shaders, const fs::path& source, const char
     return true;
 }
 
+// ---- edge smoothing (PS_EdgeSmooth): OpenKami's own shader, measured instead of compared -------------------------------
+
+// Draws shapes with jagged edges, smooths them, and measures the distance to the same shapes drawn with 16x16 samples per
+// pixel. Must hold: clearly nearer than the jagged picture, not worse than the original's shader, plain areas untouched.
+bool testEdgeSmooth(const fs::path& shaders, const fs::path& source, Report& report)
+{
+    Blob orig, port;
+    if (!readFile(shaders / "Scaler_PS_FXAA2.dxbc", orig) || !compilePort(source, "PS_EdgeSmooth", "ps_4_1", port))
+        return false;
+    std::printf("PS_EdgeSmooth (own shader, measured)\n");
+    struct Shape { float x, y, angle, halfLength, halfWidth; int color; };
+    const int kScenes = 8, kFine = 16;
+    double jagged = 0, original = 0, own = 0;
+    bool ok = true;
+    for (int scene = 0; scene < kScenes; scene++) {
+        Rng rng(100 + scene);
+        std::vector<Shape> shapes;
+        for (int i = 0; i < 6; i++) {
+            const float widths[3] = {1.5f, 4.0f, 12.0f};
+            const float angle = i % 2 ? rng.uniform(0.0f, 3.14159f) : rng.uniform(-0.2f, 0.2f);
+            shapes.push_back({rng.uniform(8, 56), rng.uniform(8, 56), angle, rng.uniform(8, 24), widths[i % 3],
+                              (int)(rng.next() & 0xFFFFFF)});
+        }
+        const auto colorAt = [&](float x, float y) {
+            int color = 0xB0C8D8;
+            for (const Shape& s : shapes) {
+                const float u = (x - s.x) * std::cos(s.angle) + (y - s.y) * std::sin(s.angle);
+                const float v = (y - s.y) * std::cos(s.angle) - (x - s.x) * std::sin(s.angle);
+                if (std::fabs(u) < s.halfLength && std::fabs(v) < s.halfWidth)
+                    color = s.color;
+            }
+            return color;
+        };
+        std::vector<uint32_t> texels(kSize * kSize);
+        std::vector<float> ideal(kSize * kSize * 3, 0.0f);
+        for (int y = 0; y < kSize; y++)
+            for (int x = 0; x < kSize; x++) {
+                texels[y * kSize + x] = 0xFF000000u | (uint32_t)colorAt(x + 0.5f, y + 0.5f);
+                for (int s = 0; s < kFine * kFine; s++) {
+                    const int color = colorAt(x + (s % kFine + 0.5f) / kFine, y + (s / kFine + 0.5f) / kFine);
+                    for (int c = 0; c < 3; c++)
+                        ideal[(y * kSize + x) * 3 + c] += ((color >> (8 * c)) & 255) / (255.0f * kFine * kFine);
+                }
+            }
+        D3D11_TEXTURE2D_DESC td{(UINT)kSize, (UINT)kSize, 1, 1, DXGI_FORMAT_R8G8B8A8_UNORM, {1, 0}, D3D11_USAGE_DEFAULT,
+                                D3D11_BIND_SHADER_RESOURCE, 0, 0};
+        D3D11_SUBRESOURCE_DATA init{texels.data(), (UINT)kSize * 4, 0};
+        D3D11_SAMPLER_DESC sd{};
+        sd.Filter = D3D11_FILTER_MIN_MAG_MIP_LINEAR;
+        sd.AddressU = sd.AddressV = sd.AddressW = D3D11_TEXTURE_ADDRESS_CLAMP;
+        sd.MaxLOD = D3D11_FLOAT32_MAX;
+        Com<ID3D11Texture2D> tex;
+        Com<ID3D11ShaderResourceView> srv;
+        Com<ID3D11SamplerState> sampler;
+        if (FAILED(g_device->CreateTexture2D(&td, &init, tex.put())) ||
+            FAILED(g_device->CreateShaderResourceView(tex.get(), nullptr, srv.put())) ||
+            FAILED(g_device->CreateSamplerState(&sd, sampler.put())))
+            return false;
+        ID3D11ShaderResourceView* textures[4] = {srv.get(), nullptr, nullptr, nullptr};
+        ID3D11SamplerState* samplers[4] = {sampler.get(), nullptr, nullptr, nullptr};
+        Constants c = makeConstants(rng, 0, 0, 0, 0);
+        ConstantBuffers cbs;
+        cbs.create(c);
+        scalerConstants(cbs, rng, (float)kSize);
+        // One triangle over the whole target; zw: the original vertex shader's second position, 0.75 texels up and left.
+        std::vector<float> vertices;
+        for (int i = 0; i < 3; i++) {
+            const float u = i == 1 ? 2.0f : 0.0f, v = i == 2 ? 2.0f : 0.0f, back = 0.75f / kSize;
+            const float vertex[20] = {u * 2 - 1, 1 - v * 2, 0, 1, u, v, u - back, v - back};
+            vertices.insert(vertices.end(), vertex, vertex + 20);
+        }
+        const std::vector<float> a = runPixelShader(orig, vertices, cbs, 1, textures, samplers);
+        const std::vector<float> b = runPixelShader(port, vertices, cbs, 1, textures, samplers);
+        if (a.size() != (size_t)kSize * kSize * 4 || b.size() != a.size())
+            return false;
+        int touched = 0;
+        for (int y = 0; y < kSize; y++)
+            for (int x = 0; x < kSize; x++) {
+                bool plain = true;
+                for (int d = 0; d < 9; d++) {
+                    const int nx = x + d % 3 - 1, ny = y + d / 3 - 1;
+                    if (nx >= 0 && ny >= 0 && nx < kSize && ny < kSize)
+                        plain &= texels[ny * kSize + nx] == texels[y * kSize + x];
+                }
+                for (int k = 0; k < 3; k++) {
+                    const size_t at = (size_t)(y * kSize + x);
+                    const float want = ideal[at * 3 + k], in = ((texels[at] >> (8 * k)) & 255) / 255.0f;
+                    jagged += (in - want) * (in - want);
+                    original += (a[at * 4 + k] - want) * (a[at * 4 + k] - want);
+                    own += (b[at * 4 + k] - want) * (b[at * 4 + k] - want);
+                    if (plain && std::fabs(b[at * 4 + k] - in) > 0.002f)
+                        touched++;
+                }
+            }
+        if (touched) {
+            std::printf("  scene %d: %d values changed in plain areas\n", scene, touched);
+            ok = false;
+        }
+    }
+    std::printf("  squared error: jagged %.1f, original's shader %.1f, ours %.1f\n", jagged, original, own);
+    ok &= own < jagged * 0.6 && own <= original;
+    report.tests++;
+    report.failed += ok ? 0 : 1;
+    return true;
+}
+
 // ---- multisample resolve shaders (PS_Perspective_<n>x): an n-sample source texture ------------------------------------
 
 // Fills every sample of a multisampled float texture with its own pseudo-random value (per-sample shading).
@@ -1121,7 +1227,7 @@ int main(int argc, char** argv)
     const fs::path device = source / "gx_device.hlsl";
     const struct { const char* original; const char* entry; } scalerVS[] = {
         {"Scaler_VS_Standard", "VS_Standard"}, {"Scaler_VS_DownSample", "VS_Standard"},
-        {"Scaler_VS_Stretch", "VS_Stretch"}, {"Scaler_VS_FXAA2", "VS_FXAA2"},
+        {"Scaler_VS_Stretch", "VS_Stretch"},
         {"Scaler_VS_MSAA4_SSAA2", "VS_MSAA4_SSAA2"}, {"Scaler_VS_MSAA4_SSAA4", "VS_MSAA4_SSAA4"},
         {"Scaler_VS_ReloadZCull", "VS_ReloadZCull"},
     };
@@ -1132,7 +1238,7 @@ int main(int argc, char** argv)
         {"Scaler_PS_Standard", "PS_Standard"}, {"Scaler_PS_Depth_DownSample", "PS_Depth_DownSample"},
         {"Scaler_PS_ReloadZCull", "PS_ReloadZCull"}, {"Scaler_PS_MSAA4_SSAA2", "PS_MSAA4_SSAA"},
         {"Scaler_PS_MSAA4_SSAA4", "PS_MSAA4_SSAA"}, {"Scaler_PS_Lanczos3_H", "PS_Lanczos3_H"},
-        {"Scaler_PS_Lanczos3_V", "PS_Lanczos3_V"}, {"Scaler_PS_FXAA2", "PS_FXAA2"},
+        {"Scaler_PS_Lanczos3_V", "PS_Lanczos3_V"},
     };
     for (const auto& t : scalerPS)
         ran &= testPixelShader(shaders, scaler, (std::string(t.original) + ".dxbc").c_str(), t.entry, report,
@@ -1144,6 +1250,7 @@ int main(int argc, char** argv)
         ran &= testResolveShader(shaders, scaler, ("Scaler_PS_Depth_DownSample_MS" + n + ".dxbc").c_str(),
                                  ("PS_Depth_DownSample_MS" + n).c_str(), samples, report, 3, scalerResolveConstants);
     }
+    ran &= testEdgeSmooth(shaders, scaler, report);
     ran &= testVertexShader(shaders, device, "Device_vsScreen.dxbc", "VS_Screen", report);
     ran &= testPixelShader(shaders, device, "Device_psColor.dxbc", "PS_Color", report);
     ran &= testGuardBand(shaders, model, "GXPacket_VS_NSkinBlack.dxbc", "VS_NSkinBlack_GS", report);

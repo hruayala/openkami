@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // P3: ports of the kernel's Scaler shaders (flower_kernel.dll m2::render::Scaler: copies, downsamples, stretch/Lanczos
-// filters, FXAA, SSAA box filters, depth copies, multisample resolves), written from build/shaders/Scaler_*.asm (+ .hex.asm
-// for exact constants) and checked against the originals by port/src/gxcheck.
+// filters, SSAA box filters, depth copies, multisample resolves), written from build/shaders/Scaler_*.asm (+ .hex.asm
+// for exact constants) and checked against the originals by port/src/gxcheck. PS_EdgeSmooth is our own shader.
 //
 // One source, two builds (as gx_common.hlsli): FXC with the original slots (cb0 gSurfaceSize/gDepth/gSampleCount, cb1
 // gTextureSize, cb2 gGeometryScaleOffset/gTextureScaleOffset, cb3 gLanczosWeight; t0/s0 base texture, t2 multisampled
@@ -69,7 +69,7 @@ struct ScalerVertex {
     float2 uv : SC_IN_UV;
 };
 
-// xy: texture coordinate, zw: texture size (or, for VS_FXAA2, the top-left tap position).
+// xy: texture coordinate, zw: texture size.
 struct ScalerVaryings {
     float4 pos : SV_Position;
     float4 uv : TEXCOORD0;
@@ -99,20 +99,6 @@ ScalerVaryings VS_Stretch(ScalerVertex v)
     ScalerVaryings o;
     o.pos = float4(v.pos.xy * GEOMETRY_SCALE_OFFSET.xy + GEOMETRY_SCALE_OFFSET.zw, v.pos.zw);
     o.uv = float4(v.uv * TEXTURE_SCALE_OFFSET.xy + TEXTURE_SCALE_OFFSET.zw, TEXTURE_SIZE_VS.xy);
-    return o;
-}
-
-// FXAA 2 (VS_FXAA2, PS_FXAA2): the algorithm is Timothy Lottes' FXAA, published by NVIDIA Corporation
-// (white paper: https://developer.download.nvidia.com/assets/gamedev/files/sdk/11/FXAA_WhitePaper.pdf). These two
-// shaders are reconstructed from the compiled shaders of the original game, not copied from NVIDIA's source. NVIDIA's
-// license text for FXAA is not reproduced here; see THIRD-PARTY-NOTICES.md.
-// VS_FXAA2: uv in xy, the top-left tap (uv - 0.75 texel) in zw.
-ScalerVaryings VS_FXAA2(ScalerVertex v)
-{
-    ScalerVaryings o;
-    o.pos = v.pos;
-    const float2 texel = 1.0 / TEXTURE_SIZE_VS.xy;
-    o.uv = float4(v.uv, -texel * 0.75 + v.uv);
     return o;
 }
 
@@ -218,43 +204,86 @@ float4 PS_Lanczos3_V(ScalerVaryings i) : SV_Target
     return lanczos3(i.uv.xy, float2(0.0, 1.0));
 }
 
-// PS_FXAA2: FXAA 2 (NW/NE/SW/SE luma around the top-left tap in uv.zw, edge direction, two-tap and four-tap blends,
-// the four-tap one used when its luma stays inside the neighbourhood's range). Constants from the .hex.asm listing.
-float fxaaLuma(float3 c)
+// PS_EdgeSmooth: smooths jagged edges (the game's option FXAA). OpenKami's own, with VS_Standard as its vertex shader.
+// The original's own shader for this option is not translated.
+// For a pixel beside an edge it looks along the edge both ways for the places where the edge steps to the next row of
+// pixels. Between two steps the real edge is a slanted line; the share of the pixel on the other side of that line is the
+// share of colour it takes from the pixel across the edge.
+static const int EDGE_STEPS = 12;             // how far to look along the edge, in pixels
+
+float brightness(float2 uv)
 {
-    return dot(c, float3(asfloat(0x3e991687), asfloat(0x3f1645a2), asfloat(0x3de978d5)));
+    return dot(gBaseTexture.SampleLevel(gLinearSampler, uv, 0.0).xyz, float3(0.299, 0.587, 0.114));
 }
 
-float4 PS_FXAA2(ScalerVaryings i) : SV_Target
+// Looks along `along`. middle and step: the brightness between the two rows, and how much the row across differs.
+// Returns the distance to the end of the edge; own is 1 when the pixel's own row changes there (the other side pushes
+// in), 0 when the row across does or no end is near.
+float edgeEnd(float2 uv, float2 along, float2 across, float middle, float step, out float own)
 {
-    const float2 nw = i.uv.zw;
-    const float lumaNE = fxaaLuma(gBaseTexture.SampleLevel(gLinearSampler, nw, 0.0, int2(1, 0)).xyz);
-    const float lumaSE = fxaaLuma(gBaseTexture.SampleLevel(gLinearSampler, nw, 0.0, int2(1, 1)).xyz);
-    const float lumaNW = fxaaLuma(gBaseTexture.SampleLevel(gLinearSampler, nw, 0.0).xyz);
-    const float lumaSW = fxaaLuma(gBaseTexture.SampleLevel(gLinearSampler, nw, 0.0, int2(0, 1)).xyz);
-    const float dirY = (lumaSE + lumaNE) - (lumaNW + lumaSW);
-    const float dirX = (lumaSE + lumaSW) - (lumaNE + lumaNW);
-    const float reduce = max((lumaSE + (lumaSW + (lumaNE + lumaNW))) * 0.03125, 0.0078125);
-    const float rcpDirMin = 1.0 / (reduce + min(abs(dirY), abs(dirX)));
-    float4 dir = float4(dirX, -dirY, dirX, -dirY) * rcpDirMin;
-    dir = min(max(dir, -8.0), 8.0) * (1.0 / TEXTURE_SIZE_PS.xyxy);
-    const float4 tapsB = dir * float4(-0.5, -0.5, 0.5, 0.5) + i.uv.xyxy;
-    const float4 tapsA = dir.zwzw * float4(asfloat(0xbe2aaaab), asfloat(0xbe2aaaab), asfloat(0x3e2aaaab),
-                                           asfloat(0x3e2aaaab)) + i.uv.xyxy;
-    float3 rgbB = (gBaseTexture.SampleLevel(gLinearSampler, tapsB.xy, 0.0).xyz +
-                   gBaseTexture.SampleLevel(gLinearSampler, tapsB.zw, 0.0).xyz) * 0.25;
-    const float3 sumA = gBaseTexture.SampleLevel(gLinearSampler, tapsA.xy, 0.0).xyz +
-                        gBaseTexture.SampleLevel(gLinearSampler, tapsA.zw, 0.0).xyz;
-    rgbB = sumA * 0.25 + rgbB;
-    const float3 rgbA = sumA * 0.5;
-    const float lumaB = fxaaLuma(rgbB);
-    float lumaMax = max(max(lumaSE, lumaSW), max(lumaNE, lumaNW));
-    float lumaMin = min(min(lumaSE, lumaSW), min(lumaNE, lumaNW));
-    const float lumaM = fxaaLuma(gBaseTexture.SampleLevel(gLinearSampler, i.uv.xy, 0.0).xyz);
-    lumaMin = min(lumaMin, lumaM);
-    lumaMax = max(lumaMax, lumaM);
-    const float t = (lumaB >= lumaMin ? 1.0 : 0.0) + (lumaB >= lumaMax ? -1.0 : -0.0);
-    return float4((1.0 - t) * rgbA + rgbB * t, 1.0);
+    own = 0.0;
+    [loop] for (int i = 1; i <= EDGE_STEPS; i++) {
+        const float2 p = uv + along * i;
+        const float here = (brightness(p) - middle) / step;              // -0.5 on the pixel's own side
+        const float there = (brightness(p + across) - middle) / step;    // 0.5 on the other side
+        if (here > -0.25 || there < 0.25) {
+            own = here > -0.25 && there >= 0.25 ? 1.0 : 0.0;
+            return i - 0.5;
+        }
+    }
+    return EDGE_STEPS - 0.5;
+}
+
+// The part of a pixel that lies beyond a line which starts half a pixel deep at the edge's end and is back at the border
+// after half the edge's length. distance: from that end to the pixel's centre.
+float edgeShare(float distance, float len)
+{
+    if (distance + 0.5 <= len * 0.5)
+        return 0.5 - distance / len;
+    const float rest = max(0.0, len * 0.5 - (distance - 0.5));
+    return rest * rest / (2.0 * len);
+}
+
+float4 PS_EdgeSmooth(ScalerVaryings i) : SV_Target
+{
+    const float2 uv = i.uv.xy;
+    const float2 texel = 1.0 / TEXTURE_SIZE_PS.xy;
+    const float2 dx = float2(texel.x, 0.0);
+    const float2 dy = float2(0.0, texel.y);
+    const float c = brightness(uv);
+    const float n = brightness(uv - dy);
+    const float s = brightness(uv + dy);
+    const float w = brightness(uv - dx);
+    const float e = brightness(uv + dx);
+    const float high = max(c, max(max(n, s), max(w, e)));
+    const float low = min(c, min(min(n, s), min(w, e)));
+    float2 offset = 0.0;
+    [branch] if (high - low >= max(0.03, 0.08 * high)) {
+        const float nw = brightness(uv - dy - dx);
+        const float ne = brightness(uv - dy + dx);
+        const float sw = brightness(uv + dy - dx);
+        const float se = brightness(uv + dy + dx);
+        // slope plus bend of the brightness, down and to the right: the edge lies across the larger one
+        const float top = nw + 2.0 * n + ne, bottom = sw + 2.0 * s + se;
+        const float left = nw + 2.0 * w + sw, right = ne + 2.0 * e + se;
+        const float vertical = abs(top - bottom) + abs(top + bottom - 2.0 * (w + 2.0 * c + e));
+        const float horizontal = abs(left - right) + abs(left + right - 2.0 * (n + 2.0 * c + s));
+        const bool lying = vertical >= horizontal;
+        const float2 along = lying ? dx : dy;
+        const float before = (lying ? n : w) - c;
+        const float after = (lying ? s : e) - c;
+        const bool first = abs(before) >= abs(after);
+        const float2 across = (lying ? dy : dx) * (first ? -1.0 : 1.0);
+        const float step = first ? before : after;
+        [branch] if (abs(step) > 0.001) {
+            float own1, own2;
+            const float d1 = edgeEnd(uv, -along, across, c + step * 0.5, step, own1);
+            const float d2 = edgeEnd(uv, along, across, c + step * 0.5, step, own2);
+            const float share = own1 * edgeShare(d1, d1 + d2) + own2 * edgeShare(d2, d1 + d2);
+            offset = across * min(share, 0.5);
+        }
+    }
+    return float4(gBaseTexture.SampleLevel(gLinearSampler, uv + offset, 0.0).xyz, 1.0);
 }
 
 #ifdef GX_SDL
