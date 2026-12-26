@@ -4,9 +4,11 @@
     python -I tools/check.py                   everything
     python -I tools/check.py MAIN --no-link    only compile and compare the game logic
     python -I tools/check.py --no-clang        skip the main.dll you play
+    python -I tools/check.py --play            only the main.dll you play, without the comparison build (a quick try)
 
 1. Builds every module with the original compiler version and compares it with the original programs. Every function
-   listed in config/baseline.json must still be identical (MATCH); one that is not is reported as `lost`.
+   listed in config/baseline.json must still be identical (MATCH); one that is not is reported as `lost`. Also checks
+   that config/link_names.json is up to date (tools/link_names.py).
 2. Links the kernel and the launcher.
 3. Compiles the game logic again with clang and links the main.dll you play (build/s3/clang/main.dll).
 4. Runs the checks of that main.dll: aligncheck, f6playcheck, int3check,
@@ -25,6 +27,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import link_names  # noqa: E402
 from compare import Comparer, ROOT  # noqa: E402
 
 BASELINE = ROOT / "config" / "baseline.json"
@@ -110,8 +113,8 @@ def clang_check(link):
     # build-time extraction (orig/main.dll -> build/s3/data/orig_data.s -> orig_data.obj + manifest.json)
     extract_inputs = address_inputs + [excl_p, s3 / "dead_funclets.txt", s3 / "fields.tsv", s3 / "unreloc.tsv", config / "symbols_main.csv",
         config / "main_names.csv", config / "modules.json"] + \
-        [tools / n for n in ("s3extract.py", "s3link.py", "s2link.py", "hybrid/hlink.py", "compare.py", "coff.py")] + \
-        [o for d in MAIN_OBJ_DIRS for o in (ROOT / d).rglob("*.obj")]
+        [tools / n for n in ("s3extract.py", "s3link.py", "s2link.py", "hybrid/hlink.py", "link_names.py", "compare.py", "coff.py")] + \
+        [link_names.PATH, *(ROOT / "build" / "clang" / "MAIN" / "obj").rglob("*.obj")]
     stamp, now = S3_DATA / "inputs.sha256", fingerprint(extract_inputs)
     need_extract = not all((S3_DATA / n).exists() for n in ("orig_data.obj", "manifest.json", "inputs.sha256")) or \
         stamp.read_text(encoding="utf-8") != now
@@ -306,7 +309,24 @@ def matched_set(module):
     c = Comparer(module)
     res = c.run()
     allres = {**c.discovered, **res}
-    return {f"{a:#x}" for a, r in allres.items() if r.status == "MATCH"}, len(res)
+    names = link_names.collect(c, res) if module == "MAIN" else None
+    return {f"{a:#x}" for a, r in allres.items() if r.status == "MATCH"}, len(res), names
+
+
+def link_names_check(names, other_compiler):
+    """config/link_names.json (used by the link of the play build) says what this comparison build says. A compiler that
+    matches fewer functions finds fewer names: only new names and other addresses count then."""
+    diff = link_names.differences(names)
+    if other_compiler:
+        diff = [d for d in diff if not d.startswith("no longer there")]
+    if diff:
+        print(f"LINKNAMES: FAILED   {len(diff)} differences in {link_names.PATH.name}; write it again with "
+              "python -I tools/link_names.py --write")
+        for d in diff[:10]:
+            print("   ", d)
+        return False
+    print(f"LINKNAMES: ok   {link_names.PATH.name} is up to date")
+    return True
 
 
 def main():
@@ -315,10 +335,17 @@ def main():
     ap.add_argument("--update", action="store_true", help="add newly matching functions to the baseline (maintainer only)")
     ap.add_argument("--no-link", action="store_true", help="compile and compare only")
     ap.add_argument("--no-clang", action="store_true", help="skip the clang-cl build and the play main.dll")
+    ap.add_argument("--play", action="store_true", help="only the main.dll you play and its checks, without the comparison "
+                    "build (not enough before a pull request)")
     args = ap.parse_args()
     mods = args.modules or list(json.loads((ROOT / "config" / "modules.json").read_text()))
     base = json.loads(BASELINE.read_text()) if BASELINE.exists() else {}
     failed = False
+
+    if args.play:
+        ok = clang_check(True) and static_init_check()
+        print("PLAY CHECK", "PASSED (nothing was compared with the original)" if ok else "FAILED")
+        return 0 if ok else 1
 
     for m in mods:
         code, out = run_tool("build.py", m)
@@ -332,7 +359,7 @@ def main():
         if m == "EXE" and launcher_is_encrypted():
             print("BUILD EXE: ok   not compared: the code in your okami.exe is encrypted (this is normal)")
             continue
-        now, annotated = matched_set(m)
+        now, annotated, names = matched_set(m)
         old = set(base.get(m, []))
         lost = sorted(old - now)
         if lost:
@@ -348,6 +375,8 @@ def main():
         for a in lost[:20]:
             print(f"    lost: {a}")
         if lost:
+            failed = True
+        elif names is not None and not link_names_check(names, bool(old - now)):
             failed = True
         if args.update and new:
             base[m] = sorted(old | now)

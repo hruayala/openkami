@@ -175,6 +175,7 @@ You rarely run these yourself. "How the play `main.dll` is linked" in [docs/BUIL
 | `s3link.py` | Links the play `main.dll`. |
 | `s3fromdata.py` | The part of `s3link.py` that links from the extracted data instead of the original file. |
 | `s2link.py` | Shared linking code for `s3link.py` and `s3extract.py`. |
+| `link_names.py` | Keeps `config/link_names.json`, so that the play build does not need the objects of the old compiler. |
 | `hybrid/hlink.py` | Shared linking code; on its own it puts our functions into a copy of the original `main.dll`. |
 
 ## Data folders
@@ -201,6 +202,7 @@ You rarely run these yourself. "How the play `main.dll` is linked" in [docs/BUIL
 | `main_functions.csv` | Start and size of every function of `main.dll` (addresses only). |
 | `pointer_functions.csv` | Signatures of the functions that the game reaches only through tables of pointers, for `tools/difftest.py`. |
 | `main_names.csv` | Addresses of the C runtime and library functions that our code calls. |
+| `link_names.json` | Addresses of names that only the comparison build can find out, for the link of the play build. |
 | `clang_aliases.txt` | Functions that clang merges and that need an extra name. |
 | `clang_noinline.txt` | Sources that clang must compile without inlining. |
 | `decompscan_ok.txt` | Reviewed findings that `decompscan.py` accepts. |

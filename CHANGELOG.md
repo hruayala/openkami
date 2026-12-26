@@ -12,6 +12,8 @@ Changes that players, builders or contributors notice. The format follows
   Add 1000 Praise. All Brush Techniques includes Power Slash 3 and Cherry Bomb 3. No trophy is unlocked while a switch is on.
 
 ### Changed
+- The play build no longer needs the objects of the old compiler (Visual C++ 2015); `config/link_names.json` replaces them.
+  `tools/check.py --play` builds and checks only the `main.dll` you play.
 - The build no longer translates CRI's audio and video library. `main.dll` uses the library's original code, which comes
   from your own copy of the game. The downloads therefore no longer contain a translation of it.
 - The build no longer translates Microsoft's C++ runtime inside `main.dll`. OpenKami has its own code for the parts it

@@ -178,13 +178,18 @@ python -I tools/bufcheck.py
 1. `BUILD EXE`, `BUILD KERNEL`, `BUILD MAIN` with MSVC 19.00 and 0 lost `MATCH` functions against `config\baseline.json`.
 2. `LINK KERNEL` and `LINK EXE` (`build\out\OpenKami.exe`, embedding `config\version.txt` via `tools/extract_res.py`).
 3. `CLANG MAIN`: all `src\main\` translation units compile with `clang-cl` and pass 16-byte SIMD alignment (`tools/aligncheck.py`).
-4. `LINK MAIN (clang)`: runs `tools/s3extract.py` if `build\s3\data\` is missing/stale, then links `build\s3\clang\main.dll`
+4. `LINKNAMES`: `config\link_names.json` is up to date. It lists the addresses of names that only the comparison build can
+   find out; the play build reads it instead of the Visual C++ 2015 objects. `python -I tools/link_names.py --write` renews it.
+5. `LINK MAIN (clang)`: runs `tools/s3extract.py` if `build\s3\data\` is missing/stale, then links `build\s3\clang\main.dll`
    with `OPENKAMI_NO_ORIG=1` (proving `orig\main.dll` is never read at link time).
-5. Static play-build gates: `F6PLAY` (60 Hz conversions), `INT3CHECK` (0 reachable `int3` traps), `NOSTORE` (0
+6. Static play-build gates: `F6PLAY` (60 Hz conversions), `INT3CHECK` (0 reachable `int3` traps), `NOSTORE` (0
    store-platform names in `OpenKami.exe` and `main.dll`), `DECOMPSCAN` (0 decompilation stack/forwarding defects), and
    `CRTINIT` (0 static C++ dynamic initializers in `MAIN` objects).
 
 `tools/bufcheck.py` must report **`0 undersized buffers`**.
+
+To try a change in the game without the comparison build, `python -I tools/check.py --play` builds and checks only the
+`main.dll` you play. It does not replace the full check before a pull request.
 
 ### How the play `main.dll` is linked
 
