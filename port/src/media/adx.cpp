@@ -26,7 +26,8 @@ bool isPrime(uint32_t n)
     return (n & 1) != 0;
 }
 
-int16_t clamp16(int32_t v) { return int16_t(v < -32768 ? -32768 : v > 32767 ? 32767 : v); }
+// Overdriven sounds may leave the 16-bit range; this only stops damaged data from running away.
+float bounded(float v) { return v < -1e8f ? -1e8f : v > 1e8f ? 1e8f : v; }
 
 }  // namespace
 
@@ -144,8 +145,8 @@ AdxResult AdxDecoder::open(const AdxInfo& info, AdxReadFn read, void* user, cons
     const double a = sqrt(2.0) - cos(2.0 * pi * info.highpass / info.sampleRate);
     const double b = sqrt(2.0) - 1.0;
     const double c = (a - sqrt((a + b) * (a - b))) / b;
-    m_coef1 = int32_t(c * 8192.0);
-    m_coef2 = int32_t(c * c * -4096.0);
+    m_coef1 = float(int32_t(c * 8192.0)) / 4096.0f;
+    m_coef2 = float(int32_t(c * c * -4096.0)) / 4096.0f;
     rewind();
     return AdxResult::Ok;
 }
@@ -184,14 +185,13 @@ bool AdxDecoder::nextBlock()
             return false;  // the mark behind the last block
         }
         const int32_t step = int32_t(scale) + 1;
-        int32_t s1 = m_state.history[ch][0], s2 = m_state.history[ch][1];
+        float s1 = m_state.history[ch][0], s2 = m_state.history[ch][1];
         for (uint32_t i = 0; i < kAdxBlockFrames; i++) {
             const uint8_t byte = p[2 + i / 2];
             const int32_t nibble = i & 1 ? byte & 15 : byte >> 4;
             const int32_t delta = (nibble ^ 8) - 8;
-            // Both sums fit: 8 * 0x8000 plus 32768 * (7400 + 3400) / 4096.
-            const int32_t s = clamp16(delta * step + ((m_coef1 * s1 + m_coef2 * s2) >> 12));
-            m_pcm[i * channels + ch] = int16_t(s);
+            const float s = bounded(float(delta * step) + (m_coef1 * s1 + m_coef2 * s2));
+            m_pcm[i * channels + ch] = s * (1.0f / 32768.0f);
             s2 = s1;
             s1 = s;
         }
@@ -210,7 +210,7 @@ void AdxDecoder::startLoop()
     m_pcmBlock = 0xFFFFFFFFu;
 }
 
-size_t AdxDecoder::decode(int16_t* out, size_t frames, bool loop)
+size_t AdxDecoder::decode(float* out, size_t frames, bool loop)
 {
     size_t done = 0;
     while (done < frames && !m_ended) {
@@ -235,7 +235,7 @@ size_t AdxDecoder::decode(int16_t* out, size_t frames, bool loop)
             n = end - m_position;
         if (n > frames - done)
             n = frames - done;
-        memcpy(out + done * m_info.channels, m_pcm + at * m_info.channels, n * m_info.channels * sizeof(int16_t));
+        memcpy(out + done * m_info.channels, m_pcm + at * m_info.channels, n * m_info.channels * sizeof(float));
         done += n;
         m_position += uint32_t(n);
     }

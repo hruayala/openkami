@@ -15,6 +15,7 @@ int g_failures = 0;
 
 typedef std::vector<uint8_t> Bytes;
 typedef std::vector<int16_t> Pcm;
+typedef std::vector<float> Sound;
 
 void put(Bytes& d, size_t at, uint32_t v, int bytes, bool big = true)
 {
@@ -30,7 +31,7 @@ struct Made {
 };
 
 // A plain ADX encoder. It decodes along with textbook arithmetic, so `heard` is what a decoder has to return.
-Bytes encode(const Made& m, const Pcm& pcm, Pcm* heard = nullptr)
+Bytes encode(const Made& m, const Pcm& pcm, Sound* heard = nullptr)
 {
     const uint32_t ch = m.channels, frames = uint32_t(pcm.size() / ch), blocks = (frames + 31) / 32;
     const size_t loop = m.version == 3 ? 20 : 24 + 4 * (ch < 2 ? 2 : ch);
@@ -60,28 +61,27 @@ Bytes encode(const Made& m, const Pcm& pcm, Pcm* heard = nullptr)
     if (m.key)
         key = ok::adxKeyFromText(m.key, std::strlen(m.key));
     uint32_t mask = key.start;
-    int hist[8][2] = {};
+    float hist[8][2] = {};
     if (heard)
         heard->assign(size_t(frames) * ch, 0);
     for (uint32_t bl = 0; bl < blocks; bl++)
         for (uint32_t k = 0; k < ch; k++) {
             uint8_t* p = &d[data + (size_t(bl) * ch + k) * 18];
             auto run = [&](int step, bool write) {
-                int s1 = hist[k][0], s2 = hist[k][1];
-                long long error = 0;
+                float s1 = hist[k][0], s2 = hist[k][1];
+                double error = 0;
                 for (uint32_t i = 0; i < 32; i++) {
                     const uint32_t f = bl * 32 + i;
                     const int want = f < frames ? pcm[size_t(f) * ch + k] : 0;
-                    const int guess = (c1 * s1 + c2 * s2) >> 12;
+                    const float guess = c1 / 4096.0f * s1 + c2 / 4096.0f * s2;
                     int q = int(std::floor(double(want - guess) / step + 0.5));
                     q = q < -8 ? -8 : q > 7 ? 7 : q;
-                    int s = guess + q * step;
-                    s = s < -32768 ? -32768 : s > 32767 ? 32767 : s;
-                    error += (long long)(want - s) * (want - s);
+                    const float s = float(q * step) + guess;
+                    error += double(want - s) * (want - s);
                     if (write) {
                         p[2 + i / 2] = uint8_t(p[2 + i / 2] | (q & 15) << (i & 1 ? 0 : 4));
                         if (heard && f < frames)
-                            (*heard)[size_t(f) * ch + k] = int16_t(s);
+                            (*heard)[size_t(f) * ch + k] = s / 32768.0f;
                     }
                     s2 = s1, s1 = s;
                 }
@@ -90,9 +90,9 @@ Bytes encode(const Made& m, const Pcm& pcm, Pcm* heard = nullptr)
                 return error;
             };
             int best = 1;
-            long long least = -1;
+            double least = -1;
             for (int step = 1; step <= 0x1000; step = step * 5 / 4 + 1) {
-                const long long e = run(step, false);
+                const double e = run(step, false);
                 if (least < 0 || e < least)
                     least = e, best = step;
             }
@@ -114,10 +114,10 @@ Pcm wave(uint32_t frames, uint32_t channels)
     return p;
 }
 
-Pcm decodeAll(ok::AdxDecoder& dec, size_t frames, size_t piece, bool loop)
+Sound decodeAll(ok::AdxDecoder& dec, size_t frames, size_t piece, bool loop)
 {
     const size_t ch = dec.info().channels;
-    Pcm out;
+    Sound out;
     while (out.size() < frames * ch) {
         const size_t have = out.size(), want = std::min(piece, frames - have / ch);
         out.resize(have + want * ch);
@@ -136,7 +136,7 @@ void testPlain()
             Made m;
             m.channels = ch, m.version = version;
             const Pcm in = wave(1000, ch);
-            Pcm heard;
+            Sound heard;
             const Bytes file = encode(m, in, &heard);
             ok::AdxDecoder dec;
             CHECK(dec.openMemory(file.data(), file.size(), ok::AdxKey()) == ok::AdxResult::Ok);
@@ -149,7 +149,7 @@ void testPlain()
             }
             double noise = 0, power = 0;
             for (size_t i = 0; i < in.size(); i++)
-                noise += std::pow(double(in[i]) - heard[i], 2), power += double(in[i]) * in[i];
+                noise += std::pow(in[i] - 32768.0 * heard[i], 2), power += double(in[i]) * in[i];
             CHECK(noise < power / 1000);  // the made-up file itself is sound: more than 30 dB
         }
 }
@@ -163,19 +163,20 @@ void testKnownBlock()
     CHECK(ok::parseAdxHeader(file.data(), file.size(), info) == ok::AdxResult::Ok);
     uint8_t* p = &file[info.dataOffset];
     put(file, info.dataOffset, 0x00FF, 2);
-    int16_t out[32];
+    float out[32];
+    const float unit = 1.0f / 32768;
     p[2] = 0x70;
     ok::AdxDecoder dec;
     dec.openMemory(file.data(), file.size(), ok::AdxKey());
-    CHECK(dec.decode(out, 32, false) == 32 && out[0] == 7 * 256 && out[1] > 1500 && out[1] < 3600);
+    CHECK(dec.decode(out, 32, false) == 32 && out[0] == 7 * 256 * unit && out[1] > 1500 * unit && out[1] < 3600 * unit);
     p[2] = 0x80;
     dec.rewind();
-    CHECK(dec.decode(out, 32, false) == 32 && out[0] == -8 * 256 && out[1] < -1700);
-    // The largest step and the same sign all the way must stop at the limits instead of wrapping around.
+    CHECK(dec.decode(out, 32, false) == 32 && out[0] == -8 * 256 * unit && out[1] < -1700 * unit);
+    // The largest step and the same sign all the way go beyond full scale, as in the original; nothing wraps around.
     put(file, info.dataOffset, 0x1000, 2);
     std::memset(p + 2, 0x77, 16);
     dec.rewind();
-    CHECK(dec.decode(out, 32, false) == 32 && out[0] == 7 * 0x1001 && out[31] == 32767);
+    CHECK(dec.decode(out, 32, false) == 32 && out[0] == 7 * 0x1001 * unit && out[31] > 2 && out[31] < 100);
 }
 
 void testLoop()
@@ -184,18 +185,18 @@ void testLoop()
         for (uint32_t start : {0u, 64u, 77u}) {
             Made m;
             m.channels = ch, m.loops = true, m.loopStart = start, m.loopEnd = 500, m.flags = 8, m.key = "made up";
-            Pcm heard;
+            Sound heard;
             const Bytes file = encode(m, wave(600, ch), &heard);
             ok::AdxDecoder dec;
             CHECK(dec.openMemory(file.data(), file.size(), ok::adxKeyFromText("made up", 7)) == ok::AdxResult::Ok);
             CHECK(dec.info().loops && dec.info().loopStart == start && dec.info().loopEnd == 500);
             for (size_t piece : {1u, 100u, 3000u}) {
                 dec.rewind();
-                const Pcm got = decodeAll(dec, 3000, piece, true);
+                const Sound got = decodeAll(dec, 3000, piece, true);
                 bool same = got.size() == size_t(3000) * ch;
                 for (uint32_t f = 0; same && f < 3000; f++) {
                     const uint32_t src = f < 500 ? f : start + (f - 500) % (500 - start);
-                    same = !std::memcmp(&got[size_t(f) * ch], &heard[size_t(src) * ch], ch * 2);
+                    same = !std::memcmp(&got[size_t(f) * ch], &heard[size_t(src) * ch], ch * sizeof(float));
                 }
                 CHECK(same);
             }
@@ -209,7 +210,7 @@ void testKey()
     CHECK(!ok::adxKeyFromText("", 0).valid);
     Made m;
     m.channels = 2, m.flags = 8, m.key = "abc";
-    Pcm heard;
+    Sound heard;
     const Bytes file = encode(m, wave(2000, 2), &heard);
     ok::AdxDecoder dec;
     CHECK(dec.openMemory(file.data(), file.size(), ok::AdxKey()) == ok::AdxResult::Unsupported);
@@ -237,7 +238,7 @@ void testStreamAndDamage()
 {
     Made m;
     m.channels = 2;
-    Pcm heard;
+    Sound heard;
     const Bytes file = encode(m, wave(640, 2), &heard);
     ok::AdxInfo info;
     CHECK(ok::parseAdxHeader(file.data(), 80, info) == ok::AdxResult::Ok);  // the header alone is enough
@@ -279,7 +280,7 @@ void testStreamAndDamage()
         ok::AdxDecoder x;
         if (x.openMemory(f.data(), f.size(), ok::adxKeyFromText("k", 1)) != ok::AdxResult::Ok)
             continue;
-        int16_t out[16 * 8];
+        float out[16 * 8];
         size_t total = 0;
         for (int n = 0; n < 100; n++)
             total += x.decode(out, 16, true);

@@ -111,8 +111,11 @@ def generate(nm: Path, objs: list[Path], manifest_path: Path, out_ld: Path, extr
 
     va_to_sym, annotated = annotated_definitions(defs, by_va)
 
-    def resolve_va(va: int) -> tuple[str | None, str]:
+    def resolve_va(va: int, library: bool = False) -> tuple[str | None, str]:
         va = ilt.get(va, va)
+        # OpenKami's stand-ins for library functions (src/main/openkami/MediaCalls.cpp), as in tools/s3fromdata.py.
+        if not library and f"okmedia_{va:09x}" in defs:
+            return f"okmedia_{va:09x}", "standin"
         va = EQUIVALENT_VAS.get(va, va)
         if va in va_to_sym:
             return va_to_sym[va], "func"
@@ -163,7 +166,10 @@ def generate(nm: Path, objs: list[Path], manifest_path: Path, out_ld: Path, extr
                 continue
         else:
             m = VA_RE.match(sym)
-            if m:
+            lib = s3fromdata.LIBRARY_RE.match(sym)
+            if lib:
+                target, how = resolve_va(int(lib.group(1), 16), library=True)
+            elif m:
                 target, how = resolve_va(int(m.group(1), 16))
             elif sym in known and sym.startswith("?"):
                 # Only decorated (C++) names of the original. A plain C name (memset, sinf, atexit) is the

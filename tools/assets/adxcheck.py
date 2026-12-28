@@ -89,7 +89,7 @@ def main():
     short = sum(r[0] == 0 and r[3] != r[4] for _, r in rows)
     samples = sum(r[4] * r[1] for _, r in rows)
     print(f"{len(rows)} sounds, {sum(r[4] / r[2] for _, r in rows if r[2]) / 3600:.2f} hours, {short} with a wrong length")
-    print(f"samples at the limit: {sum(r[5] for _, r in rows)} of {samples}, most in one sound: "
+    print(f"samples beyond full scale: {sum(r[5] for _, r in rows)} of {samples}, most in one sound: "
           f"{max(r[5] / max(1, r[4] * r[1]) for _, r in rows):.3%}")
     loops = collections.Counter(name.split(".")[-1] for (name, _), r in rows if r[6])
     print("loops: " + ", ".join(f"{suffix} {n}" for suffix, n in sorted(loops.items())))

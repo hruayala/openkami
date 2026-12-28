@@ -649,6 +649,42 @@ void EnsureSettingsLoaded()
     SyncFastFlags();
 }
 
+bool IsOwnMediaChosen(const char* key, const char* envName)
+{
+    char value[32];
+    if (ReadEnvVar(envName, value, sizeof(value)))
+        return strcmp(value, "own") == 0;
+    EnsureSettingsLoaded();
+    FILE* f = fopen(g_iniPath, "rb");
+    if (f == nullptr)
+        return false;
+    char buf[kIniBufSize];
+    buf[fread(buf, 1, sizeof(buf) - 1, f)] = '\0';
+    fclose(f);
+    const size_t keyLen = strlen(key);
+    bool own = false;
+    for (const char* line = buf; line != nullptr && *line != '\0';) {
+        const char* p = line;
+        while (*p == ' ' || *p == '\t')
+            ++p;
+        if (strncmp(p, key, keyLen) == 0) {
+            p += keyLen;
+            while (*p == ' ' || *p == '\t')
+                ++p;
+            if (*p == '=') {
+                ++p;
+                while (*p == ' ' || *p == '\t')
+                    ++p;
+                own = strncmp(p, "own", 3) == 0 && (p[3] == '\0' || p[3] == '\r' || p[3] == '\n' || p[3] == ' ');
+            }
+        }
+        line = strchr(line, '\n');
+        if (line != nullptr)
+            ++line;
+    }
+    return own;
+}
+
 void SetSettingsTestForce(bool skipIntro)
 {
     EnsureSettingsLoaded();

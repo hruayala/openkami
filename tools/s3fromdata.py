@@ -28,6 +28,8 @@ import coff  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 ANNOT_RE = re.compile(r"//\s*(FUNCTION|GLOBAL|VTABLE|LIBRARY):\s*(\w+)\s+0x([0-9a-fA-F]+)(?:[ \t]+(\S.*?))?\s*$")
 PLACEHOLDER_RE = re.compile(r"(?:^|\?)(?:FUN|g_unk|DAT)_([0-9A-Fa-f]{9})(?=@|$)")
+STANDIN_RE = re.compile(r"^okmedia_([0-9a-f]{9})$")
+LIBRARY_RE = re.compile(r"^oklib_([0-9a-f]{9})$")
 GLOBAL_NAME_RE = re.compile(r"([A-Za-z_][\w:]*)\s*(?:\[[^\]]*\]\s*)*(?:=[^;]*)?;")
 SKIP_SECTIONS = (".debug$S", ".debug$T", ".drectve", ".chks64")
 
@@ -388,6 +390,18 @@ def link_from_data(a):
                 return va
         return None
 
+    # OpenKami's stand-ins for library functions (src/main/openkami/MediaCalls.cpp): every reference of our objects to
+    # the library function at <va> gets okmedia_<va>; oklib_<va> is the library's function itself.
+    standins = {}
+    for name in defs_obj:
+        m = STANDIN_RE.match(name)
+        if m:
+            va = int(m.group(1), 16)
+            if not cri_lo <= va < cri_hi:
+                raise SystemExit(f"s3link --from-data: {name} does not name a function of the CRI library")
+            standins[va] = name
+    standin_uses = collections.Counter()
+
     def resolve_defined(o, sym):
         key = (str(o.path), sym.section)
         if sym.storage == 2 and o.sections[sym.section].is_code:
@@ -422,6 +436,9 @@ def link_from_data(a):
         if sym.section == -1:
             return ("abs", sym.value)
         name = sym.name
+        m = LIBRARY_RE.match(name)
+        if m:
+            return ("abs", int(m.group(1), 16))
         if name == "__ImageBase":
             return ("abs", base)
         if name in defs_obj and name not in known:
@@ -435,7 +452,12 @@ def link_from_data(a):
         if exp is None:
             unresolved[name] += 1
             return ("abs", 0)
-        return ("abs", follow(exp))
+        va = follow(exp)
+        if va in standins:
+            standin_uses[va] += 1
+            o2, s2 = defs_obj[standins[va]]
+            return resolve_defined(o2, s2)
+        return ("abs", va)
 
     # Place all replaced functions and transitively referenced sections
     for va, (o, p) in sorted(replace.items()):
@@ -684,6 +706,8 @@ def link_from_data(a):
         f"{len(noop_slots)} dropped (no-op)",
         f"unresolved symbols (left as in hlink): {len(unresolved)}",
     ] + [f"  {k} ({v})" for k, v in sorted(unresolved.items())] + [
+        f"library functions with a stand-in of OpenKami's: {len(standins)}, used {sum(standin_uses.values())} times, "
+        f"unused: {' '.join(f'{va:x}' for va in sorted(standins) if not standin_uses[va]) or 'none'}",
         f"unmapped targets: {sum(unmapped.values())}",
         f"references into dropped pieces (errors): {sum(dropped_refs.values())}",
     ]

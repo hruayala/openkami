@@ -152,9 +152,13 @@ def gather(sdl: Path) -> list[tuple[Path, str, list[str]]]:
         items.append((cpp, "kernel/" + cpp.relative_to(ROOT / "src" / "kernel").with_suffix(".o").as_posix(), kf))
     for rel in ("port/src/gpu11/gpu11.cpp", "port/src/gpu11/gpu11_shaders.cpp", "port/src/gpu11/gpu11_win32.cpp",
                 "port/src/kernelport/sdl_input.cpp", "port/src/launcher/launcher_sdl.cpp",
-                "port/src/launcher/openkami_linux.cpp", "port/src/launcher/linux_import.cpp"):
+                "port/src/launcher/openkami_linux.cpp", "port/src/launcher/linux_import.cpp",
+                "port/src/media/adx.cpp", "port/src/media/media_api.cpp", "port/src/media/mixer.cpp",
+                "port/src/media/sound.cpp"):
         p = ROOT / rel
         items.append((p, "port/" + Path(rel).with_suffix(".o").name, pf))
+    # Uses the kernel's Windows file functions.
+    items.append((ROOT / "port/src/media/file_reader.cpp", "port/file_reader.o", kf))
     for cpp in sorted((ROOT / "src" / "linux" / "kernel").rglob("*.cpp")):
         items.append((cpp, "linux_kernel/" + cpp.relative_to(ROOT / "src" / "linux" / "kernel").with_suffix(".o").as_posix(), kf))
     for cpp in sorted((ROOT / "src" / "linux").rglob("*.cpp")):

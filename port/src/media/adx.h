@@ -49,7 +49,8 @@ public:
 
     // Writes up to `frames` interleaved frames and returns their number; less than asked for means the end.
     // With `loop`, a file with loop points goes on forever and a file without them ends normally.
-    size_t decode(int16_t* out, size_t frames, bool loop);
+    // A sample of 1 is full scale. Loud sounds go beyond it.
+    size_t decode(float* out, size_t frames, bool loop);
     void rewind();
 
     const AdxInfo& info() const { return m_info; }
@@ -58,7 +59,7 @@ public:
 
 private:
     struct State {
-        int32_t history[kAdxMaxChannels][2];
+        float history[kAdxMaxChannels][2];  // in units of a 16-bit sample, like the file's scales
         uint32_t block;  // the next block group to read
         uint16_t mask;   // the next number of the scrambling sequence
     };
@@ -72,14 +73,14 @@ private:
     void* m_user = nullptr;
     const uint8_t* m_memory = nullptr;
     size_t m_memorySize = 0;
-    int32_t m_coef1 = 0, m_coef2 = 0;
+    float m_coef1 = 0, m_coef2 = 0;
     State m_state = {};
     State m_loopState = {};  // as it was before the block with the loop start was read
     bool m_haveLoopState = false;
     bool m_damaged = false;
     bool m_ended = true;
     uint32_t m_position = 0;
-    int16_t m_pcm[kAdxMaxChannels * kAdxBlockFrames] = {};
+    float m_pcm[kAdxMaxChannels * kAdxBlockFrames] = {};
     uint32_t m_pcmBlock = 0xFFFFFFFFu;  // which block group m_pcm holds
 };
 
