@@ -4657,6 +4657,9 @@ L_180476983:;
   xmm0 = _mm_cvtepi32_ps(PI(xmm0));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm1), _mm_cvtss_f32(xmm0)); cf = (u8)(c_ & 1); }
   if (cf) goto L_180476ac5;
+  // F6: a path ends on a 30 Hz instant only. Event scripts look on those instants: they must see the end (and freeze
+  // the camera) in the same step, before the player camera moves. Else the last pose stays for one more tick.
+  if (!F6LTick30()) { _mm_store_ss(MF((rbx + 0x348)), _mm_sub_ss(xmm1, _mm_mul_ss(_mm_mul_ss(_mm_set_ss((float)M8((u64)ext::DAT_180b6ac45)), xmm2), xmm3))); goto L_180476ac5; }
   rdx = (u32)((u32)rdx | (u32)0x2u);
   M32((rbx + 0x394)) = (u32)((u32)rdx);
   { u8 a_ = (u8)rdx, b_ = (u8)0x1u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
