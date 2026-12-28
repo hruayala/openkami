@@ -14,7 +14,10 @@ it, but no one has read every line. Treat the code as something to verify, not a
 | This page | What is OpenKami, and how do the pieces fit? |
 | [build-and-run.md](build-and-run.md) | How do I get from a fresh copy to playing? |
 | [map.md](map.md) | What is in each folder? |
+| [architecture.md](architecture.md) | How does the running game work, and where do I look for something? |
 | [how-to.md](how-to.md) | How do I change something, and how do I check it? |
+| [checks.md](checks.md) | What do the checks prove, and how do I read their answers? |
+| [first-function.md](first-function.md) | How do I make my first function readable, step by step? |
 | [glossary.md](glossary.md) | What does that word mean? |
 | [../decompilation-strategy.md](../decompilation-strategy.md) | How do I rewrite a function and prove that it still works? |
 

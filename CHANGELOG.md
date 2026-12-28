@@ -5,6 +5,11 @@ Changes that players, builders or contributors notice. The format follows
 
 ## Unreleased
 
+### Added
+- Three guide pages for contributors: how the game works (`docs/guide/architecture.md`), what the checks prove
+  (`docs/guide/checks.md`), and a first function step by step (`docs/guide/first-function.md`).
+- `tools/samecode.py` proves that a cleanup did not change the compiled game.
+
 ### Changed
 - OpenKami plays the sound and the movies and reads the game's files with its own code (`port/src/media`), written from the
   file formats. CRI's audio and video library is no longer taken from your copy of the game. The link leaves out its code

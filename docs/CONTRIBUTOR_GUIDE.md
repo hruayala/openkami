@@ -30,7 +30,10 @@ The following resources explain how OpenKami works.
 - [Project overview](guide/README.md)
 - [Repository structure](guide/map.md)
 - [Build and run](guide/build-and-run.md)
+- [How the game works](guide/architecture.md)
 - [Making changes](guide/how-to.md)
+- [What the checks prove](guide/checks.md)
+- [Your first function](guide/first-function.md)
 - [Technical glossary](guide/glossary.md)
 
 ## Set up your contribution
@@ -90,8 +93,8 @@ by the maintainer.
 GitHub builds your pull request too, but without the game's files. It shows that the code compiles, not that it still
 matches the original.
 
-For function-level behavioural comparisons, see the
-[differential testing instructions](../tools/README.md).
+For function-level behavioural comparisons, see
+[what the checks prove](guide/checks.md#difftestpy).
 
 ## Submit a pull request
 

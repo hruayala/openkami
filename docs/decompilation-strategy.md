@@ -4,6 +4,8 @@ How to turn a function of `main.dll` into better source, and how to prove that t
 original. The second half is a collection of patterns: what a piece of the original's machine code usually means in
 C++.
 
+New to this? [guide/first-function.md](guide/first-function.md) does one small function step by step.
+
 Every function of `main.dll` already has source here. Much of it is hard to read, so the useful work is replacing that
 source with code that has names, types and structure. Set up the build first ([BUILD.md](BUILD.md)). You need your own
 `orig\main.dll` for everything on this page.
@@ -72,7 +74,8 @@ python -I tools/outwrites.py
    Fix wrong calls, constants, fields and sizes. Differences it labels as residual are only instruction order.
 6. **Test the behaviour.** `python -I tools/difftest.py all --addr 0x<address> --directed 24 -v`. Add `--trace` to see
    both lists of calls and writes when it reports FAIL.
-7. **Check everything.** `python -I tools/check.py` must end with `CHECK PASSED`.
+7. **Check everything.** After adding or removing a source file, run `python -I tools/link_names.py --write` and commit the
+   changed `config/link_names.json`. Then `python -I tools/check.py` must end with `CHECK PASSED`.
 
 ## Class identity
 
