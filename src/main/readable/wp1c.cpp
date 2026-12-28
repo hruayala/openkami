@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 // Readable source of wp1c: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -118,19 +119,19 @@ extern "C" void FUN_18038f400(s64 param_1)
   }
   pfVar2 = (float *)(*(float **)(param_1 + 0xa8));
   if (pfVar2[1] <= *(float *)(param_1 + 0xe50)) {
-    *(float *)(param_1 + 0xe20) = *(float *)(param_1 + 0xfe0) * 0.5f + *(float *)(param_1 + 0xe20);
-    *(float *)(param_1 + 0xe28) = *(float *)(param_1 + 0xfe8) * 0.5f + *(float *)(param_1 + 0xe28);
+    *(float *)(param_1 + 0xe20) = F6RK(*(float *)(param_1 + 0xfe0) * 0.5f) + *(float *)(param_1 + 0xe20);
+    *(float *)(param_1 + 0xe28) = F6RK(*(float *)(param_1 + 0xfe8) * 0.5f) + *(float *)(param_1 + 0xe28);
   }
-  *pfVar2 = *(float *)(param_1 + 0xe20) + *pfVar2;
+  *pfVar2 = F6RK(*(float *)(param_1 + 0xe20)) + *pfVar2;
   *(float *)(*(s64 *)(param_1 + 0xa8) + 8) =
-       *(float *)(param_1 + 0xe28) + *(float *)(*(s64 *)(param_1 + 0xa8) + 8);
-  fVar6 = (float)(*(float *)(param_1 + 0xe20) * 0.94f);
-  fVar4 = (float)(*(float *)(param_1 + 0xe28) * 0.94f);
+       F6RK(*(float *)(param_1 + 0xe28)) + *(float *)(*(s64 *)(param_1 + 0xa8) + 8);
+  fVar6 = (float)(*(float *)(param_1 + 0xe20) * F6RPow(0.94f));
+  fVar4 = (float)(*(float *)(param_1 + 0xe28) * F6RPow(0.94f));
   *(float *)(param_1 + 0xe20) = fVar6;
   *(float *)(param_1 + 0xe28) = fVar4;
   ((u64(*)(u64, float, float, float, float))(*(void **)ext::DAT_180671350))((u64)(&local_78), (float)(fVar4), (float)(0.0f), (float)(-fVar6), (float)(1.0f));
   fVar4 = (float)(sqrtf(*(float *)(param_1 + 0xe28) * *(float *)(param_1 + 0xe28) + *(float *)(param_1 + 0xe20) * *(float *)(param_1 + 0xe20)));
-  ((u64(*)(u64, float *, u64, float))ext::FUN_1804bd280)((u64)(local_68), (float *)(&local_78.x), (u64)(*(d2cVec **)(param_1 + 0xa8)), (float)((fVar4 * 6.2831855f) / 62.831856f));
+  ((u64(*)(u64, float *, u64, float))ext::FUN_1804bd280)((u64)(local_68), (float *)(&local_78.x), (u64)(*(d2cVec **)(param_1 + 0xa8)), (float)(F6RK((fVar4 * 6.2831855f) / 62.831856f)));
   ((u64(*)(u64, u64, u64))(*(void **)ext::DAT_180671178))((u64)((u8 *)(param_1 + 0x50)), (u64)(local_68), (u64)((u8 *)(param_1 + 0x50)));
   return;
 }

@@ -8398,7 +8398,7 @@ L_18013f1b4:;
   rax = (u32)(M32((rdi + 0x18)));
   { u32 a_ = (u32)rax, b_ = (u32)rax; u32 r_ = (u32)(a_ & b_); of = 0; zf = r_ == 0; sf = (u8)(r_ >> 31); }
   if ((zf | (sf != of))) goto L_18013edf1;
-  rax = (u32)((u32)rax - 1);
+  rax = (u32)((u32)rax - F6LN30());
   M32((rdi + 0x18)) = (u32)((u32)rax);
   goto L_18013f1d6;
 L_18013f1c6:;

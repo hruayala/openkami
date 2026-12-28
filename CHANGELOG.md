@@ -26,6 +26,7 @@ Changes that players, builders or contributors notice. The format follows
 - At 60 Hz, the plants you jump into and are thrown out of (for example in the Moon Cave) bounced and swung twice as fast. They
   now move as at 30 Hz, and a jump out of them goes as high as at 30 Hz.
 - At 60 Hz, a large scale that tips under your weight gained speed too fast. It now tips as at 30 Hz.
+- At 60 Hz, some weapon shots and other projectiles flew, turned or ran out too fast. They now move as at 30 Hz.
 
 ## 1.1.0 - 2026-12-26
 

@@ -81,3 +81,13 @@ static inline float F6RPer30(float d) { float s = F6RStep(); return s == 1.0f ? 
 #else
 static inline float F6RPer30(float d) { return d; }
 #endif
+
+// `p += v` for a position and a velocity per 30 Hz frame, used in place of the engine's cVec add off 30 Hz:
+//   if (F6RStep() == 1.0f) <the original call>; else F6RVecAdd(p, v);
+static inline void F6RVecAdd(float *p, const float *v)
+{
+  float s = F6RStep();
+  p[0] += v[0] * s;
+  p[1] += v[1] * s;
+  p[2] += v[2] * s;
+}

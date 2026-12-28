@@ -442,14 +442,14 @@ extern "C" float FUN_18037fd10(u64 param_1)
     if (*(float *)(*(s64 *)(param_1 + 0xa8) + 4) <= fVar4) {
       *(float *)(*(s64 *)(param_1 + 0xa8) + 4) = fVar4;
     }
-    sVar2 = (short)(*(short *)(param_1 + 0xe3c) + -1);
+    sVar2 = (short)(*(short *)(param_1 + 0xe3c) - F6RN30());
     *(short *)(param_1 + 0xe3c) = sVar2;
     if (0 < sVar2) {
       return (float)(fVar4);
     }
     goto LAB_18037ff9f;
   }
-  ((u64(*)(s64, float))ext::FUN_1802da410)((s64)(param_1), (float)(*(float *)(param_1 + 0xe28)));
+  ((u64(*)(s64, float))ext::FUN_1802da410)((s64)(param_1), (float)(F6RK(*(float *)(param_1 + 0xe28))));
   fVar4 = (float)(*(float *)(param_1 + 0xe50) + 1.0f);
   if (*(float *)(*(s64 *)(param_1 + 0xa8) + 4) <= fVar4) {
     *(float *)(*(s64 *)(param_1 + 0xa8) + 4) = fVar4;
@@ -463,7 +463,7 @@ extern "C" float FUN_18037fd10(u64 param_1)
   else {
     *(u8 *)(param_1 + 0xe36) = 2;
   }
-  sVar2 = (short)(*(short *)(param_1 + 0xe3c) + -1);
+  sVar2 = (short)(*(short *)(param_1 + 0xe3c) - F6RN30());
   *(short *)(param_1 + 0xe3c) = sVar2;
   if (sVar2 < 1) {
     *(u32 *)(param_1 + 0xe34) = 3;

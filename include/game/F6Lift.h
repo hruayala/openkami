@@ -87,6 +87,24 @@ static __forceinline __m128 F6A(__m128 c)
     return _mm_set_ss(1.0f - F6LPowS(1.0f - _mm_cvtss_f32(c)));
 }
 
+// a set speed written as float bits (`e48 = 0x40400000`) for a value that is moved per tick: c * s
+static __forceinline u32 F6LBits(u32 bits)
+{
+    float s = F6LStep();
+    if (s == 1.0f)
+        return bits;
+    union { u32 u; float f; } v; v.u = bits; v.f *= s;
+    return v.u;
+}
+
+// `p += v` for a position and a velocity per 30 Hz frame (the engine's cVec add takes no factor)
+static __forceinline void F6LVecAdd(u64 p, u64 v)
+{
+    float s = F6LStep();
+    for (int i = 0; i < 3; ++i)
+        ((float *)p)[i] += ((const float *)v)[i] * s;
+}
+
 // the number of 30 Hz instants starting in this tick: integer timers `t +- n` become `t +- n * F6LN30()`.
 // 1 at 30 Hz; 0 / 1 on alternate ticks at 60 Hz; any rate: from the clock (2 on a tick longer than a frame)
 static __forceinline u32 F6LN30() { return F6LStep() == 1.0f ? 1u : F6CN30(); }

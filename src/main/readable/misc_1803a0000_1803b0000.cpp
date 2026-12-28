@@ -225,7 +225,7 @@ extern "C" void FUN_1803a0d00(s64 param_1)
   u32 in_stack_ffffffffffffffac;
   d2cVec local_38 [3];
   in_stack_ffffffffffffffac = (u32)(0);
-  fVar4 = (float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50))));
+  fVar4 = F6RK((float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50)))));
   ((u64(*)(u64, float, float, float, float))(*(void **)ext::DAT_180671350))((u64)(local_38), (float)(0.2f), (float)(0.2f), (float)(0.2f), (float)(1.0f));
   cVar2 = (char)(*(char *)(param_1 + 0xe36));
   *(u32 *)(param_1 + 0xe54) = 0;
@@ -245,7 +245,10 @@ extern "C" void FUN_1803a0d00(s64 param_1)
     else if (cVar2 != '\x03') {
       return;
     }
-    ((u64(*)(u64, u64))(*(void **)ext::DAT_180670e00))((u64)((d2cVec *)(param_1 + 0xc0)), (u64)(local_38));
+    if (F6RStep() == 1.0f)
+      ((u64(*)(u64, u64))(*(void **)ext::DAT_180670e00))((u64)((d2cVec *)(param_1 + 0xc0)), (u64)(local_38));
+    else
+      F6RVecAdd((float *)(d2cVec *)(param_1 + 0xc0), (const float *)local_38);
     if (2.0f < *(float *)(param_1 + 0xc0)) {
       *(u32 *)(param_1 + 0xc0) = 0x40000000;
     }
@@ -296,7 +299,7 @@ extern "C" float FUN_1803a0fe0(s64 param_1)
   D2Buf<0x80> local_98_b; u8 *const local_98 = (u8 *)local_98_b.w;   // the FUN_180134f50 block (0x80 bytes)
   d2cVec *const local_78 = (d2cVec *)(local_98 + 0x20);
   in_stack_ffffffffffffff4c = (u32)(0);
-  fVar3 = (float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50))));
+  fVar3 = F6RK((float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50)))));
   cVar1 = (char)(*(char *)(param_1 + 0xe36));
   if (cVar1 == '\0') {
     *(u32 *)(param_1 + 0xe54) = 0x40000000;
@@ -324,7 +327,7 @@ extern "C" float FUN_1803a0fe0(s64 param_1)
       return (float)(fVar3);
     }
     if (*(char *)(param_1 + 0xe36) == '\x03') {
-      fVar4 = (float)(*(float *)(param_1 + 0xe18) + 3.0f);
+      fVar4 = (float)(*(float *)(param_1 + 0xe18) + F6RK(3.0f));
       *(float *)(param_1 + 0xe18) = fVar4;
       if (53.0f <= fVar4) {
         *(u32 *)(param_1 + 0xe18) = 0x42540000;
@@ -332,7 +335,7 @@ extern "C" float FUN_1803a0fe0(s64 param_1)
       }
     }
     else {
-      fVar4 = (float)(*(float *)(param_1 + 0xe18) - 6.0f);
+      fVar4 = (float)(*(float *)(param_1 + 0xe18) - F6RK(6.0f));
       *(float *)(param_1 + 0xe18) = fVar4;
       if (fVar4 < 23.0f) {
         *(u32 *)(param_1 + 0xe18) = 0x41a80000;
@@ -341,7 +344,7 @@ extern "C" float FUN_1803a0fe0(s64 param_1)
     xo_RAX = (s64)(((u64(*)(u64, int))ext::FUN_18020cfd0)((u64)(param_1), 0));
     uVar2 = (u32)(((u32(*)(s64 *, u64, float, u32, int, u32, u8, s64 *))ext::FUN_1802dc7b0)((s64 *)(param_1), (u64)(xo_RAX + 0x80), (float)(*(float *)(param_1 + 0xe18)), 0x2000, 0x96, 0x80, 0x1e, 0));
     *(u8 *)(param_1 + 0x10f4) = *(u8 *)(param_1 + 0x10f4) | (u8)uVar2;
-    *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) + -1;
+    *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) - F6RN30();
     if (*(short *)(param_1 + 0xe3c) < 1) {
       *(u32 *)(param_1 + 0xe34) = 3;
     }
@@ -353,7 +356,7 @@ extern "C" float FUN_1803a0fe0(s64 param_1)
     *(u32 *)(param_1 + 0x10f0) = 0x41a00000;
     return (float)(0.0f);
   }
-  ((u64(*)(s64, float))ext::FUN_1802da410)((s64)(param_1), (float)(*(float *)(param_1 + 0xe28)));
+  ((u64(*)(s64, float))ext::FUN_1802da410)((s64)(param_1), (float)(F6RK(*(float *)(param_1 + 0xe28))));
   fVar3 = (float)(*(float *)(param_1 + 0xe50) + 1.0f);
   if (*(float *)(*(s64 *)(param_1 + 0xa8) + 4) <= fVar3) {
     *(float *)(*(s64 *)(param_1 + 0xa8) + 4) = fVar3;
@@ -367,7 +370,7 @@ extern "C" float FUN_1803a0fe0(s64 param_1)
   else {
     *(u8 *)(param_1 + 0xe36) = 2;
   }
-  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) + -1;
+  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) - F6RN30();
   if (*(short *)(param_1 + 0xe3c) < 1) {
     *(u32 *)(param_1 + 0xe34) = 3;
   }
@@ -446,7 +449,7 @@ extern "C" float FUN_1803a1a30(s64 param_1)
 {
   u32 *puVar1;
   float fVar2;
-  fVar2 = (float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50))));
+  fVar2 = F6RK((float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50)))));
   if (*(char *)(param_1 + 0xe36) == '\0') {
     puVar1 = (u32 *)(*(u32 **)(param_1 + 0xe80));
     ((u64(*)(s64, s64, u64, int, float, float, u16))ext::FUN_1804ba080)((s64)(param_1), (s64)((s64)puVar1 +
@@ -487,7 +490,7 @@ extern "C" void FUN_1803a1b50(s64 param_1)
   float fVar8;
   d2cVec local_38 [3];
   lVar4 = (D2_TYPEOF(lVar4))((s64)(((u64(*)())ext::FUN_1802dbac0)()));
-  fVar7 = (D2_TYPEOF(fVar7))((float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50)))));
+  fVar7 = F6RK((D2_TYPEOF(fVar7))((float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50))))));
   cVar1 = (D2_TYPEOF(cVar1))((char)(*(char *)(param_1 + 0xe36)));
   if (cVar1 == '\0') {
     puVar2 = (D2_TYPEOF(puVar2))((u32 *)(*(u32 **)(param_1 + 0xe80)));
@@ -543,7 +546,7 @@ extern "C" void FUN_1803a1df0(s64 param_1)
 {
   u32 *puVar1;
   float fVar2;
-  fVar2 = (float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50))));
+  fVar2 = F6RK((float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50)))));
   if (*(char *)(param_1 + 0xe36) == '\0') {
     puVar1 = (u32 *)(*(u32 **)(param_1 + 0xe80));
     ((u64(*)(s64, s64, u64, int, float, float, u16))ext::FUN_1804ba080)((s64)(param_1), (s64)((s64)puVar1 +
@@ -577,7 +580,7 @@ extern "C" void FUN_1803a1ef0(s64 param_1)
   float fVar5;
   u32 in_stack_ffffffffffffffcc;
   in_stack_ffffffffffffffcc = (u32)(0);
-  fVar5 = (float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50))));
+  fVar5 = F6RK((float)(((float(*)(s64))ext::FUN_18023ad90)((s64)(((u8 *)ext::DAT_1809c1f50)))));
   cVar1 = (char)(*(char *)(param_1 + 0xe36));
   if (cVar1 == '\0') {
     puVar2 = (u32 *)(*(u32 **)(param_1 + 0xe80));
