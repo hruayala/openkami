@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/et41.h"
+#include "game/F6Bud.h"
 // Readable source of et41: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -22,15 +23,20 @@ extern "C" void FUN_1802ec860(layout::et41 *self)
   s64 xo_RAX;
   s64 xo_RAX_00;
   float fVar1;
-  fVar1 = (float)((((self->m_e10 - self->m_e14) * 0.06f + self->m_e54) - 0.2f) * 0.94f);
-  self->m_e54 = fVar1;
-  fVar1 = (float)(fVar1 + self->m_e14);
-  self->m_e14 = fVar1;
+  if (F6BudSpring(self->m_e14, self->m_e54, self->m_e10)) {   // F6: half a 30 Hz step of the bounce
+    fVar1 = self->m_e14;
+  }
+  else {
+    fVar1 = (float)((((self->m_e10 - self->m_e14) * 0.06f + self->m_e54) - 0.2f) * 0.94f);
+    self->m_e54 = fVar1;
+    fVar1 = (float)(fVar1 + self->m_e14);
+    self->m_e14 = fVar1;
+  }
   if (fVar1 < 1.0f) {
     (*(u32 *)&self->m_e14) = 0x3f800000;
   }
   xo_RAX = (s64)(((u64(*)(u64, int))ext::FUN_18020cfd0)((u64)(((s64)self)), 3));
-  fVar1 = (float)(((float(*)(float))ext::FUN_18013f2e0)((float)(*(float *)(xo_RAX + 0xe4) + 0.55850536f)));
+  fVar1 = (float)(((float(*)(float))ext::FUN_18013f2e0)((float)(*(float *)(xo_RAX + 0xe4) + F6RK(0.55850536f))));   // F6: spin per 30 Hz frame (cTubomi)
   xo_RAX_00 = (s64)(((u64(*)(u64, int))ext::FUN_18020cfd0)((u64)(((s64)self)), 3));
   *(float *)(xo_RAX_00 + 0xe4) = fVar1;
   return;

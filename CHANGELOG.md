@@ -23,6 +23,8 @@ Changes that players, builders or contributors notice. The format follows
 - Windows: a saved game is now replaced in one step. Before, the old file was deleted first, so a crash or power cut at that
   moment could leave the save under a temporary name that the game does not find.
 - At 60 Hz, a finished drawing on the mask (and in two similar scenes) was sometimes not noticed, and the scene did not go on.
+- At 60 Hz, the plants you jump into and are thrown out of (for example in the Moon Cave) bounced and swung twice as fast. They
+  now move as at 30 Hz, and a jump out of them goes as high as at 30 Hz.
 
 ## 1.1.0 - 2026-12-26
 

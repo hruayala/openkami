@@ -1,6 +1,11 @@
 // plwp (the player wolf, Amaterasu) move/state functions, hand-written from the Ghidra output in the raw
 // offset style of src/main/auto. Callees and globals keep address names (namespace ext).
 #include "auto/d2auto.h"
+#include "game/F6Bud.h"
+
+#if defined(OPENKAMI_F6) || defined(__clang__)
+float g_f6BudHeights[4];
+#endif
 
 namespace ext { extern u8 DAT_1807a8240[]; extern u8 DAT_180b6ac45[]; extern u8 DAT_180b6b128[]; extern u8 DAT_180b6b129[]; extern u8 DAT_180b6b134[]; void FUN_1802da510(); void FUN_1804b9c80(); }
 // FUNCTION: MAIN 0x1803c6750
@@ -12,6 +17,7 @@ extern "C" void FUN_1803c6750(s64 param_1)
   *(u8 *)(param_1 + 0x1145) = 1;
   *(float *)(param_1 + 0xb8) = fVar1 * *(float *)(param_1 + 0xb8);
   *(u32 *)(param_1 + 0xe48) = 0;
+  F6BudRemember(*(float *)(*(s64 *)(param_1 + 0xa8) + 4), *(u8 *)(param_1 + 0xe36) == 0);   // F6: for the jump out of the bud
   switch (*(u8 *)(param_1 + 0xe36)) {
   case 0:
     *(u8 *)(param_1 + 0xe36) = 1;

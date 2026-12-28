@@ -1,6 +1,7 @@
 #include "auto/d2auto.h"
 #include "game/F6Hand.h"
 #include "game/F6Rd.h"
+#include "game/F6Bud.h"
 #include "openkami/Cheats.h"
 // Readable source of main.dll functions without a class, 1803c0000_1803d0000: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
@@ -896,7 +897,7 @@ extern "C" float FUN_1803c6810(s64 param_1)
       xin_XMM0_Da = (float)(0.0f);
       *(u32 *)(param_1 + 0xe34) = 0x301;
       *(u8 *)(param_1 + 0x1145) = 0x1e;
-      fVar2 = (float)(*(float *)(*(s64 *)(param_1 + 0xa8) + 4) - *(float *)(param_1 + 0x1034));
+      fVar2 = (float)(F6BudRise(*(float *)(*(s64 *)(param_1 + 0xa8) + 4) - *(float *)(param_1 + 0x1034), (*(u8 *)(param_1 + 0xe30) & 2) == 0));   // F6: way of the same 30 Hz frame
       *(float *)(param_1 + 0xe54) = fVar2;
       if (fVar2 < 0.0f) {
         *(float *)(param_1 + 0xe54) = fVar2 * 0.5f;

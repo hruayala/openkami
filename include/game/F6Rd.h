@@ -74,3 +74,10 @@ static inline float F6RAppr(float c) { return c; }
 static inline bool F6EstHasOneFrame(u32, int) { return false; }
 static inline bool F6EstAllOneFrame(u32, int) { return false; }
 #endif
+
+// F6: a distance moved in one tick as a speed in 30 Hz units (distance per 30 Hz frame)
+#if defined(OPENKAMI_F6) || defined(__clang__)
+static inline float F6RPer30(float d) { float s = F6RStep(); return s == 1.0f ? d : d / s; }
+#else
+static inline float F6RPer30(float d) { return d; }
+#endif

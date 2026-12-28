@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/cTubomi.h"
+#include "game/F6Rd.h"
 // Readable source of cTubomi: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -82,7 +83,7 @@ extern "C" void FUN_1802e0fe0(layout::cTubomi *self)
   ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(((s64)self)));
 LAB_1802e1087:
   xo_RAX_00 = (s64)(((u64(*)(u64, int))ext::FUN_18020cfd0)((u64)(((s64)self)), 3));
-  fVar2 = (float)(((float(*)(float))ext::FUN_18013f2e0)((float)(*(float *)(xo_RAX_00 + 0xe4) + 0.55850536f)));
+  fVar2 = (float)(((float(*)(float))ext::FUN_18013f2e0)((float)(*(float *)(xo_RAX_00 + 0xe4) + F6RK(0.55850536f))));   // F6: spin per 30 Hz frame
   xo_RAX_01 = (s64)(((u64(*)(u64, int))ext::FUN_18020cfd0)((u64)(((s64)self)), 3));
   *(float *)(xo_RAX_01 + 0xe4) = fVar2;
   return;

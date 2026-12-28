@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 // Readable source of et43: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -58,10 +59,10 @@ extern "C" void FUN_1802ed020(s64 param_1)
     *(u8 *)(param_1 + 0xe36) = 3;
     *(u16 *)(param_1 + 0xe3c) = 0x3c;
     fVar5 = (float)(*(float *)(lVar3 + 0xb4));
-    fVar7 = (float)(*(float *)(lVar3 + 0xe48));
+    fVar7 = (float)(F6RPer30(*(float *)(lVar3 + 0xe48)));   // F6: the wolf's speed is per tick, the swing +0x1140 per 30 Hz frame
     fVar6 = (float)(sinf(fVar5));
     *(float *)(param_1 + 0x1140) = fVar6 * (fVar7 + fVar7) + *(float *)(param_1 + 0x1140);
-    fVar7 = (float)(*(float *)(lVar3 + 0xe48));
+    fVar7 = (float)(F6RPer30(*(float *)(lVar3 + 0xe48)));
     fVar5 = (float)(cosf(fVar5));
     *(float *)(param_1 + 0x1148) = fVar5 * (fVar7 + fVar7) + *(float *)(param_1 + 0x1148);
     xo_RAX_00 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 0));
@@ -82,20 +83,20 @@ extern "C" void FUN_1802ed020(s64 param_1)
         *(float *)(lVar3 + 0xe54) = *(float *)(param_1 + 0x1144) * 0.1f + *(float *)(lVar3 + 0xe54);
       }
       fVar5 = (float)(sqrtf(*(float *)(param_1 + 0x1148) * *(float *)(param_1 + 0x1148) + *(float *)(param_1 + 0x1140) * *(float *)(param_1 + 0x1140)));
-      *(float *)(lVar3 + 0xe48) = fVar5 * 0.8f;
+      *(float *)(lVar3 + 0xe48) = fVar5 * F6RK(0.8f);   // F6: back to the wolf's speed per tick
       ((u64(*)(s64, int, u16, u64, u32, u32, u32))ext::FUN_18044e3c0)((s64)(((u8 *)ext::DAT_180b4dff0)), 3, 0x107, (u64)(param_1), 0, 0, 0);
     }
     if (((*(u8*)ext::DAT_180b6b129) == '\0') && ((*(u8*)ext::DAT_180b6b128) == '\0')) {
       *(u16 *)(param_1 + 0xe40) = 0;
     }
     else {
-      *(short *)(param_1 + 0xe40) = *(short *)(param_1 + 0xe40) + 1;
+      *(short *)(param_1 + 0xe40) = *(short *)(param_1 + 0xe40) + F6RN30();   // F6: 30 Hz frames
       fVar5 = (float)((*(float*)ext::DAT_180b6b134));
       if (*(short *)(param_1 + 0xe40) < 10) {
         fVar7 = (float)(sinf((*(float*)ext::DAT_180b6b134)));
-        *(float *)(param_1 + 0x1140) = fVar7 * 0.5f + *(float *)(param_1 + 0x1140);
+        *(float *)(param_1 + 0x1140) = fVar7 * F6RK(0.5f) + *(float *)(param_1 + 0x1140);
         fVar5 = (float)(cosf(fVar5));
-        *(float *)(param_1 + 0x1148) = fVar5 * 0.5f + *(float *)(param_1 + 0x1148);
+        *(float *)(param_1 + 0x1148) = fVar5 * F6RK(0.5f) + *(float *)(param_1 + 0x1148);
       }
     }
     break;
@@ -107,6 +108,7 @@ extern "C" void FUN_1802ed020(s64 param_1)
     xo_RAX_03 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 1));
     *(u32 *)(xo_RAX_03 + 0x70) = *(u32 *)(xo_RAX_03 + 0x70) | 1;
   case 5:
+    if (!F6RTick30()) break;   // F6: the 10-frame pause counts 30 Hz frames
     sVar1 = (short)(*(short *)(param_1 + 0xe3c));
     *(short *)(param_1 + 0xe3c) = sVar1 + -1;
     if (sVar1 == 0) {

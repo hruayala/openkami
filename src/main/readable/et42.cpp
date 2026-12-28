@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/et42.h"
+#include "game/F6Bud.h"
 // Readable source of et42: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -19,11 +20,16 @@ extern "C" u64 * FUN_1802ec960(u64 *param_1, u64 param_2, u64 param_3, u64 param
 extern "C" float FUN_1802ece10(layout::et42 *self)
 {
   float fVar1;
-  fVar1 = (((self->m_e10 - self->m_e14) * 0.06f +
-           self->m_e54) - 0.2f) * 0.94f;
-  self->m_e54 = fVar1;
-  fVar1 = (float)(fVar1 + self->m_e14);
-  self->m_e14 = fVar1;
+  if (F6BudSpring(self->m_e14, self->m_e54, self->m_e10)) {   // F6: half a 30 Hz step of the bounce
+    fVar1 = self->m_e14;
+  }
+  else {
+    fVar1 = (((self->m_e10 - self->m_e14) * 0.06f +
+             self->m_e54) - 0.2f) * 0.94f;
+    self->m_e54 = fVar1;
+    fVar1 = (float)(fVar1 + self->m_e14);
+    self->m_e14 = fVar1;
+  }
   if (fVar1 < 1.0f) {
     (*(u32 *)&self->m_e14) = 0x3f800000;
   }
