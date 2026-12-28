@@ -103,8 +103,8 @@ bool CommitSettings(const SettingsData& data);
 bool GetGameFxaa();
 void SetGameFxaa(bool enabled);
 
-// "own" for `key` in openkami.ini, or in the environment variable, which counts more. For the players still being tried
-// out (MediaCalls.cpp); the settings page does not show them.
+// Whether OpenKami plays the sound or the movies itself (MediaCalls.cpp): yes, unless openkami.ini says "cri" for `key`,
+// or the environment variable, which counts more. The settings page does not show it.
 bool IsOwnMediaChosen(const char* key, const char* envName);
 
 // Save current settings to the configured ini path.

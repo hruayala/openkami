@@ -653,16 +653,16 @@ bool IsOwnMediaChosen(const char* key, const char* envName)
 {
     char value[32];
     if (ReadEnvVar(envName, value, sizeof(value)))
-        return strcmp(value, "own") == 0;
+        return strcmp(value, "cri") != 0;
     EnsureSettingsLoaded();
     FILE* f = fopen(g_iniPath, "rb");
     if (f == nullptr)
-        return false;
+        return true;
     char buf[kIniBufSize];
     buf[fread(buf, 1, sizeof(buf) - 1, f)] = '\0';
     fclose(f);
     const size_t keyLen = strlen(key);
-    bool own = false;
+    bool own = true;
     for (const char* line = buf; line != nullptr && *line != '\0';) {
         const char* p = line;
         while (*p == ' ' || *p == '\t')
@@ -675,7 +675,7 @@ bool IsOwnMediaChosen(const char* key, const char* envName)
                 ++p;
                 while (*p == ' ' || *p == '\t')
                     ++p;
-                own = strncmp(p, "own", 3) == 0 && (p[3] == '\0' || p[3] == '\r' || p[3] == '\n' || p[3] == ' ');
+                own = !(strncmp(p, "cri", 3) == 0 && (p[3] == '\0' || p[3] == '\r' || p[3] == '\n' || p[3] == ' '));
             }
         }
         line = strchr(line, '\n');

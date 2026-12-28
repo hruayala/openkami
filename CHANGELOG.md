@@ -3,6 +3,12 @@
 Changes that players, builders or contributors notice. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers are in `config/version.txt`.
 
+## Unreleased
+
+### Changed
+- OpenKami plays the sound and the movies and reads the game's files with its own code. `sound=cri` and `movies=cri` in
+  `openkami.ini` bring back the library the game was made with, for comparison.
+
 ## 1.1.0 - 2026-12-26
 
 ### Added

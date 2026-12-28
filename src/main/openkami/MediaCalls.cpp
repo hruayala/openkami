@@ -6,8 +6,8 @@
 // here; `oklib_<address>` is the library's function itself (tools/s3fromdata.py, tools/linux_alias_ms.py).
 //
 //   files  always read by OpenKami (port/src/media/file_reader.cpp)
-//   sound  the library, or OpenKami's own (port/src/media) with sound=own in openkami.ini or OPENKAMI_SOUND=own
-//   movies the library, or OpenKami's own with movies=own or OPENKAMI_MOVIES=own; also with the library's sound
+//   sound  OpenKami's own (port/src/media), or the library with sound=cri in openkami.ini or OPENKAMI_SOUND=cri
+//   movies OpenKami's own, or the library with movies=cri or OPENKAMI_MOVIES=cri; both work with either sound
 //
 // What each call means was worked out from the game's side of it.
 #include <stddef.h>
