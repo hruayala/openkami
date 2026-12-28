@@ -66,6 +66,7 @@ None of these start the game.
 | `test_cmpdiff.py` | Tests `cmpdiff.py` itself. |
 | `assets/selftest.py` | Reads your whole `data_pc` folder and checks that every file format is understood. |
 | `assets/oracle_check.py` | Compares the C++ file-format code in `port/` with the Python version, on your game files. |
+| `assets/adxcheck.py` | Decodes every sound of your copy with OpenKami's own ADX decoder and reports problems. |
 
 ## Compare and rewrite functions
 

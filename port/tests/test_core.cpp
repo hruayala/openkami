@@ -7,6 +7,8 @@
 #include <cstring>
 #include <vector>
 
+int runAdxTests();  // test_adx.cpp
+
 static int g_failures = 0;
 #define CHECK(cond) do { if (!(cond)) { std::printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #cond); g_failures++; } } while (0)
 
@@ -38,6 +40,7 @@ int main()
     CHECK(ok::adler32(reinterpret_cast<const uint8_t*>("Wikipedia"), 9) == 0x11E60398u);    // standard check value
     uint8_t px[2 * 2 * 4] = {255, 0, 0, 255, 0, 255, 0, 255, 0, 0, 255, 255, 255, 255, 255, 255};
     CHECK(ok::writePngRgba("okcore_test.png", 2, 2, px, 8));
+    g_failures += runAdxTests();
     std::printf("%s (%d failures)\n", g_failures ? "FAILED" : "PASSED", g_failures);
     return g_failures ? 1 : 0;
 }

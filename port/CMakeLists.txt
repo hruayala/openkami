@@ -27,6 +27,7 @@ enable_testing()
 add_library(okcore STATIC
     src/core/image_io.cpp
     src/formats/formats.cpp
+    src/media/adx.cpp
 )
 target_include_directories(okcore PUBLIC src)
 if(MSVC)
@@ -37,6 +38,10 @@ endif()
 # ---- okdump: canonical listing for the Python oracle comparison (tools/assets/oracle_check.py) -----
 add_executable(okdump src/okdump/main.cpp)
 target_link_libraries(okdump PRIVATE okcore)
+
+# ---- adxcheck: decodes the sounds of a copy of the game (tools/assets/adxcheck.py) ----------------
+add_executable(adxcheck src/adxcheck/main.cpp)
+target_link_libraries(adxcheck PRIVATE okcore)
 
 # ---- okview: asset viewer / renderer test bed ----------------------------------------------------
 ok_add_shaders(okview_shaders
@@ -276,28 +281,8 @@ endif()
 
 
 # ---- tests --------------------------------------------------------------------------------------
-add_executable(okcore_tests tests/test_core.cpp)
+add_executable(okcore_tests tests/test_core.cpp tests/test_adx.cpp)
 target_link_libraries(okcore_tests PRIVATE okcore)
-
-# ---- experimental open CRI middleware replacement prototype (OFF by default) --------------------
-# Clean-room AFS2 container parser, ADX decoder, USM demuxer, and SDL3 multi-voice audio mixer.
-# Never alters the default game build.
-option(OPENKAMI_CRI_PROTOTYPE "Build experimental open CRI audio/video replacement prototype" OFF)
-if(OPENKAMI_CRI_PROTOTYPE)
-    add_library(okcri_proto STATIC src/cri/cri_proto.cpp)
-    target_include_directories(okcri_proto PUBLIC src)
-    target_link_libraries(okcri_proto PUBLIC SDL3::SDL3)
-    if(MSVC)
-        target_compile_options(okcri_proto PRIVATE /W4)
-    endif()
-    add_executable(cri_proto_tests tests/test_cri_proto.cpp)
-    target_link_libraries(cri_proto_tests PRIVATE okcri_proto)
-    if(WIN32)
-        add_custom_command(TARGET cri_proto_tests POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:SDL3::SDL3> $<TARGET_FILE_DIR:cri_proto_tests>)
-    endif()
-    add_test(NAME cri_proto_tests COMMAND cri_proto_tests)
-endif()
 
 # ---- Stage N1 portable SDL3 native input backend (default ON on Linux, opt-in OFF on Windows) ---
 set(OPENKAMI_SDL_INPUT_DEFAULT OFF)
