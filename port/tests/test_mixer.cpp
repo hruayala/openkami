@@ -167,6 +167,88 @@ void testLife()
     CHECK(b.at(0, 0) == 0.0f);
 }
 
+// Music from a file starts a moment late: what the game does with it until then is not heard.
+void testStartAfter()
+{
+    const Bytes loud = click(2, 48000, 48000, true);
+    Bench b;
+    ok::SoundPlayer* p = b.mixer.create();
+    ok::SoundSource s;
+    s.data = loud.data(), s.size = loud.size(), s.startAfter = 1680;
+    const uint32_t id = b.mixer.start(p, s);
+    int64_t frames = 0;
+    uint32_t rate = 0;
+    b.run(256);
+    b.mixer.pause(p, true);
+    b.run(800);
+    b.mixer.pause(p, false);
+    b.run(600);
+    CHECK(b.mixer.status(p) == ok::kSoundPreparing && !b.mixer.played(id, frames, rate));
+    b.run(1024);
+    CHECK(b.mixer.status(p) == ok::kSoundPlaying && b.mixer.played(id, frames, rate) && frames > 500 && frames < 1024);
+    b.mixer.stop(p);
+    b.run(300);
+    // Paused, the time runs as well.
+    b.mixer.pause(p, true);
+    const uint32_t next = b.mixer.start(p, s);
+    b.run(2048);
+    CHECK(b.mixer.status(p) == ok::kSoundPlaying);
+    b.mixer.pause(p, false);
+    b.run(1024);
+    CHECK(b.mixer.played(next, frames, rate) && frames > 1020);
+}
+
+// The game sends the volume every frame, also while a sound is paused: music it loads ahead waits like that for seconds
+// and has to start with its first sample.
+void testPausedUpdates()
+{
+    const Bytes loud = click(2, 48000, 48000, true);
+    for (bool ahead : {true, false}) {
+        Bench b;
+        ok::SoundPlayer* p = b.mixer.create();
+        b.mixer.params(p).setVolume(0.0f);
+        b.mixer.pause(p, ahead);
+        const uint32_t id = b.start(p, loud);
+        b.run(960);
+        b.mixer.pause(p, true);
+        b.run(960);
+        int64_t held = 0, frames = 0;
+        uint32_t rate = 0;
+        CHECK(b.mixer.played(id, held, rate) && (ahead ? held <= 2 : held > 960));
+        float heard = 0;
+        for (int i = 0; i < 60; i++) {
+            b.mixer.params(p).setVolume(i & 1 ? 0.25f : 0.5f);
+            b.mixer.update(p);
+            b.run(800);
+            for (float x : b.out)
+                heard += std::fabs(x);
+        }
+        CHECK(b.mixer.played(id, frames, rate) && frames == held && heard == 0);
+        // It goes on with the volume that was set last.
+        b.mixer.pause(p, false);
+        b.run(1024);
+        CHECK(b.mixer.played(id, frames, rate) && frames >= held + 1023 && frames <= held + 1025);
+        const auto peak = [&b] {
+            float most = 0;
+            for (size_t f = 512; f < 1024; f++)
+                most = std::fmax(most, std::fabs(b.at(f, 0)));
+            return most;
+        };
+        const float quarter = peak();
+        b.mixer.params(p).setVolume(1.0f);
+        b.mixer.update(p);
+        b.run(1024);
+        CHECK(quarter > 0.0f && std::fabs(peak() / quarter - 4.0f) < 0.05f);
+        // Updates do not hold up a stop, however often they come.
+        b.mixer.stop(p);
+        for (int i = 0; i < 6; i++) {
+            b.mixer.update(p);
+            b.run(50);
+        }
+        CHECK(b.mixer.status(p) == ok::kSoundStopped);
+    }
+}
+
 void testParams()
 {
     Bench b;
@@ -285,6 +367,8 @@ int runMixerTests()
 {
     testPosition();
     testLife();
+    testPausedUpdates();
+    testStartAfter();
     testParams();
     testLoopAndLoading();
     testEffect();

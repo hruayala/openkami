@@ -165,6 +165,7 @@ struct Mixer::Voice {
     float gain[kAdxMaxChannels][kMaxOutputs] = {}, target[kAdxMaxChannels][kMaxOutputs] = {};
     float effect = 0, effectTarget = 0;
     int rampLeft = 0;
+    uint32_t wait = 0;  // output frames until it may start
 };
 
 Mixer::~Mixer()
@@ -255,6 +256,10 @@ void Mixer::apply(Voice& v, const SoundParams& params, bool now)
         return;  // the channels are not known yet; prepare() calls again
     const AdxInfo& in = v.decoder.info();
     v.step = in.sampleRate * pow(2.0, v.params.cents / 1200.0) / m_rate;
+    // The game sends the volume every frame, also to a paused sound. Another ramp would move that sound on, unheard;
+    // pause() sets the gains when the sound goes on.
+    if (!now && (v.paused || v.stopping))
+        return;
     ramp(v);
     if (now) {
         memcpy(v.gain, v.target, sizeof(v.gain));
@@ -322,6 +327,7 @@ uint32_t Mixer::start(SoundPlayer* player, const SoundSource& source)
     v->status = kSoundPreparing;
     v->params = player->params;
     v->paused = player->paused;
+    v->wait = source.startAfter;
     return v->playback;
 }
 
@@ -435,8 +441,6 @@ bool Mixer::prepare(Voice& v)
     }
     v.status = kSoundPlaying;
     apply(v, v.params, true);
-    if (v.paused)
-        memset(v.gain, 0, sizeof(v.gain));
     nextFrame(v);  // twice: the first two frames, to go from one to the other
     nextFrame(v);
     return true;
@@ -476,8 +480,14 @@ bool Mixer::nextFrame(Voice& v)
 
 void Mixer::mixVoice(Voice& v, float* out, float* effect, size_t frames)
 {
-    if (v.status == kSoundPreparing && !prepare(v))
-        return;
+    if (v.status == kSoundPreparing) {
+        if (v.wait) {
+            v.wait -= frames < v.wait ? uint32_t(frames) : v.wait;
+            return;
+        }
+        if (!prepare(v))
+            return;
+    }
     if (v.status != kSoundPlaying)
         return;
     const int channels = int(v.decoder.info().channels);

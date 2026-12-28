@@ -25,6 +25,7 @@ struct SoundSource {
     void* user = nullptr;
     uint32_t startWith = 65536;  // bytes to wait for before it starts
     uint32_t loopFrames = 0;     // not 0: plays this many frames from the start again and again
+    uint32_t startAfter = 0;     // output frames from start() to the first sample, also while paused
 };
 
 // What the caller sets; a voice takes it over when it starts and at update().

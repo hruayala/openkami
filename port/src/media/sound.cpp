@@ -288,6 +288,9 @@ uint32_t SoundSystem::start(GamePlayer* player)
     source.loaded = streamedBytes;
     source.release = streamedRelease;
     source.user = s;
+    // As with the library. In its first frames the game still sets the volume and pauses new music for a moment; a sound
+    // that is there at once would stutter.
+    source.startAfter = uint32_t(m_mixer.rate() * 35 / 1000);
     Locked lock(*this);
     s->next = g_streamed;
     g_streamed = s;
