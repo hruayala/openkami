@@ -3624,6 +3624,7 @@ L_180455ab2:;
   rax = (u32)(M16((rbx - 0x14)));
   { u8 a_ = (u8)rax, b_ = (u8)0x40u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_180455b17;
+  if (!F6LTick30()) goto L_180455b17;   // F6: the step of a volume fade is per 30 Hz frame (FUN_180455c00 takes frames)
   rdx = (u32)(M16((rbx - 0x2)));
   r8 = (u32)(M16((rbx)));
   { u16 a_ = (u16)rdx, b_ = (u16)r8; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
