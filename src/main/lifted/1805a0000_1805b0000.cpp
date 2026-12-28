@@ -4067,7 +4067,7 @@ L_1805a9657:;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rdx = M64((rbx + 0xa8));
   rcx = (rsp + 0x40);
-  M8((rbx + 0x1115)) = (u8)(M8((rbx + 0x1115)) + 1);
+  M8((rbx + 0x1115)) = (u8)(M8((rbx + 0x1115)) + F6LN30());
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180671370), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsp + 0x44)));
   rdx = (rsp + 0x40);

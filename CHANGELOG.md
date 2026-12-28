@@ -29,6 +29,7 @@ Changes that players, builders or contributors notice. The format follows
 - At 60 Hz, some weapon shots and other projectiles flew, turned or ran out too fast. They now move as at 30 Hz.
 - At 60 Hz, several of the wolf's moves (parts of attacks, dodges, dives and being pushed back) were too fast or too short.
 - At 60 Hz, sound effects that fade out did so in half the time.
+- At 60 Hz, some enemies, animals, items, falling rocks and other objects moved, turned or waited too fast.
 
 ## 1.1.0 - 2026-12-26
 

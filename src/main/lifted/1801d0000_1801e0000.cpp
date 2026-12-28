@@ -1982,7 +1982,7 @@ L_1801d2469:;
   if (zf) goto L_1801d2491;
   { u32 a_ = (u32)rdx, b_ = (u32)0x1u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1801d2499;
-  M32((rcx + 0x1c)) = (u32)(M32((rcx + 0x1c)) + 1);
+  M32((rcx + 0x1c)) = (u32)(M32((rcx + 0x1c)) + F6LN30());
   { u32 a_ = M32((rcx + 0x1c)), b_ = (u32)0x2du; u32 r_ = (u32)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 31); sf = (u8)(r_ >> 31); }
   if ((sf != of)) goto L_1801d2499;
   M8((rcx + 0x57)) = (u8)((u8)0xffu);
@@ -2253,7 +2253,7 @@ L_1801d2801:;
   M8((rbx + 0x57)) = (u8)(M8((rbx + 0x57)) + 1);
   M32((rbx + 0x1c)) = (u32)((u32)rdi);
 L_1801d2817:;
-  M32((rbx + 0x1c)) = (u32)(M32((rbx + 0x1c)) + 1);
+  M32((rbx + 0x1c)) = (u32)(M32((rbx + 0x1c)) + F6LN30());
   { u32 a_ = M32((rbx + 0x1c)), b_ = (u32)0xfu; u32 r_ = (u32)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 31); sf = (u8)(r_ >> 31); }
 L_1801d281e:;
   if ((sf != of)) goto L_1801d2823;
@@ -2269,7 +2269,7 @@ L_1801d2833:;
   M8((rbx + 0x57)) = (u8)(M8((rbx + 0x57)) + 1);
   M32((rbx + 0x1c)) = (u32)((u32)rdi);
 L_1801d2840:;
-  M32((rbx + 0x1c)) = (u32)(M32((rbx + 0x1c)) + 1);
+  M32((rbx + 0x1c)) = (u32)(M32((rbx + 0x1c)) + F6LN30());
   { u32 a_ = M32((rbx + 0x1c)), b_ = (u32)0x2du; u32 r_ = (u32)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 31); sf = (u8)(r_ >> 31); }
   goto L_1801d281e;
 L_1801d2849:;
@@ -2299,7 +2299,7 @@ L_1801d28bc:;
   M8((rbx + 0x57)) = (u8)(M8((rbx + 0x57)) + 1);
   M32((rbx + 0x1c)) = (u32)((u32)rdi);
 L_1801d28d2:;
-  M32((rbx + 0x1c)) = (u32)(M32((rbx + 0x1c)) + 1);
+  M32((rbx + 0x1c)) = (u32)(M32((rbx + 0x1c)) + F6LN30());
   { u32 a_ = M32((rbx + 0x1c)), b_ = (u32)0xfu; u32 r_ = (u32)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 31); sf = (u8)(r_ >> 31); }
   if ((sf != of)) goto L_1801d2823;
 L_1801d28df:;
@@ -2696,7 +2696,7 @@ extern "C" __declspec(safebuffers) void FUN_1801d34a0_lbody(LiftRegs *io_, const
   if (zf) goto L_1801d35d8;
   { u32 a_ = (u32)rcx, b_ = (u32)0x1u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1801d3686;
-  M32((rbx + 0x1c)) = (u32)(M32((rbx + 0x1c)) + 1);
+  M32((rbx + 0x1c)) = (u32)(M32((rbx + 0x1c)) + F6LN30());
   { u32 a_ = M32((rbx + 0x1c)), b_ = (u32)0x1eu; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1801d3686;
   M8((rbx + 0x57)) = (u8)((u8)0xffu);
@@ -2755,7 +2755,7 @@ L_1801d35d5:;
   M8((rbx + 0x57)) = (u8)(M8((rbx + 0x57)) + 1);
 L_1801d35d8:;
   r8 = (u32)(M32((rbx + 0x1c)));
-  r8 = (u32)((u32)r8 - 1);
+  r8 = (u32)((u32)r8 - F6LN30());
   M32((rbx + 0x1c)) = (u32)((u32)r8);
   r9 = M64((rbx + 0x130));
   { u64 a_ = r9, b_ = r9; u64 r_ = (u64)(a_ & b_); zf = r_ == 0; }

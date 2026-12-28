@@ -2108,7 +2108,7 @@ L_180484d8a:;
   { u32 a_ = (u32)rcx; u8 c_ = 29; u32 r_ = (u32)(a_ >> c_); rcx = (u32)(r_); }
   { u8 a_ = (u8)rcx, b_ = (u8)0x1u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_180484db4;
-  M32((rbx + 0x120c)) = (u32)(M32((rbx + 0x120c)) + 1);
+  M32((rbx + 0x120c)) = (u32)(M32((rbx + 0x120c)) + F6LN30());
 L_180484db4:;
   { u32 a_ = M32((rbx + 0x11fc)), b_ = (u32)0x4u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_180484ea7;
@@ -2145,7 +2145,7 @@ L_180484e1f:;
   M32((rsp + 0x20)) = (u32)((u32)0x20000u);
   xmm1 = _mm_sub_ss(xmm1, xmm0);
   _mm_store_ss(MF((rbx + 0xe54)), xmm1);
-  xmm1 = _mm_add_ss(xmm1, _mm_load_ss(MF((rax + 0x4))));
+  xmm1 = _mm_add_ss(F6K(xmm1), _mm_load_ss(MF((rax + 0x4))));
   _mm_store_ss(MF((rax + 0x4)), xmm1);
   { u64 v_ = LIFT_CALL(ext::FUN_18045fc40, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsp + 0x44)));
@@ -3055,7 +3055,7 @@ extern "C" __declspec(safebuffers) void FUN_1804860d0_lbody(LiftRegs *io_, const
   if (!zf) goto L_180486152;
   xmm6 = _mm_load_ss(MF((rsi + 0x28)));
 L_180486152:;
-  xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c74));
+  xmm2 = F6A(_mm_load_ss(MF((u64)ext::DAT_180679c74)));
   xmm0 = xmm6;
   xmm1 = _mm_load_ss(MF((rbx + 0xb4)));
   { u64 v_ = LIFT_CALL(ext::FUN_1802da510, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -3094,7 +3094,7 @@ L_1804861ec:;
   M8((rbx + 0xe35)) = (u8)((u8)0x2u);
   goto L_180486213;
 L_18048620b:;
-  rax = (rax & ~0xffull) | (u8)((u8)rax + 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax + F6LN30());
   M8((rbx + 0xe36)) = (u8)((u8)rax);
 L_180486213:;
   { u32 a_ = (u32)rcx, b_ = (u32)0xcu; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
@@ -3141,7 +3141,7 @@ L_180486274:;
   r9 = (u32)((rcx + 0x7));
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9b70, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm6 = _mm_load_ss(MF((u64)ext::DAT_180679c14));
+  xmm6 = F6K(_mm_load_ss(MF((u64)ext::DAT_180679c14)));
   rcx = rbx;
   rdx = M64((rbp + 0xa8));
   xmm2 = xmm6;
@@ -3415,7 +3415,7 @@ L_1804868b3:;
   if (!zf) goto L_1804868c4;
   xmm6 = _mm_load_ss(MF((rdi + 0x1238)));
 L_1804868c4:;
-  xmm2 = _mm_load_ss(MF((u64)ext::DAT_180675a30));
+  xmm2 = F6A(_mm_load_ss(MF((u64)ext::DAT_180675a30)));
   xmm0 = xmm6;
   xmm1 = _mm_load_ss(MF((rdi + 0xb4)));
   { u64 v_ = LIFT_CALL(ext::FUN_1802da510, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -3428,7 +3428,7 @@ L_1804868c4:;
   xmm0 = _mm_and_ps(xmm0, _mm_loadu_ps(MF((u64)ext::DAT_180671e30)));
   xmm7 = _mm_cvtsd_ss(xmm7, PD(xmm0));
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180670660), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm8 = _mm_load_ss(MF((u64)ext::DAT_180674f58));
+  xmm8 = F6K(_mm_load_ss(MF((u64)ext::DAT_180674f58)));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm8), _mm_cvtss_f32(xmm0)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_180486933;
   rcx = M64((rdi + 0xa8));
@@ -3501,7 +3501,7 @@ L_180486a0b:;
   M32((rdi + 0x120c)) = (u32)((u32)0x12du);
   goto L_180486a76;
 L_180486a6e:;
-  rax = (rax & ~0xffull) | (u8)((u8)rax + 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax + F6LN30());
   M8((rdi + 0xe36)) = (u8)((u8)rax);
 L_180486a76:;
   { u8 a_ = M8((rdi + 0xe36)), b_ = (u8)0xau; u8 r_ = (u8)(a_ - b_); cf = a_ < b_; }
@@ -3542,13 +3542,13 @@ L_180486a76:;
 L_180486b2d:;
   rbx = M64((rdi + 0xa8));
   { u64 v_ = LIFT_CALL(ext::FUN_18065d74e, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rbx))));
+  xmm0 = _mm_add_ss(F6K(xmm0), _mm_load_ss(MF((rbx))));
   _mm_store_ss(MF((rbx)), xmm0);
   xmm0 = xmm6;
   goto L_180486d7b;
 L_180486b49:;
   rbx = (u32)((u32)rbx ^ (u32)rbx);
-  { u8 a_ = M8((rdi + 0xe36)), b_ = (u8)rbx; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
+  { u8 a_ = M8((rdi + 0xe36)), b_ = (u8)rbx; u8 r_ = (u8)(a_ - b_); zf = r_ == 0 && F6LN30() != 0; }
   if (!zf) goto L_180486ba8;
   M32((rsp + 0x30)) = (u32)((u32)rbx);
   r8 = (u32)((rbx + 0x78));
@@ -3572,9 +3572,9 @@ L_180486b49:;
   rcx = (u64)ext::DAT_180b4dff0;
   { u64 v_ = LIFT_CALL(ext::FUN_18044e3c0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_180486ba8:;
-  M8((rdi + 0xe36)) = (u8)(M8((rdi + 0xe36)) + 1);
+  M8((rdi + 0xe36)) = (u8)(M8((rdi + 0xe36)) + F6LN30());
   { u64 v_ = LIFT_CALL(ext::FUN_1802dbac0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm6 = _mm_load_ss(MF((u64)ext::DAT_1806b3868));
+  xmm6 = F6K(_mm_load_ss(MF((u64)ext::DAT_1806b3868)));
   rcx = rax;
   rdx = M64((rdi + 0xa8));
   xmm2 = xmm6;
@@ -3673,13 +3673,13 @@ L_180486d45:;
 L_180486d63:;
   rbx = M64((rdi + 0xa8));
   { u64 v_ = LIFT_CALL(ext::FUN_18065d74e, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rbx))));
+  xmm0 = _mm_add_ss(F6K(xmm0), _mm_load_ss(MF((rbx))));
   _mm_store_ss(MF((rbx)), xmm0);
   xmm0 = xmm8;
 L_180486d7b:;
   rbx = M64((rdi + 0xa8));
   { u64 v_ = LIFT_CALL(ext::FUN_18065d78a, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rbx + 0x8))));
+  xmm0 = _mm_add_ss(F6K(xmm0), _mm_load_ss(MF((rbx + 0x8))));
   _mm_store_ss(MF((rbx + 0x8)), xmm0);
 L_180486d91:;
   xmm7 = _mm_loadu_ps(MF((rsp + 0x70)));
@@ -4163,7 +4163,7 @@ L_1804877fa:;
   xmm7 = xmm1;
   xmm7 = _mm_min_ss(xmm7, xmm9);
 L_180487808:;
-  xmm6 = _mm_load_ss(MF((u64)ext::DAT_1806775f0));
+  xmm6 = F6A(_mm_load_ss(MF((u64)ext::DAT_1806775f0)));
   xmm1 = _mm_load_ss(MF((rdi + 0xe0)));
   xmm2 = xmm6;
   { u64 v_ = LIFT_CALL(ext::FUN_1802da510, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -4190,7 +4190,7 @@ L_180487876:;
 L_18048787b:;
   xmm0 = xmm7;
   { u64 v_ = LIFT_CALL(ext::FUN_18013f2e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm2 = _mm_load_ss(MF((u64)ext::DAT_180671e04));
+  xmm2 = F6A(_mm_load_ss(MF((u64)ext::DAT_180671e04)));
   xmm1 = _mm_load_ss(MF((rbx + 0xb4)));
   { u64 v_ = LIFT_CALL(ext::FUN_1802da510, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   _mm_store_ss(MF((rbx + 0xb4)), xmm0);
@@ -4766,7 +4766,7 @@ L_1804884d2:;
   if (!zf) goto L_1804884e3;
   xmm6 = _mm_load_ss(MF((rbx + 0x1238)));
 L_1804884e3:;
-  xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c74));
+  xmm2 = F6A(_mm_load_ss(MF((u64)ext::DAT_180679c74)));
   xmm0 = xmm6;
   xmm1 = _mm_load_ss(MF((rbx + 0xb4)));
   { u64 v_ = LIFT_CALL(ext::FUN_1802da510, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -4823,7 +4823,7 @@ L_1804885af:;
   { u64 v_ = LIFT_CALL(ext::FUN_1803f3550, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_180488541;
 L_1804885ce:;
-  xmm6 = _mm_load_ss(MF((u64)ext::DAT_180679c14));
+  xmm6 = F6K(_mm_load_ss(MF((u64)ext::DAT_180679c14)));
   rcx = rbx;
   rdx = M64((rsi + 0xa8));
   xmm2 = xmm6;

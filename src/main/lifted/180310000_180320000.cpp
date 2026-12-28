@@ -488,7 +488,7 @@ L_180310fb7:;
   rcx = rdi;
   _mm_store_ss(MF((rsp + 0x20)), xmm0);
   { u64 v_ = LIFT_CALL(ext::FUN_18030f230, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  M16((rdi + 0xe3c)) = (u16)(M16((rdi + 0xe3c)) + 1);
+  M16((rdi + 0xe3c)) = (u16)(M16((rdi + 0xe3c)) + F6LN30());
   { u16 a_ = M16((rdi + 0xe3c)), b_ = (u16)0x1eu; u16 r_ = (u16)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 15); sf = (u8)(r_ >> 15); }
   if ((sf != of)) goto L_180310ffd;
   M8((rdi + 0xe36)) = (u8)(M8((rdi + 0xe36)) + 1);
@@ -607,7 +607,7 @@ L_180311290:;
   rbx = M64(rsp); rsp += 8;
   LIFT_RET
 L_1803112cb:;
-  M8((rbx + 0x131e)) = (u8)(M8((rbx + 0x131e)) + 1);
+  M8((rbx + 0x131e)) = (u8)(M8((rbx + 0x131e)) + F6LN30());
   { u8 a_ = M8((rbx + 0x131e)), b_ = (u8)0xfu; u8 r_ = (u8)(a_ - b_); cf = a_ < b_; zf = r_ == 0; }
   if ((cf | zf)) goto L_180311300;
   rcx = (rcx & ~0xffull) | (u8)((u8)rcx + 1);
@@ -879,7 +879,7 @@ extern "C" __declspec(safebuffers) void FUN_180311be0_lbody(LiftRegs *io_, const
   if (zf) goto L_180311c67;
   { u32 a_ = (u32)rcx, b_ = (u32)0x1u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_180311cea;
-  M8((rbx + 0x131e)) = (u8)(M8((rbx + 0x131e)) + 1);
+  M8((rbx + 0x131e)) = (u8)(M8((rbx + 0x131e)) + F6LN30());
   { u8 a_ = M8((rbx + 0x131e)), b_ = (u8)0x2du; u8 r_ = (u8)(a_ - b_); cf = a_ < b_; }
   if (cf) goto L_180311c49;
   rdx = (u32)((rcx + 0x2));
@@ -1047,7 +1047,7 @@ extern "C" __declspec(safebuffers) void FUN_1803121a0_lbody(LiftRegs *io_, const
   if (zf) goto L_180312227;
   { u32 a_ = (u32)rcx, b_ = (u32)0x1u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1803122aa;
-  M8((rbx + 0x131e)) = (u8)(M8((rbx + 0x131e)) + 1);
+  M8((rbx + 0x131e)) = (u8)(M8((rbx + 0x131e)) + F6LN30());
   { u8 a_ = M8((rbx + 0x131e)), b_ = (u8)0x2du; u8 r_ = (u8)(a_ - b_); cf = a_ < b_; }
   if (cf) goto L_180312209;
   rdx = (u32)((rcx + 0x2));

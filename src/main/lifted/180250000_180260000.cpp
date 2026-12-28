@@ -2418,7 +2418,7 @@ L_180253944:;
   rdi = M64((rsp + 0x50));
   M16((rbx + 0xe3c)) = (u16)((u16)rax);
 L_180253a01:;
-  M16((rbx + 0xe3c)) = (u16)(M16((rbx + 0xe3c)) - 1);
+  M16((rbx + 0xe3c)) = (u16)(M16((rbx + 0xe3c)) - F6LN30());
   { u16 a_ = M16((rbx + 0xe3c)), b_ = (u16)0x0u; u16 r_ = (u16)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 15); zf = r_ == 0; sf = (u8)(r_ >> 15); }
   if ((!zf & (sf == of))) goto L_180253a18;
   M8((rbx + 0xe36)) = (u8)(M8((rbx + 0xe36)) + 1);

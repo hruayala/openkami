@@ -1326,6 +1326,7 @@ extern "C" __declspec(safebuffers) void FUN_1804a23c0_lbody(LiftRegs *io_, const
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180670660), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(_mm_load_ss(MF((u64)ext::DAT_18067a158)))); cf = (u8)(c_ & 1); }
   if (!cf) goto L_1804a247c;
+  if (!F6LTick30()) goto L_1804a247c;   // F6: a puff at a random moment, tried once per 30 Hz frame
   rax = (u32)(M8((rdi + 0x1078)));
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1804a241d;
@@ -6314,9 +6315,9 @@ L_1804aabd6:;
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = (u32)(M16((rbx + 0xe3e)));
-  rax = (u32)((rcx - 0x1));
+  rax = (u32)((rcx - F6LN30End()));
   M16((rbx + 0xe3e)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30End() != 0; }
   if (!zf) goto L_1804aabfb;
   M8((rbx + 0xe37)) = (u8)((u8)0x3u);
 L_1804aabfb:;
@@ -6435,7 +6436,7 @@ L_1804aacf4:;
 L_1804aad8f:;
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  M16((rbx + 0xe3c)) = (u16)(M16((rbx + 0xe3c)) + 1);
+  M16((rbx + 0xe3c)) = (u16)(M16((rbx + 0xe3c)) + F6LN30());
   { u16 a_ = M16((rbx + 0xe3c)), b_ = (u16)0x3cu; u16 r_ = (u16)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 15); zf = r_ == 0; sf = (u8)(r_ >> 15); }
   if ((zf | (sf != of))) goto L_1804aadae;
   M8((rbx + 0xe36)) = (u8)(M8((rbx + 0xe36)) + 1);
@@ -6489,7 +6490,7 @@ L_1804ab89e:;
   rax = (u32)(M16((rbx + 0xe3c)));
   { u16 a_ = (u16)rax, b_ = (u16)rax; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1804ab8b4;
-  rax = (rax & ~0xffffull) | (u16)((u16)rax - 1);
+  rax = (rax & ~0xffffull) | (u16)((u16)rax - F6LN30());
   M16((rbx + 0xe3c)) = (u16)((u16)rax);
 L_1804ab8b4:;
   { u64 v_ = LIFT_CALL(ext::FUN_1802dbac0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }

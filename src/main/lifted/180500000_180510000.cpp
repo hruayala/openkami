@@ -733,7 +733,7 @@ L_1805015b0:;
   { u8 a_ = (u8)rdi, b_ = (u8)rdi; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_180501636;
   rax = M64((u64)ext::DAT_180b6d788);
-  M32((rax + 0x9c)) = (u32)(M32((rax + 0x9c)) + 1);
+  M32((rax + 0x9c)) = (u32)(M32((rax + 0x9c)) + F6LN30());
   { u32 a_ = M32((rax + 0x9c)), b_ = (u32)0x14u; u32 r_ = (u32)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 31); sf = (u8)(r_ >> 31); }
   if ((sf != of)) goto L_180501636;
   rbx = (u32)((u8)rdi);
