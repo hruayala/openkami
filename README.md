@@ -105,8 +105,8 @@ pause trophies.
   the frame rate to 30, compare, and report what you saw.
 - The options menus open at the original speed.
 - The Windows package is built on Windows and the Linux package on Linux (see [Building](#building)).
-- No macOS build. x86-64 only: the movie and sound code comes from your copy of the game, and other
-  parts are still machine-translated from the original. Both only run on x86.
+- No macOS build. x86-64 only: parts of the game are still machine-translated from the original, and that code only runs
+  on x86.
 - Frame rates above 60 Hz, frame interpolation and touch input are not supported.
 - Only one copy of OpenKami runs at a time.
 
