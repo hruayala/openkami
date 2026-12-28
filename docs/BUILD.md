@@ -160,7 +160,7 @@ Useful flags (`python -I tools/import_assets.py --help`):
 - `--no-link-data` — skip creating the `data_pc` directory junctions (sufficient for `check.py` and `release.py`).
 - `--dist <path>` — write the local developer folder to a custom path under `build\`.
 
-*(Important: `build\dist\main.dll` contains the CRI library and tables from your local copy and is for local testing on your
+*(Important: `build\dist\main.dll` contains tables and text from your local copy and is for local testing on your
 own PC only. To build the release zip, use `tools/release.py` in Section 5.)*
 
 ---
@@ -194,14 +194,15 @@ To try a change in the game without the comparison build, `python -I tools/check
 ### How the play `main.dll` is linked
 
 The comparison build only checks code. The `main.dll` you play is linked from OpenKami's own objects plus the parts of
-your original `main.dll` that have no replacement: data tables and text of the game, CRI's audio and video
-library (code and data), and the parts of Microsoft's C++ runtime that OpenKami has no code of its own for
-(`src/main/system/Runtime*.cpp` holds the rest). `tools/check.py` does this in steps:
+your original `main.dll` that have no replacement: data tables and text of the game, and the parts of Microsoft's
+C++ runtime that OpenKami has no code of its own for (`src/main/system/Runtime*.cpp` holds the rest). CRI's audio and video
+library is left out; OpenKami's own players take its place (`src/main/openkami/MediaCalls.cpp`, `port/src/media`). `tools/check.py` does this in steps:
 
 1. `tools/s3rvas.py` and `tools/s3fields.py` list every place in the original that depends on an address (jump tables,
    exception tables, type information, calls). Those places become relocations, so that the parts can move.
 2. `tools/deadfunclets.py` lists exception-handling code that belonged to replaced functions and can be left out. It adds
-   the parts of Microsoft's runtime in `config/unused_runtime.txt`, after checking that nothing refers to them.
+   the parts of Microsoft's runtime in `config/unused_runtime.txt` and CRI's library with its data in
+   `config/unused_library.txt` (`tools/unusedlibrary.py` writes that list), after checking that nothing refers to them.
 3. `tools/s3extract.py` copies the parts that are still needed into `build\s3\data\` as an assembler file with symbols.
    This is the only one of these steps that copies anything out of `orig\main.dll`. It runs again when its inputs change.
 4. `tools/s3link.py --from-data` links OpenKami's objects with that data. It fails if anything opens the original.

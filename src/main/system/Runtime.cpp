@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // OpenKami's own versions of the small functions that Microsoft's C++ runtime puts into a DLL, for Windows and Linux.
-// They do what the original's do (tools/difftest.py compares them). main.dll's code and CRI's library call them.
+// They do what the original's do (tools/difftest.py compares them). main.dll's code calls them; CRI's library did too.
 #include <stdarg.h>
 #include <stddef.h>
 
@@ -41,7 +41,7 @@ const size_t kContextRip = 0xf8;      // CONTEXT::Rip
 const u32 kStackOverrun = 0xc0000409; // STATUS_STACK_BUFFER_OVERRUN
 const u32 kRangeCheck = 8;            // FAST_FAIL_RANGE_CHECK_FAILURE
 
-// ---- text output and input that CRI's library uses ---------------------------------------------------------------
+// ---- text output and input (only CRI's library used them) ---------------------------------------------------------------
 
 // printf
 // FUNCTION: MAIN 0x18065e560

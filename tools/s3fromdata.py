@@ -29,10 +29,10 @@ ROOT = Path(__file__).resolve().parent.parent
 ANNOT_RE = re.compile(r"//\s*(FUNCTION|GLOBAL|VTABLE|LIBRARY):\s*(\w+)\s+0x([0-9a-fA-F]+)(?:[ \t]+(\S.*?))?\s*$")
 PLACEHOLDER_RE = re.compile(r"(?:^|\?)(?:FUN|g_unk|DAT)_([0-9A-Fa-f]{9})(?=@|$)")
 STANDIN_RE = re.compile(r"^okmedia_([0-9a-f]{9})$")
-LIBRARY_RE = re.compile(r"^oklib_([0-9a-f]{9})$")
-# Functions of the original that are only a jump to a library function with a stand-in: the game calls these.
+# Functions of the original that are only a jump to a function of CRI's library: the game calls these.
 LIBRARY_JUMPS = {
     0x18014d4a0: 0x180001538, 0x18014d4b0: 0x1800a2230, 0x18014d4c0: 0x1800a4570, 0x18014d4d0: 0x1800a4690,
+    0x18014d4f0: 0x1800a92f0, 0x18014d650: 0x1800a9400, 0x18014d660: 0x1800a9430, 0x18014d6c0: 0x1800a2140,
     0x18014d500: 0x1800a4e10, 0x18014d510: 0x1800a5100, 0x18014d540: 0x1800a5d20, 0x18014d550: 0x1800a6d00,
     0x18014d560: 0x1800a6fc0, 0x18014d570: 0x1800a70b0, 0x18014d590: 0x1800a72d0, 0x18014d5a0: 0x1800a7330,
     0x18014d5b0: 0x1800a7440, 0x18014d5d0: 0x1800a8060, 0x18014d5e0: 0x1800a8280, 0x18014d5f0: 0x1800a8680,
@@ -229,12 +229,12 @@ def link_from_data(a):
             if s.section > 0 and s.storage == 2:
                 defs_obj.setdefault(s.name, (o, s))
 
-    # CRI's library (the first library range) stays the player's own code: none of our objects may define a function of it
+    # CRI's library (the first library range) is left out. OpenKami's functions in its place are named okmedia_<va>.
     cri_lo, cri_hi = mf["library"][0]
     for name, (o, s) in defs_obj.items():
         m = PLACEHOLDER_RE.search(name)
         if m and o.sections[s.section].is_code and cri_lo <= int(m.group(1), 16) < cri_hi:
-            raise SystemExit(f"s3link --from-data: {Path(o.path).name} defines {name}, a function of the CRI library")
+            raise SystemExit(f"s3link --from-data: {Path(o.path).name} defines {name}: a function in the place of the CRI library's must be named okmedia_<address>")
 
     # Map annotations -> compiled procs (mirrors compare.py map_annotations)
     procs = []
@@ -399,8 +399,8 @@ def link_from_data(a):
                 return va
         return None
 
-    # OpenKami's stand-ins for library functions (src/main/openkami/MediaCalls.cpp): every reference of our objects to
-    # the library function at <va> gets okmedia_<va>; oklib_<va> is the library's function itself.
+    # OpenKami's functions in the place of the library's (src/main/openkami/MediaCalls.cpp): every reference of our
+    # objects to the library function at <va> gets okmedia_<va>.
     standins = {}
     for name in defs_obj:
         m = STANDIN_RE.match(name)
@@ -445,9 +445,6 @@ def link_from_data(a):
         if sym.section == -1:
             return ("abs", sym.value)
         name = sym.name
-        m = LIBRARY_RE.match(name)
-        if m:
-            return ("abs", int(m.group(1), 16))
         if name == "__ImageBase":
             return ("abs", base)
         if name in defs_obj and name not in known:
@@ -463,6 +460,8 @@ def link_from_data(a):
             return ("abs", 0)
         va = follow(exp)
         va = LIBRARY_JUMPS[va] if LIBRARY_JUMPS.get(va) in standins else va
+        if cri_lo <= va < cri_hi and va not in standins:
+            unresolved[f"{name} (a function of CRI's library without one of OpenKami's in its place)"] += 1
         if va in standins:
             standin_uses[va] += 1
             o2, s2 = defs_obj[standins[va]]
@@ -527,8 +526,10 @@ def link_from_data(a):
         return ("ext", sym), A - pstart[k]
 
     unmapped = collections.Counter()
+    used = set()  # addresses of the original that our objects refer to
 
     def where(A):
+        used.add(A)
         if A in new_of:
             return ("sec", OURS), new_of[A]
         if lo <= A < hi:
@@ -575,12 +576,18 @@ def link_from_data(a):
             pdata.relocs.append((off + 4 * j, refs[j][0], coff.REL_ADDR32NB))
 
     # ---- Imports + s2_entry ------------------------------------------------------------------------------
-    pairs, libs = [], []
+    pairs, libs, unused_imports = [], [], []
+    unused_slots = set(mf["unused_slots"])
     for dll, entries in mf["imports"]:
         names = []
         for nm, slot in entries:
+            if slot in unused_slots and slot not in used:
+                unused_imports.append(nm)
+                continue
             names.append(nm)
             pairs.append((slot, "__imp_" + nm))
+        if not names:
+            continue
         stem = dll.rsplit(".", 1)[0]
         (out_dir / f"{stem}.def").write_text(
             f"LIBRARY {dll}\nEXPORTS\n" + "".join(f"  {x} DATA\n" for x in names),
@@ -713,10 +720,10 @@ def link_from_data(a):
     ] + [f"  orig {va:#x}" for va in orig_game] + [
         f"original .pdata entries kept: {len(kept_pdata)}",
         f"import slots filled by s2_entry: {len(pairs)} from {len(libs)} import libraries, "
-        f"{len(noop_slots)} dropped (no-op)",
+        f"{len(noop_slots)} dropped (no-op), {len(unused_imports)} unused: {' '.join(sorted(unused_imports))}",
         f"unresolved symbols (left as in hlink): {len(unresolved)}",
     ] + [f"  {k} ({v})" for k, v in sorted(unresolved.items())] + [
-        f"library functions with a stand-in of OpenKami's: {len(standins)}, used {sum(standin_uses.values())} times, "
+        f"functions in the place of CRI's library: {len(standins)}, used {sum(standin_uses.values())} times, "
         f"unused: {' '.join(f'{va:x}' for va in sorted(standins) if not standin_uses[va]) or 'none'}",
         f"unmapped targets: {sum(unmapped.values())}",
         f"references into dropped pieces (errors): {sum(dropped_refs.values())}",

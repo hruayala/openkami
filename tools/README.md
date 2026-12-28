@@ -174,6 +174,7 @@ You rarely run these yourself. "How the play `main.dll` is linked" in [docs/BUIL
 | `s3rvas.py` | Finds address values in `main.dll` that have no relocation entry. |
 | `s3fields.py` | Lists every place in `main.dll` that depends on an address. |
 | `deadfunclets.py` | Lists exception-handling code that nothing can reach any more. |
+| `unusedlibrary.py` | Lists the parts of `main.dll` that belong to CRI's library, so that the link leaves them out. |
 | `s3extract.py` | Copies the parts of your `main.dll` that the build still needs into `build/s3`. |
 | `s3link.py` | Links the play `main.dll`. |
 | `s3fromdata.py` | The part of `s3link.py` that links from the extracted data instead of the original file. |
@@ -201,6 +202,7 @@ You rarely run these yourself. "How the play `main.dll` is linked" in [docs/BUIL
 | `hashes.json` | Checksums of the supported game files. |
 | `blobs.json` | Where the original shaders are inside `flower_kernel.dll`. |
 | `unused_runtime.txt` | Parts of Microsoft's runtime in `main.dll` that nothing uses. The link leaves them out. |
+| `unused_library.txt` | Where CRI's library and its data are in `main.dll`. The link leaves them out. |
 | `symbols_main.csv` | Names for addresses in `main.dll`. |
 | `main_functions.csv` | Start and size of every function of `main.dll` (addresses only). |
 | `pointer_functions.csv` | Signatures of the functions that the game reaches only through tables of pointers, for `tools/difftest.py`. |

@@ -158,8 +158,8 @@ Known issues
 - 60 Hz runs the game simulation natively at 60 steps per second rather than interpolating frames. If an
   animation, timer or scene behaves differently from 30 Hz, switch Frame Rate to 30 on the OpenKami options page to
   compare, and please report what you saw. Frame rates above 60 are not supported (30 and 60 only).
-- Movies and sound are played by the original game's audio/video library. It is not in this download: it comes
-  from your own copy of the game (read from main.dll at every start).
+- Movies and sound are played by OpenKami's own code. If something sounds or looks different from the original game,
+  please report where in the game it was.
 - Only one copy of OpenKami can run at a time.
 
 Reporting a problem: include user/logs/resources.txt and user/logs/import.log (they hold counts and paths only,

@@ -6,7 +6,7 @@ where.
 
 The Linux counterpart of tools/main_patch.py (same OKPATCH1 format, same checks). The game image
 (build/linux_game/openkami, tools/linuxgame.py) embeds orig_data_elf.o, whose `.incbin` directives pull in
-orig_blobs.bin (CRI middleware + CRT) and user_tables.bin (game tables and strings): bytes of the user's own main.dll,
+orig_blobs.bin (CRT) and user_tables.bin (game tables and strings): bytes of the user's own main.dll,
 written on the Linux machine by `elf_check.py --materialize-blobs`. This tool finds where every incbin chunk landed
 in the executable (the piece symbols __s3p_<n> from its symbol table, file offsets through the program headers, and
 the directive sizes in orig_data_elf.s), and writes:
@@ -208,7 +208,7 @@ def main() -> int:
         print("FAIL: the executable is too large for 32-bit patch offsets")
         return 1
 
-    # 3) for the audit: patched bytes inside main.dll's code section outside the CRI / CRT ranges (fragments between
+    # 3) for the audit: patched bytes inside main.dll's code section outside the CRT range (fragments between
     #    the original functions that the kept data refers to; the Windows main.patch restores the same ones). They
     #    are zero in the base like every other patched byte.
     lib = man.get("library", [])
@@ -231,7 +231,7 @@ def main() -> int:
         "code_range_bytes_patched": game_code, "executable_sha256": final_sha.hex(), "source_sha256": src_sha.hex(),
         "roundtrip_checked": True}, indent=1) + "\n", encoding="utf-8", newline="\n")
     print(f"openkami (base): {len(base):,} B; openkami.patch: {len(merged):,} ranges, {total:,} B from the user's "
-          f"main.dll ({game_code:,} B in the code section outside CRI/CRT); nonzero left in base: {left}; round trip: ok")
+          f"main.dll ({game_code:,} B in the code section outside CRT); nonzero left in base: {left}; round trip: ok")
     if left:
         print("FAIL: base still holds original bytes")
         return 1

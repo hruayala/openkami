@@ -8,7 +8,7 @@ Steps (any failure stops, nothing is packed):
   2. tools/linux_patch.py: the base executable (every byte of the user's main.dll zeroed) + openkami.patch (round
      trip checked);
   3. audit: 0 original bytes left in the base (as main.base.dll on Windows), a byte scan of every shipped binary
-     for windows of the user's main.dll (the patched ranges, and main.dll's game code outside CRI / CRT),
+     for windows of the user's main.dll (the patched ranges, and main.dll's game code outside CRT),
      tools/leak_audit.py (every byte that could be the original's),
      no segment both writable and executable, RUNPATH $ORIGIN, only SDL3 and the C library as dependencies, every shipped ELF needs glibc 2.34 at most;
   4. stage build/release/OpenKami-<version>-linux-x86_64/ from an allow-list (plus openkami.desktop and the icons
@@ -191,7 +191,7 @@ def scan_original_bytes(exe_p: Path, orig: Path, patch: Path, manifest: dict) ->
     - Windows of every patched range (they are zero in the base): none may be in the original-data segment
       (.orig.data) or in code. Hits in our own read-only data are string literals and constants of OpenKami's
       source (the decompiled code names the same files and messages) and are listed, not refused.
-    - Windows of main.dll's game code (outside CRI / CRT, which come from the patch): none may be anywhere except in
+    - Windows of main.dll's game code (outside CRT, which comes from the patch): none may be anywhere except in
       .orig.data at the window's own original address, where the kept data reproduces original values symbolically
       (switch tables, constants: the symbolic inline bytes main.base.dll ships on Windows too)."""
     from linux_patch import elf_layout  # noqa: PLC0415
@@ -238,7 +238,7 @@ def scan_original_bytes(exe_p: Path, orig: Path, patch: Path, manifest: dict) ->
             chunk = read_rva(pe, psecs, rva, ln)
             src_windows += [(rva + k, w) for k, w in windows(chunk, range(0, ln - 31, max(32, ln // 4)))]
     lo, hi = manifest["img_sections"][0]
-    lib = manifest.get("library", [])
+    lib = manifest.get("library", [])[1:]  # the first range, CRI's library, must not be in the file either
     code = read_rva(pe, psecs, lo - base, hi - lo)
     picks = [k for k in range(0, len(code) - 32, 1024) if not any(a <= lo + k < b + 32 for a, b in lib)]
     code_windows = [(lo - base + k, w) for k, w in windows(code, picks, distinct=16)]

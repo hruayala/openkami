@@ -6,8 +6,9 @@ Changes that players, builders or contributors notice. The format follows
 ## Unreleased
 
 ### Changed
-- OpenKami plays the sound and the movies and reads the game's files with its own code. `sound=cri` and `movies=cri` in
-  `openkami.ini` bring back the library the game was made with, for comparison.
+- OpenKami plays the sound and the movies and reads the game's files with its own code (`port/src/media`), written from the
+  file formats. CRI's audio and video library is no longer taken from your copy of the game. The link leaves out its code
+  and data (`config/unused_library.txt`), and `tools/leak_audit.py` refuses a release that holds a part of it.
 
 ## 1.1.0 - 2026-12-26
 

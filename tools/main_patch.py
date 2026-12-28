@@ -4,7 +4,7 @@
 The result is a base file without original bytes and a table that says which bytes of the player's own main.dll go where.
 
 main.dll (build/s3/clang/main.dll, linked by s3link --from-data) contains two blocks of original bytes:
-orig_blobs.bin (CRI middleware + CRT) and user_tables.bin (game tables and strings). Both are bytes of the
+orig_blobs.bin (CRT) and user_tables.bin (game tables and strings). Both are bytes of the
 user's own main.dll. This tool finds where every incbin chunk landed in the linked DLL (piece symbols from
 main.map + the directive sizes in orig_data.s), and writes:
 

@@ -16,8 +16,9 @@ anything that belongs to someone else:
   original machine code by a tool. Capcom's rights in the original are not affected by OpenKami's license.
 - **CRI Middleware's audio and video library and Microsoft's Visual C++ runtime**, which the original `main.dll`
   contains. The source repository does not include their code, and from version 1.1 the finished downloads do not contain
-  a translation of it either. OpenKami takes the CRI library from the player's own copy of the game when it starts. For
-  Microsoft's runtime it has its own code, and takes the about 30 functions it has not replaced from the player's copy as well.
+  a translation of it either. OpenKami has its own sound and movie players and does not use the CRI library; version 1.1
+  takes it from the player's own copy of the game when it starts. For Microsoft's runtime OpenKami has its own code, and takes
+  the about 30 functions it has not replaced from the player's copy.
   The downloads of 1.0.0 and 1.0.1 contain a compiled translation of both, made from the original. All rights in those
   libraries stay with their owners.
 

@@ -91,7 +91,7 @@ Example: `include\game\FrameRate.h` reads the `OPENKAMI_FPS` setting.
 | `port\src\core`, `port\src\formats` | image saving and game file formats |
 | `port\src\okview`, `port\src\okdump` | a model viewer, and a file lister used by tests |
 | `port\src\kernelcheck`, `gxcheck`, `gpu11check` | graphics test programs |
-| `port\src\cri` | an experimental replacement for the audio and video middleware, off by default |
+| `port\src\media` | the sound and movie players and the file reader (`src\main\openkami\MediaCalls.cpp` connects the game to them) |
 | `port\tests` | small automatic tests |
 | `port\cmake`, `port\CMakeLists.txt`, `port\CMakePresets.json` | the build recipe |
 

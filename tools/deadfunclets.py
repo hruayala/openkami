@@ -15,14 +15,16 @@ dead metadata and so are the funclets. A funclet stays live when
   dead funclet points into it;
 - a base relocation (an absolute pointer in data or code) points into it, from anywhere live (data counts as live).
 Replaced = every `// FUNCTION: MAIN 0x...` annotation under src/main (hlink replaces each; exclude list empty).
-config/unused_runtime.txt adds parts of Microsoft's runtime that nothing uses. This script refuses the list when live
-code, live data or one of our sources refers to a part of it.
+config/unused_runtime.txt adds parts of Microsoft's runtime that nothing uses, config/unused_library.txt CRI's library
+(tools/unusedlibrary.py). This script refuses the lists when live code, live data or one of our sources refers to a part of
+them. A library function with a stand-in in src/main/openkami/MediaCalls.cpp may be named: the link takes the stand-in.
 Output: one `0x<start> 0x<end>` line per dead funclet or unused part (its .pdata extent), for s3link.py --drop-dead.
 Addresses and counts only.
 """
 import argparse
 import bisect
 import collections
+import csv
 import re
 import struct
 import sys
@@ -30,9 +32,13 @@ from pathlib import Path
 
 import pefile
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import s3fromdata  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 ANN = re.compile(r"^// FUNCTION: MAIN 0x([0-9a-fA-F]+)", re.M)
-UNUSED = ROOT / "config" / "unused_runtime.txt"
+UNUSED = (ROOT / "config" / "unused_runtime.txt", ROOT / "config" / "unused_library.txt")
+MEDIA_CALLS = ROOT / "src" / "main" / "openkami" / "MediaCalls.cpp"
 CODE_KINDS = {"br", "rip", "ibdisp", "ibdisp_may", "sibdisp", "imagebase"}
 
 
@@ -129,8 +135,21 @@ def main():
     # tables lifted code reads)
     cand = set(owners_of)
 
+    unused = sorted(tuple(int(x, 16) for x in ln.split()[:2])
+                    for p in UNUSED for ln in p.read_text(encoding="utf-8").splitlines() if ln.startswith("0x"))
+    us = [s for s, _ in unused]
+
+    def in_unused(v):
+        k = bisect.bisect_right(us, v) - 1
+        return k >= 0 and v < unused[k][1]
+
     # replaced extents (code there is dead): the .pdata extent of each replaced function and of its fragments
     rep_ranges = sorted((s, pend[s]) for s in pend if primary[s] in replaced or s in replaced)
+    # leaf functions have no .pdata entry: config/main_functions.csv has their sizes
+    with open(ROOT / "config" / "main_functions.csv", encoding="utf-8") as fh:
+        rep_ranges += [(int(r[0], 16), int(r[0], 16) + int(r[1])) for r in list(csv.reader(fh))[1:]
+                       if int(r[0], 16) in replaced and int(r[0], 16) not in pend]
+    rep_ranges.sort()
     rs = [x for x, _ in rep_ranges]
 
     def in_replaced(v):
@@ -177,30 +196,35 @@ def main():
     while changed:
         changed = False
         for c in cand - live:
-            ok = any(ow not in replaced and primary.get(ow, ow) not in replaced and (ow not in cand or ow in live)
+            ok = any(not in_unused(ow) and ow not in replaced and primary.get(ow, ow) not in replaced and (ow not in cand or ow in live)
                      for ow in owners_of[c])
             if not ok:
-                ok = any(not in_replaced(f) and (cand_of(f) is None or cand_of(f) in live) for f in code_refs[c])
+                ok = any(not in_unused(f) and not in_replaced(f) and (cand_of(f) is None or cand_of(f) in live) for f in code_refs[c])
             if ok:
                 live.add(c)
                 changed = True
     dead = sorted(c for c in cand - live if c not in replaced)
 
-    # config/unused_runtime.txt: no live reference may lead into it
-    unused = sorted(tuple(int(x, 16) for x in ln.split()[:2])
-                    for ln in UNUSED.read_text(encoding="utf-8").splitlines() if ln.startswith("0x"))
-    us = [s for s, _ in unused]
+    # config/unused_*.txt: no live reference may lead into them
     dead_s = [c for c in dead]
-
-    def in_unused(v):
-        k = bisect.bisect_right(us, v) - 1
-        return k >= 0 and v < unused[k][1]
 
     def gone(v):
         k = bisect.bisect_right(dead_s, v) - 1
         return in_unused(v) or in_replaced(v) or (k >= 0 and v < pend[dead_s[k]])
 
-    bad = [f"our source names {v:#x}" for v in named | replaced if in_unused(v)]
+    # (a library function, or the game's jump to one)
+    text = MEDIA_CALLS.read_text(encoding="utf-8")
+    standins = {int(x, 16) for x in re.findall(r"\bokmedia_(18[0-9a-f]{7})\b", text)} | \
+        {int(x, 16) for x in re.findall(r"^OK_\w+\((18[0-9a-f]{7})\b", text, re.M)}
+    standins |= {jump for jump, behind in s3fromdata.LIBRARY_JUMPS.items() if behind in standins}
+    bad = [f"our source names {v:#x}" for v in sorted(named | replaced) if in_unused(v) and v not in standins]
+    # no part begins or ends in the middle of a function that is still in use
+    with open(ROOT / "config" / "main_functions.csv", encoding="utf-8") as fh:
+        for r in list(csv.reader(fh))[1:]:
+            s, e = int(r[0], 16), int(r[0], 16) + int(r[1])
+            k = bisect.bisect_right(us, e - 1) - 1
+            if not gone(s) and k >= 0 and unused[k][1] > s:
+                bad.append(f"{unused[k][0]:#x}..{unused[k][1]:#x} cuts into the function {s:#x}")
     # library names that the link binds to the original's functions
     for ln in (ROOT / "config" / "main_names.csv").read_text(encoding="utf-8").splitlines()[1:]:
         v, name = ln.split(",", 1)
@@ -222,8 +246,8 @@ def main():
         if in_unused(t):
             bad.append(f"{t:#x} is a live funclet")
     if bad:
-        print("\n".join(bad[:10]))
-        raise SystemExit(f"config/unused_runtime.txt: {len(bad)} live references into unused parts")
+        print("\n".join(bad[:60]))
+        raise SystemExit(f"config/unused_*.txt: {len(bad)} live references into unused parts")
 
     why = collections.Counter(gname(c).split("@")[0] for c in dead)
     out_p = Path(a.out)
@@ -233,7 +257,7 @@ def main():
         out_p.write_text(text, encoding="utf-8", newline="\n")
     print(f"funclets (own .pdata, named by EH/SEH data): {len(cand)}; live {len(live)} (data pointers "
           f"{len(data_ref)}); dead {len(dead)}, {sum(pend[c] - c for c in dead)} bytes -> {a.out}")
-    print(f"unused parts of the runtime: {len(unused)}, {sum(e - s for s, e in unused)} bytes, no live reference")
+    print(f"unused parts of the runtime and the library: {len(unused)}, {sum(e - s for s, e in unused)} bytes, no live reference")
     print("dead by name:", dict(why.most_common(8)))
 
 

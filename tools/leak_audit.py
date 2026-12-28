@@ -2,14 +2,14 @@
 """Prove that a release file holds no byte of the original main.dll, by looking at every byte that could be one.
 
 tools/main_patch.py and tools/linux_patch.py zero the ranges in their table. This test looks for what the table misses.
-It walks through every part of the original that the program keeps (CRI's library, runtime functions, tables, text), in the
-finished file, and asks for each byte that is not zero why it is there. Accepted are only
+It walks through every part of the original that the program keeps (runtime functions, tables, text), in the finished file, and asks for each byte that is not zero why it is there. Accepted are only
 
   - address fields: numbers that the linker works out for our own layout, different from the original's number;
   - 0xCC padding, and the bytes that tools/s3extract.py changes itself (different from the original's);
   - bytes that the linker rewrites (different from the original's).
 
-Everything else is a leak, and the release fails.
+Everything else is a leak, and the release fails. So does any part of CRI's library (config/unused_library.txt) in the list
+of kept parts: OpenKami must not even take it from the player's file.
 
     python -I tools/leak_audit.py                 build/release/main.base.dll (after tools/main_patch.py)
     python -I tools/leak_audit.py --dir FOLDER    the same for a main.base.dll in another folder
@@ -71,7 +71,9 @@ def audit(data, place, asm: Path, manifest: dict, orig: bytes, section: str | No
     """data: the shipped file. place(label, offset, length) -> file offset. Returns (problems, counts)."""
     _, osecs = pe_sections(orig)
     base = manifest["base"]
-    cri_lo, cri_hi = manifest["library"][0]
+    text = manifest["img_sections"][0]
+    library = [tuple(int(x, 16) for x in ln.split()[:2]) for ln in
+               (ROOT / "config" / "unused_library.txt").read_text(encoding="utf-8").splitlines() if ln.startswith("0x")]
     listed = parts(asm, section)
     problems, counts = [], collections.Counter()
     for p in manifest["pieces"]:
@@ -82,7 +84,12 @@ def audit(data, place, asm: Path, manifest: dict, orig: bytes, section: str | No
             problems.append(f"{label} is not in {asm.name}")
             continue
         old = read_rva(orig, osecs, start - base, end - start)
-        where = "CRI" if cri_lo <= start < cri_hi else "game"
+        where = "code" if text[0] <= start < text[1] else "data"
+        inside = [(a, b) for a, b in library if a < end and b > start]
+        for at, size, kind in listed[label] if inside else ():
+            if kind not in ("padding", "changed") and any(a < start + at + size and b > start + at for a, b in inside):
+                counts["library parts kept"] += 1
+                problems.append(f"{start + at:#x}: a part of CRI's library is kept")
         counts[f"{where} bytes"] += end - start
         for at, size, kind in listed[label]:
             off = place(label, at, size)
@@ -106,7 +113,7 @@ def audit(data, place, asm: Path, manifest: dict, orig: bytes, section: str | No
             if bad:
                 counts[f"{where} LEAKED ({kind})"] += 1
                 problems.append(f"{start + at:#x} ({where}, {size} B, {kind}): the original's bytes are in the file")
-    if not counts["CRI address fields"] or not counts["game address fields"]:
+    if not counts["code address fields"] or not counts["data address fields"]:
         problems.append("the file does not hold the parts that the audit expects (nothing was compared)")
     return problems, counts
 
@@ -148,11 +155,17 @@ def self_test(data, place, asm, manifest, orig, section=None):
     """Plant one piece of the original of each kind; the audit has to find every one."""
     _, osecs = pe_sections(orig)
     base, failed = manifest["base"], []
-    cri = next(p for p in manifest["pieces"] if p[4] and p[1] == manifest["library"][0][0])
-    small = next(p for p in manifest["pieces"] if p[4] and p[1] >= manifest["library"][0][1])
     listed = parts(asm, section)
-    for name, piece, kind in (("a byte of CRI's code", cri, "copied"), ("an address of CRI's code", cri, "address"),
-                              ("a byte of a game function", small, "copied")):
+    text = manifest["img_sections"][0]
+
+    def first(kind, in_text):
+        for p in manifest["pieces"]:
+            if p[4] in listed and (text[0] <= p[1] < text[1]) == in_text and any(k == kind for _, _, k in listed[p[4]]):
+                return p
+        raise SystemExit(f"leak_audit: no kept part to test with ({kind})")
+    for name, piece, kind in (("a byte of code", first("copied", True), "copied"),
+                              ("an address in code", first("address", True), "address"),
+                              ("a byte of the tables", first("copied", False), "copied")):
         old = read_rva(orig, osecs, piece[1] - base, piece[2] - piece[1])
         at, size = next((a, s) for a, s, k in listed[piece[4]] if k == kind and any(old[a:a + s]))
         n = size if kind == "address" else 1

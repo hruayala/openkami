@@ -31,15 +31,14 @@ import elf_check  # noqa: E402
 from compare import ROOT  # noqa: E402
 from hlink import Linker, parse_addrs  # noqa: E402
 from s2link import DROPPED_IMPORTS, INIT, ORIG, OURS, PDATA, RENAMED_IMPORTS, Sec  # noqa: E402
-from s3link import ALIGN_4096, Split  # noqa: E402
+from s3link import ALIGN_4096, Split, load_fields  # noqa: E402
 
 _CLANG_LOCAL = (Path(os.environ["OPENKAMI_TOOLS"]) if os.environ.get("OPENKAMI_TOOLS") else (ROOT / ".tools")) / "llvm" / "bin" / ("clang.exe" if os.name == "nt" else "clang")
 CLANG_ASM = _CLANG_LOCAL if _CLANG_LOCAL.exists() else (elf_check._find_clang(ROOT) or _CLANG_LOCAL)
 ZERO_RUN_MIN = 2
 CC_RUN_MIN = 4
-CRI_TEXT_END = 0x18012BB20
 CRT_TEXT_START = 0x18065B1BE
-CRI_RDATA_RANGES = ((0x1806BE000, 0x1806E0000), (0x18078B000, 0x180792000))
+LIBRARY_RDATA_RANGES = ((0x1806BE000, 0x1806E0000), (0x18078B000, 0x180792000))
 
 
 def _collect_eh_ranges(img, base, rdata_s, rdata_e, unwind_vas):
@@ -252,7 +251,7 @@ def emit_plain_span(lines: list[str], data: bytes, start: int, end: int,
                     mode: str = "orig", s_va: int = 0, b1_class: bytearray | None = None,
                     base: int = 0, slices: dict | None = None, raw_data: bytes | None = None) -> None:
     """Emit [start, end) using .zero / .fill 0xCC (padding/hollow trap) and split verbatim blobs:
-    - orig_blobs.bin: residual CRI middleware and MSVC CRT bytes
+    - orig_blobs.bin: MSVC CRT bytes and the constants next to them
     - user_tables.bin: all install-time user-copy game data (tables, strings, switch tables, RTTI, TLS)
     Tool-modified bytes (hollowing 0xE9/0xCC, neutral_names) are split inline as inline_patch_bytes so
     blobs remain 100% verbatim slices of orig/main.dll (zero original game data bytes inline).
@@ -278,7 +277,7 @@ def emit_plain_span(lines: list[str], data: bytes, start: int, end: int,
         return
 
     if mode == "rdata_b1" and b1_class is not None:
-        # Partition [start, end) by byte class: 0=game(user_tables.bin), 1=CRI/CRT(orig_blobs.bin)
+        # Partition [start, end) by byte class: 0=game(user_tables.bin), 1=CRT(orig_blobs.bin)
         def _emit_b1_sub(a: int, b: int) -> None:
             p = a
             while p < b:
@@ -459,7 +458,7 @@ def main(argv=None):
         k = bisect.bisect_right(dstarts, A) - 1
         return k >= 0 and A < dead_ranges[k][1]
 
-    # Unused data (config/unused_runtime.txt): emptied, and none of its pointers is bound
+    # Unused data (config/unused_*.txt): emptied, and none of its pointers is bound
     data_dead = [(s, e) for s, e in extra_dead if not layout.text[0] <= s < layout.text[1]]
     for s, e in data_dead:
         orig.data[s - lo:e - lo] = bytes(e - s)
@@ -494,6 +493,12 @@ def main(argv=None):
     layout_rep = layout.extra(a, dict(orig=orig, oref=oref, patched=patched, lo=lo, hi=hi, base=base, img=img,
                                       pieces=pieces, ranges=patched_ranges, replace=lk.replace,
                                       others=[], pid=pid, dead=dead, dropped=dropped, new_of=new_of))
+    # Kept pieces start and end at 16-byte boundaries, so they can hold the edge of code that is left out, and the first 16
+    # bytes of the code always stay as the place that everything else is measured from. Such bytes become int3.
+    orig.relocs = [r for r in orig.relocs if not xdead(lo + r[0])]
+    for s, e in extra_dead:
+        if layout.text[0] <= s < layout.text[1]:
+            orig.data[s - lo:e - lo] = b"\xcc" * (e - s)
     if dropped_refs:
         raise SystemExit(f"s3extract: unexpected references into dropped pieces: {dict(dropped_refs)}")
 
@@ -535,6 +540,14 @@ def main(argv=None):
             nm = RENAMED_IMPORTS.get(imp.name.decode(), imp.name.decode())
             entries.append([nm, imp.address])
         imports_out.append([dll, entries])
+
+    # Import slots that only code outside the link reads: the link drops those that our objects do not use either.
+    slots = {va: nm for _, entries in imports_out for nm, va in entries}
+    read_by = collections.defaultdict(list)
+    for f, _, t, _ in load_fields(a.fields):
+        if t in slots:
+            read_by[t].append(f)
+    unused_slots = sorted(va for va in slots if read_by[va] and all(dead(f) for f in read_by[va]))
 
     exports_out = []
     # Also track labels to define inside orig_data.s: _tls_used + any export pointing into a kept .orig piece
@@ -608,16 +621,16 @@ def main(argv=None):
                         orig.data[q] = 0
                     dead_meta_zeroed += 1
 
-    # ---- Partition .orig$b1 (.rdata) into CRI/CRT (orig_blobs.bin) vs game data (user_tables.bin) ----
+    # ---- Partition .orig$b1 (.rdata) into CRT (orig_blobs.bin) vs game data (user_tables.bin) ----
     rdata_s_all = base + secs[".rdata"].VirtualAddress
     rdata_e_all = rdata_s_all + secs[".rdata"].Misc_VirtualSize
     b1_k_main = next((i for i in kept_indices if pieces[i][0] == ".orig$b1"), None)
     b1_class = None
     if b1_k_main is not None:
         b1_s0, b1_e0 = pieces[b1_k_main][1], pieces[b1_k_main][2]
-        b1_class = bytearray(b1_e0 - b1_s0)  # 0=game(user_tables.bin), 1=CRI/CRT(orig_blobs.bin)
-        # Mark CRI .rdata clusters -> class 1 (orig_blobs.bin)
-        for cs, ce in CRI_RDATA_RANGES:
+        b1_class = bytearray(b1_e0 - b1_s0)  # 0=game(user_tables.bin), 1=CRT(orig_blobs.bin)
+        # Mark the .rdata clusters of the libraries -> class 1 (orig_blobs.bin)
+        for cs, ce in LIBRARY_RDATA_RANGES:
             a0 = max(cs, b1_s0) - b1_s0
             b0 = min(ce, b1_e0) - b1_s0
             for idx in range(a0, b0):
@@ -754,7 +767,7 @@ def main(argv=None):
         events.sort(key=lambda x: (x[0], x[1]))
 
         if name.startswith(".orig$a1"):
-            if s_va < CRI_TEXT_END or e_va > CRT_TEXT_START:
+            if e_va > CRT_TEXT_START:
                 span_mode = "orig_text"
             else:
                 span_mode = "user_text"
@@ -940,6 +953,7 @@ def main(argv=None):
         "exports": exports_out,
         "imports": imports_out,
         "noop_slots": noop_slots,
+        "unused_slots": unused_slots,
         "kept_pdata": kept_pdata,
         "fn_refs": sorted(fn_refs),
         "known": known_all,
@@ -967,7 +981,7 @@ def main(argv=None):
 
     print(f"s3extract ({a.format}): {out_dir}")
     print(f"  kept pieces: {len(kept_indices)} (drop .orig$d1: {drop_d1})")
-    print(f"  orig_blobs.bin (CRI+CRT): {len(blob_orig):,} bytes; user_tables.bin (install-time game data): {len(blob_user):,} bytes")
+    print(f"  orig_blobs.bin (CRT): {len(blob_orig):,} bytes; user_tables.bin (install-time game data): {len(blob_user):,} bytes")
     print(f"  inline non-game (.fill 0xCC={emit_stats['fill_cc_bytes']:,}, tool patches={emit_stats['inline_patch_bytes']:,}, game_data=0): "
           f"{emit_stats['inline_source_bytes']:,} bytes; .zero omitted: {emit_stats['zero_bytes']:,} bytes")
     print(f"  {s_name}: {s_path.stat().st_size:,} bytes ({len(asm_lines):,} lines)")

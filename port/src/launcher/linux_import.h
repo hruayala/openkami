@@ -30,7 +30,7 @@ struct StartPaths {
 // process exit code.
 int Prepare(const StartOptions& opt, StartPaths* out);
 
-// Makes the pages with the original's code (CRI's library and small functions) read-only and executable. They are
+// Makes the pages with the original's code (small functions of Microsoft's runtime) read-only and executable. They are
 // writable and not executable until then, so no page is ever both. After Prepare, before any of that code runs. False:
 // the system refused (the player has been told).
 bool SealCode();

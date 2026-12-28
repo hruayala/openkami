@@ -177,10 +177,10 @@ extern "C" __declspec(allocate(".text$lift")) const unsigned char lift_icall[] =
 // calls body(&regs, caller's stack arguments), and returns regs.g[0] in rax and regs.ret in xmm0: the lifted body
 // receives the caller's whole argument-register file and rax and sets both return registers, so no signature is
 // guessed. rax is kept since 2026-11-17 (the stub used rax for the body: leaf functions that never write rax returned
-// 0 where the original returns the caller's rax, which callers read: boot crash in CRI FUN_18007810c).
+// 0 where the original returns the caller's rax, which callers read: boot crash in the sound library).
 // r10 is kept across the body (2026-11-17, LiftRegs.r10s): original code still in the build may read a volatile
 // register after a call whose original callee never wrote it; tools/regcontract.py --kept finds one such site, the
-// CRI mixer FUN_1800366b0 reading r10 (the channel layout) after FUN_180036878 (audio panning scrambled). r11 is the
+// sound library's mixer reading r10 (the channel layout; audio panning scrambled). r11 is the
 // stub's scratch and cannot be kept; regcontract.py --kept reports any read of it (none).
 //   push rbp; mov rbp,rsp; sub rsp,0A0h; mov [rsp+20h..38h],rcx/rdx/r8/r9; movups [rsp+40h..70h],xmm0..3
 //   mov [rsp+90h],rax; mov [rsp+98h],r10; lea rcx,[rsp+20h]; lea rdx,[rbp+30h]; call r11; mov r10,[rsp+98h]

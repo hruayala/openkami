@@ -170,12 +170,12 @@ def audit_main():
         "inline_game_data_bytes": inline_game if inline_game is not None else -1,
         "zero_bytes_omitted": zero_omitted or 0,
         "orig_data_note": (
-            f"shipped as build/release/main.base.dll: 0 original bytes; {ship['patched_bytes']:,} B (CRI + CRT "
+            f"shipped as build/release/main.base.dll: 0 original bytes; {ship['patched_bytes']:,} B (CRT "
             f"+ game tables) restored at first run from the user's main.dll by OpenKami.exe (main.patch, "
             f"{ship['ranges']:,} ranges); inline game data: {inline_game:,} B; tool-generated inline: "
             f"{fill_cc:,} B 0xCC pad + {inline_patch:,} B JMP/neutral patches"
         ) if ship else (
-            f"orig_blobs.bin: {incbin:,} B (CRI middleware + CRT runtime only); "
+            f"orig_blobs.bin: {incbin:,} B (CRT runtime only); "
             f"install-time user_tables.bin: {user_tables:,} B (game strings/tables from user's copy); "
             f"symbolic inline: {inline_src:,} B (RTTI/TLS/switch/math/0xCC)"
         ) if incbin is not None else "manifest not found",

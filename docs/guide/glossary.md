@@ -80,7 +80,7 @@ Example: 161 makes `check.py` fail.
 
 **CRI.** A company's audio and video middleware (ready-made code inside the game). **CRT** is Microsoft's C support
 library. Neither is game logic.
-Example: the build takes CRI from your own `main.dll`; `src\main\system\Runtime.cpp` is our own code for parts of the CRT.
+Example: `port\src\media` is our own code in place of CRI; `src\main\system\Runtime.cpp` is our own code for parts of the CRT.
 
 ## Names in the code
 

@@ -157,8 +157,8 @@ KNOWN ISSUES
   animation, timer or scene behaves differently from 30 Hz, try switching Frame Rate to 30 on the OpenKami
   options page to compare, and please report what you saw.
 - Frame rates above 60 Hz are not supported (30 Hz and 60 Hz only).
-- Movies and sound are played by the original game's audio/video library. It is not in this download: it comes
-  from your own copy of the game (put into main.dll during the first-start import).
+- Movies and sound are played by OpenKami's own code. If something sounds or looks different from the original game,
+  please report where in the game it was.
 - Touch input is not supported.
 - Display Settings (resolution, window mode, VSync) can only be changed from the title screen's Options menu, as
   in the original PC release.

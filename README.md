@@ -137,17 +137,16 @@ the 1.2 release. A folder of the code (`src/main/readable/`) already holds funct
 structure.
 
 The original `main.dll` also contains two libraries that are not Capcom's: CRI Middleware's audio and video library and
-Microsoft's C++ runtime. Their code is not in this repository. The CRI library stays as it is in your own `main.dll`;
-the build takes it from there. For the Microsoft part, OpenKami has its own code (`src/main/system/Runtime*.cpp`); about 30
-functions of it are still taken from your `main.dll` too. Replacing the CRI library with our own movie and sound players is
-planned for 1.2.
+Microsoft's C++ runtime. Their code is not in this repository. OpenKami has its own sound and movie players, written from the
+file formats (`port/src/media`), and takes nothing from the CRI library. For the Microsoft part it has its own code too
+(`src/main/system/Runtime*.cpp`); about 30 functions of it are still taken from your `main.dll`.
 
-The release packages contain no game files. What the program still needs from the original `main.dll` (tables, text, the
-CRI library and those runtime functions) is left out and filled in from your own copy: on Windows at the first start, into a
+The release packages contain no game files. What the program still needs from the original `main.dll` (tables, text and
+those runtime functions) is left out and filled in from your own copy: on Windows at the first start, into a
 `main.dll` next to the program; on Linux at every start, in memory.
 
-This is the state of the source code and of version 1.1. The downloads of 1.0.0 and 1.0.1 still contain a compiled
-translation of both libraries; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+This is the state of the source code. Version 1.1 still takes the CRI library from your own copy of the game. The downloads
+of 1.0.0 and 1.0.1 contain a compiled translation of both libraries; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Roadmap
 

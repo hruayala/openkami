@@ -182,7 +182,7 @@ def game_data(objects):
     tools = [ROOT / "tools" / n for n in ("s3rvas.py", "s3fields.py", "lift.py", "lift_targets.py", "pe.py", "deadfunclets.py",
                                           "s3extract.py", "s2link.py", "s3link.py", "hybrid/hlink.py", "compare.py", "coff.py")]
     config = [ROOT / "config" / n for n in ("main_functions.csv", "symbols_main.csv", "main_names.csv", "modules.json",
-                                            "unused_runtime.txt", "clang_aliases.txt")]
+                                            "unused_runtime.txt", "unused_library.txt", "clang_aliases.txt")]
     stamp = DATA / "inputs.sha256"
     now = digest([*objects, *tools, *[p for p in config if p.exists()], link_names.PATH, dll, exclude])
     done = [DATA / n for n in ("orig_data_elf.o", "orig_data_elf.s", "orig_elf.ld", "manifest.json")]
