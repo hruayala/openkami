@@ -416,8 +416,29 @@ static void TestNoTruncation()
     remove(path);
 }
 
+// AtomicRename also replaces the saved games (SaveStorage.cpp): the old file stays whole until the new one takes its place.
+static void TestReplaceInOneStep()
+{
+    char path[256], temp[256];
+    snprintf(path, sizeof(path), "%s", ScratchPath("replace.bin"));
+    snprintf(temp, sizeof(temp), "%s.new", path);
+    remove(path);
+    WriteWhole(temp, "first", 5);
+    CHECK(openkami::AtomicRename(temp, path) && SameOnDisk(path, "first", 5), "no old file");
+    WriteWhole(temp, "second", 6);
+    CHECK(openkami::AtomicRename(temp, path) && SameOnDisk(path, "second", 6), "old file replaced");
+    CHECK(GetFileAttributesA(temp) == INVALID_FILE_ATTRIBUTES, "no temporary file left");
+    HANDLE held = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, 0, nullptr);
+    WriteWhole(temp, "third", 5);
+    CHECK(!openkami::AtomicRename(temp, path) && SameOnDisk(path, "second", 6), "old file in use: it stays whole");
+    CHECK(GetFileAttributesA(temp) == INVALID_FILE_ATTRIBUTES, "no temporary file left after a failure");
+    CloseHandle(held);
+    remove(path);
+}
+
 int main()
 {
+    TestReplaceInOneStep();
     TestNoTruncation();
     TestSwitchPoint();
     TestDefaultsAndBadValues();

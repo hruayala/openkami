@@ -52,6 +52,9 @@ size_t FormatIniTextFor(const char* existing, size_t existingLen, const Settings
 // File-level load/save (atomic via .tmp + rename). Returns true on success.
 bool LoadIniFile(const char* path, SettingsData* out);
 bool SaveIniFileAtomic(const char* path, const SettingsData& data);
+// Puts the finished file tmpPath in the place of dstPath in one step: at every moment dstPath is the old file or the new
+// one. False: dstPath is unchanged and tmpPath is deleted.
+bool AtomicRename(const char* tmpPath, const char* dstPath);
 
 // Global settings singleton (owned by main.dll).
 // Loads <user data>/openkami.ini once and checks environment overrides (OPENKAMI_FPS, SDL_GPU_DRIVER / GPU11_DRIVER).

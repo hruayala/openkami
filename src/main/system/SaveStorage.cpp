@@ -19,6 +19,7 @@
 #include "auto/d2auto.h"
 #include "hx/String.h"
 #include "m2/Platform.h"
+#include "openkami/Settings.h"
 
 namespace ext {
 void FUN_18014e5a0();  // the kind of a stored file name (0/1 data, 2..5 the save's icon/picture/sound files)
@@ -223,9 +224,12 @@ extern "C" s32 FUN_18014fa70(hx::String* dir, hx::String* name, s64 offset, cons
     if (f != NULL)
         ok = fclose(f) == 0 && ok;
     mem_free(out);
-    if (ok) {  // replace the file only once the new contents are complete
-        DeleteFileA(path);
-        ok = MoveFileA(temp, path) != 0;
+    if (ok) {  // replace the file only once the new contents are complete, and never delete it first
+#if defined(__linux__)
+        ok = MoveFileA(temp, path) != 0;  // rename(): takes the old file's place in one step
+#else
+        ok = openkami::AtomicRename(temp, path);
+#endif
     }
     return ok ? 0 : s32(kIoFailure);
 }

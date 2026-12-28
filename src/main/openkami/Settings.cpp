@@ -202,6 +202,8 @@ bool ReadEnvVar(const char* name, char* out, size_t outCap)
 #endif
 }
 
+} // namespace
+
 bool AtomicRename(const char* tmpPath, const char* dstPath)
 {
 #if defined(__linux__)
@@ -227,6 +229,8 @@ bool AtomicRename(const char* tmpPath, const char* dstPath)
     return false;
 #endif
 }
+
+namespace {
 
 bool FileExists(const char* path)
 {
