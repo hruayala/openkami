@@ -17,7 +17,7 @@ OpenKami is not affiliated with or endorsed by Capcom (see [License](#license-an
 
 ## Status
 
-The current version is 1.1.0; [CHANGELOG.md](CHANGELOG.md) lists what changed in each version. What works:
+The current version is 1.2.0; [CHANGELOG.md](CHANGELOG.md) lists what changed in each version. What works:
 
 - The game starts and plays from the title screen on, on Windows 10 and 11 (64-bit) and on x86-64 Linux, with
   saves, controllers, and keyboard and mouse. It has not been played through to the end on every platform and
@@ -46,11 +46,11 @@ What is not finished is listed under [Known limitations](#known-limitations). Pl
 | Windows 10 or 11, 64-bit | `OpenKami-<version>-win64.zip` | `OpenKami.exe` | [docs/release/README.txt](docs/release/README.txt) |
 | Linux x86-64, glibc 2.34 or newer, Vulkan | `OpenKami-<version>-linux-x86_64.tar.gz` | `openkami` | [docs/release/README-linux.txt](docs/release/README-linux.txt) |
 
-Linux, from a terminal (here for version 1.1.0):
+Linux, from a terminal (here for version 1.2.0):
 
 ```sh
-tar -xzf OpenKami-1.1.0-linux-x86_64.tar.gz -C ~/Games
-~/Games/OpenKami-1.1.0/openkami
+tar -xzf OpenKami-1.2.0-linux-x86_64.tar.gz -C ~/Games
+~/Games/OpenKami-1.2.0/openkami
 ```
 
 There is no native Linux version of the original game. Install the Windows version through your game launcher's
@@ -132,8 +132,8 @@ it as a bug. The engine layer was replaced by a portable one on SDL3.
 
 Be aware of what that means for the code. Much of `src/main/` is still machine-generated: lifted or decompiled code
 with address-based names (`FUN_...`) and little structure. AI tools were used heavily to produce, check and
-organise it, and the project is open about that. Making the code readable, subsystem by subsystem, is the work of
-the 1.2 release. A folder of the code (`src/main/readable/`) already holds functions that have been given readable
+organise it, and the project is open about that. Making the code readable, subsystem by subsystem, is the next
+big task. A folder of the code (`src/main/readable/`) already holds functions that have been given readable
 structure.
 
 The original `main.dll` also contains two libraries that are not Capcom's: CRI Middleware's audio and video library and
@@ -145,7 +145,7 @@ The release packages contain no game files. What the program still needs from th
 those runtime functions) is left out and filled in from your own copy: on Windows at the first start, into a
 `main.dll` next to the program; on Linux at every start, in memory.
 
-This is the state of the source code. Version 1.1 still takes the CRI library from your own copy of the game. The downloads
+This is the state since version 1.2. Version 1.1 still takes the CRI library from your own copy of the game. The downloads
 of 1.0.0 and 1.0.1 contain a compiled translation of both libraries; see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
 ## Roadmap
@@ -154,8 +154,8 @@ of 1.0.0 and 1.0.1 contain a compiled translation of both libraries; see [THIRD-
 |---|---|
 | 1.0.x | Fixes for what players report |
 | 1.1 | Released: cheats, FXAA, no translated CRI or Microsoft code in the downloads, Linux build from a clean clone on Linux alone, every change compiled on GitHub |
-| 1.2 | Own movie and sound players in place of the CRI library. Readable code: names and structure for lifted code, with behaviour locked by tests; a contributor guide |
-| 1.3 | Engine review: frame pipeline, instant menus |
+| 1.2 | Released: own movie and sound players in place of the CRI library, many fixes for 60 Hz, a contributor guide |
+| 1.3 | Readable code: names and structure for lifted code, with behaviour locked by tests. Engine review: frame pipeline, instant menus |
 | 2.0 | macOS (Intel first, running on Apple Silicon through Rosetta) |
 
 Not planned: frame rates above 60 Hz, frame interpolation, recorded replays.
