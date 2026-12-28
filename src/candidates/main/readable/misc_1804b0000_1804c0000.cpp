@@ -23,7 +23,7 @@ extern "C" void FUN_1804bd5e0(s64 param_1)
   ((u64(*)(u64 *))ext::FUN_18014d690)((u64 *)(&local_40));
   ((u64(*)(u64, u64, u64))ext::FUN_18014d6c0)((u64)(((u64)ext::FUN_1804bd690)), (u64)(((u64)ext::FUN_1804bd6b0)), 0);
   ((u64(*)(u32 *, void *, u32))ext::FUN_18014d660)((u32 *)((u32 *)&local_40), 0, 0);
-  local_48 = (u64)(0x6b617261616765);
+  local_48 = *(u64 *)ext::DAT_1804bd651;
   xo_RAX = (u64)(((u64(*)(u64))ext::FUN_18014d4e0)((u64)(&local_48)));
   *(u64 *)(param_1 + 0x200) = xo_RAX;
   return;

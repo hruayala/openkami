@@ -38,6 +38,9 @@ CLANG_ASM = _CLANG_LOCAL if _CLANG_LOCAL.exists() else (elf_check._find_clang(RO
 ZERO_RUN_MIN = 2
 CC_RUN_MIN = 4
 CRT_TEXT_START = 0x18065B1BE
+# Numbers inside replaced functions that our source must not contain. Each stays a kept piece, which the program copies from
+# the player's main.dll; the source reads it as ext::DAT_<address>. {function: (address, size)}
+KEPT_NUMBERS = {0x1804BD5E0: (0x1804BD651, 8)}  # the key of the movie files
 LIBRARY_RDATA_RANGES = ((0x1806BE000, 0x1806E0000), (0x18078B000, 0x180792000))
 
 
@@ -364,7 +367,7 @@ def main(argv=None):
 
     # Compute hollowed ranges (identical to s2link.py: skip <5-byte functions so hollowing jmps never overlap)
     starts = sorted(lk.c.pdata)
-    hollow = []
+    hollow, after_numbers = [], []  # after_numbers: the rest of a function behind its kept number
     for va, (o, p) in sorted(lk.replace.items()):
         k = bisect.bisect_right(starts, va)
         nxt = starts[k] if k < len(starts) else va + 16
@@ -378,9 +381,16 @@ def main(argv=None):
             hollow_end = min(va + lk.all_funcs.get(va, 0), nx)
         end = max(va + 5, hollow_end)
         end = max(va + 5, min(end, lk.first_data(None, None, va, end)))
+        if va in KEPT_NUMBERS:
+            number, size = KEPT_NUMBERS[va]
+            if not va + 5 <= number <= number + size <= hollow_end:
+                raise SystemExit(f"s3extract: the kept number {number:#x} is not inside {va:#x}")
+            after_numbers.append((number + size, hollow_end))
+            end = number
         hollow.append((va, end))
 
     layout = Split()
+    layout.dead = after_numbers
     layout.hollow, layout.img = hollow, img
     pieces = layout.pieces(a, pe, base, lo, hi)
     extra_dead = sorted(getattr(layout, "dead", None) or [])
