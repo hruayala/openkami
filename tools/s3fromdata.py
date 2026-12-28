@@ -42,10 +42,11 @@ LIBRARY_JUMPS = {
 GLOBAL_NAME_RE = re.compile(r"([A-Za-z_][\w:]*)\s*(?:\[[^\]]*\]\s*)*(?:=[^;]*)?;")
 SKIP_SECTIONS = (".debug$S", ".debug$T", ".drectve", ".chks64")
 
-OURS, PDATA, INIT = 1, 2, 3
-RWX = 0x20 | 0x40 | 0x20000000 | 0x40000000 | 0x80000000
+OURS, PDATA, INIT, OURSD = 1, 2, 3, 4
+RX = 0x20 | 0x20000000 | 0x40000000
+RW = 0x40 | 0x40000000 | 0x80000000
 ALIGN_4096, ALIGN_16, ALIGN_4 = 0x00D00000, 0x00500000, 0x00300000
-GAP_NAMES = {".orig$b0", ".orig$c0", ".orig$d0", ".orig$e0"}
+GAP_NAMES = {".origd$b0", ".origd$c0", ".origd$d0", ".origd$e0"}
 TEXT_GAP = ".orig$a0"
 
 
@@ -486,28 +487,34 @@ def link_from_data(a):
         done += 1
 
     # Lay out .ours and .pdata
-    ours = Sec(".ours", RWX | ALIGN_4096)
+    ours = Sec(".ours", RX | ALIGN_4096)
+    ours_data = Sec(".oursd", RW | ALIGN_4096)
     pdata = Sec(".pdata", 0x40 | 0x40000000 | ALIGN_4)
     init = Sec(".s2init", 0x20 | 0x20000000 | 0x40000000 | ALIGN_16)
     pos = {}
     for want_code in (True, False):
         for o, s in order:
-            if s.is_code != want_code or s.name.startswith(".pdata"):
+            # the entry stubs of lifted code (.text$lstub) are code although clang does not mark them so
+            if (s.is_code or s.name.startswith(".text")) != want_code or s.name.startswith(".pdata"):
                 continue
-            off = up(len(ours.data), align_of(s.characteristics))
-            ours.data += bytes(off - len(ours.data)) + (s.data or b"")
-            pos[(str(o.path), s.index)] = (OURS, off)
+            sid = OURS if want_code else OURSD
+            out = ours if want_code else ours_data
+            off = up(len(out.data), align_of(s.characteristics))
+            out.data += bytes(off - len(out.data)) + (s.data or b"")
+            pos[(str(o.path), s.index)] = (sid, off)
     for o, s in order:
         if s.name.startswith(".pdata"):
             off = up(len(pdata.data), 4)
             pdata.data += bytes(off - len(pdata.data)) + (s.data or b"")
             pos[(str(o.path), s.index)] = (PDATA, off)
-    buf = {OURS: ours, PDATA: pdata}
+    buf = {OURS: ours, PDATA: pdata, OURSD: ours_data}
 
     new_of = {}
     for va, (o, p) in replace.items():
         st = stub_of(o, p)
         sec, off = pos[(str(o.path), (st or p).section)]
+        if sec != OURS:
+            raise SystemExit(f"s3link --from-data: function {va:#x} is not in an executable section")
         new_of[va] = off + (st.value if st is not None else p.offset)
 
     dropped_refs = collections.Counter()
@@ -651,14 +658,14 @@ def link_from_data(a):
     pdata.data, pdata.relocs = chunks[0].data, chunks[0].relocs
 
     extra_secs = []
-    gap_list = [n for n in sorted(GAP_NAMES) if not (mf.get("drop_orig_pdata") and n == ".orig$d0")]
+    gap_list = [n for n in sorted(GAP_NAMES) if not (mf.get("drop_orig_pdata") and n == ".origd$d0")]
     for name, size in [(n, a.gap) for n in gap_list] + [(TEXT_GAP, a.text_gap)]:
         if size:
-            gs = Sec(name, RWX | ALIGN_4096)
+            gs = Sec(name, (RX if name == TEXT_GAP else RW) | ALIGN_4096)
             gs.data = bytearray(size)
             extra_secs.append(gs)
 
-    all_secs = [ours, pdata, init] + chunks[1:] + extra_secs
+    all_secs = [ours, pdata, init, ours_data] + chunks[1:] + extra_secs
     undef = {imp for _, imp in pairs} | {t[1] for s in all_secs for _, t, _ in s.relocs if t[0] == "ext"}
     ours_obj = out_dir / "ours.obj"
     write_obj(ours_obj, all_secs, defs, undef - set(defs))
@@ -688,16 +695,20 @@ def link_from_data(a):
     first = new.sections[0]
     ok_rva = first.Name.rstrip(b"\0") == b".orig" and first.VirtualAddress == lo - base
     new.parse_data_directories(directories=[0])
-    ours_rva = next((s.VirtualAddress for s in new.sections if s.Name.rstrip(b"\0") == b".ours"), None)
-    if ours_rva is not None:
+    rva_of = {s.Name.rstrip(b"\0"): s.VirtualAddress for s in new.sections}
+    both = [n.decode("latin-1") for n, s in zip(rva_of, new.sections) if s.Characteristics & 0xA0000000 == 0xA0000000]
+    if both:
+        raise SystemExit(f"s3link --from-data: writable and executable at once: {' '.join(both)}")
+    if b".ours" in rva_of:
+        ours_rva = {OURS: rva_of[b".ours"], OURSD: rva_of.get(b".oursd")}
         rows = []
         for o, s in order:
             sid, off = pos.get((str(o.path), s.index), (None, None))
-            if sid != OURS:
+            if sid not in ours_rva:
                 continue
             sym0 = min((x for x in o.symbols.values() if x.section == s.index and x.name and x.storage in (2, 3)
                         and not x.name.startswith((".", "$"))), key=lambda x: x.value, default=None)
-            rows.append(f"{base + ours_rva + off:#x}\t{len(s.data or b''):#x}\t{s.name}\t{sym0.name if sym0 else ''}"
+            rows.append(f"{base + ours_rva[sid] + off:#x}\t{len(s.data or b''):#x}\t{s.name}\t{sym0.name if sym0 else ''}"
                         f"\t{Path(o.path).relative_to(ROOT).as_posix() if Path(o.path).is_relative_to(ROOT) else o.path}")
         (out_dir / "sections.tsv").write_text("\n".join(sorted(rows)) + "\n", encoding="utf-8", newline="\n")
     exp_old = {(nm.encode("latin-1"), ord_) for nm, ord_, _ in mf["exports"]}

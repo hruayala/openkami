@@ -206,6 +206,7 @@ library is left out; OpenKami's own players take its place (`src/main/openkami/M
 3. `tools/s3extract.py` copies the parts that are still needed into `build\s3\data\` as an assembler file with symbols.
    This is the only one of these steps that copies anything out of `orig\main.dll`. It runs again when its inputs change.
 4. `tools/s3link.py --from-data` links OpenKami's objects with that data. It fails if anything opens the original.
+   Code and data go into sections of their own, and it also fails if one is writable and executable at the same time.
 
 Original functions that OpenKami replaces are left out. Where a small gap remains, it is filled with a trap
 instruction (`int3`), and `tools/int3check.py` proves that nothing can jump there.

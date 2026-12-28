@@ -742,7 +742,10 @@ def main(argv=None):
             asm_lines.append(f".globl {psym}")
             asm_lines.append(f"{psym}:")
         else:
-            asm_lines.append(f'.section "{name}","rwx"')
+            # Two sections of main.dll: code (never writable) and data (never executable)
+            # (x before r: clang then marks it as code only)
+            flags = "xr" if name.startswith(".orig$a1") else "dw"
+            asm_lines.append(f'.section "{name if flags == "xr" else name.replace(".orig$", ".origd$")}","{flags}"')
             asm_lines.append(f".p2align {p2al}")
             asm_lines.append(f".globl {psym}")
             asm_lines.append(f"{psym}:")
