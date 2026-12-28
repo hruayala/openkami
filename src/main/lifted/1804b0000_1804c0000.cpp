@@ -14,13 +14,18 @@ namespace ext { extern u8 DAT_180492b40[]; extern u8 DAT_1804af0d0[]; extern u8 
 // F6: the brush's "technique completed" mask (brush + 0x110) lives one brush step. Event scripts resume on
 // 30 Hz instants (FUN_180456600), so a polling script missed a completion of the step in between (Crescent
 // tutorial judged a fail, play-test 2026-11-30): keep the masks of the last two brush steps.
+// The "drawing finished" flag of the drawing mode 6 (brush + 0xccc) lives one brush step too: the scripts of the mask, 0x18058a870
+// and 0x1805ba830 wait for it, and hung when it was set in the step in between.
 extern "C" u64 g_f6BrushDone[2];
+extern "C" u32 g_f6BrushDrawn[2];
 static inline void F6BrushLatch()
 {
     if (F6LStep() == 1.0f)
         return;                         // 30 Hz: nothing to latch (the original writes nothing here)
     g_f6BrushDone[1] = g_f6BrushDone[0];
     g_f6BrushDone[0] = *(u64 *)(ext::DAT_1808909c0 + 0x110);
+    g_f6BrushDrawn[1] = g_f6BrushDrawn[0];
+    g_f6BrushDrawn[0] = *(u32 *)(ext::DAT_1808909c0 + 0xccc);
 }
 // F6: one-tick pad edge bitsets (sJoyWork trigger/release/repeat-A/repeat-B at DAT_180b6ad20 +
 // 0x00/0x10/0x28/0x38; KEY_WORK trigger/release/repeat-B/repeat-A at DAT_180b6b0d0 + 0x00/0x10/0x20/0x30)

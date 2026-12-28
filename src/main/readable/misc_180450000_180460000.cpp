@@ -1368,6 +1368,7 @@ extern "C" u64 FUN_1804560e0(s64 param_1)
 namespace ext { extern u8 DAT_180670c30[]; extern u8 DAT_180670c40[]; extern u8 DAT_180670c50[]; extern u8 DAT_180671190[]; extern u8 DAT_1806711d8[]; extern u8 DAT_180b6c4f0[]; extern u8 DAT_1808909c0[]; extern u8 DAT_180b6ad20[]; extern u8 DAT_180b6b0d0[]; void FUN_1804560e0(); }
 #if defined(OPENKAMI_F6) || defined(__clang__)
 extern "C" u64 g_f6BrushDone[2] = {0, 0};   // F6BrushLatch (lifted frame step 0x1804ba500)
+extern "C" u32 g_f6BrushDrawn[2] = {0, 0};  // F6BrushLatch: "drawing finished" of the drawing mode 6
 extern "C" u64 g_f6PadEdge[2][16] = {};     // F6PadLatch (lifted frame step 0x1804ba500)
 #endif
 // FUNCTION: MAIN 0x180456600
@@ -1402,12 +1403,16 @@ extern "C" void FUN_180456600(s64 *param_1)
       static const u32 kJoyOff[4] = { 0x00, 0x10, 0x28, 0x38 };
       static const u32 kKeyOff[4] = { 0x00, 0x10, 0x20, 0x30 };
       u64 *done_ = (u64 *)(ext::DAT_1808909c0 + 0x110);
+      u32 *drawn_ = (u32 *)(ext::DAT_1808909c0 + 0xccc);
+      u32 added_drawn_ = 0;
       u64 added_ = 0;
       u64 added_pad_[16] = {};
       bool latched_ = (F6R60() && (u8 *)(*param_1) != ext::DAT_180b6c4f0);
       if (latched_) {
         added_ = g_f6BrushDone[1] & ~*done_;
         *done_ |= added_;
+        added_drawn_ = g_f6BrushDrawn[1] & ~*drawn_;
+        *drawn_ |= added_drawn_;
         for (int k = 0; k < 4; ++k) {
           u64 *jp = (u64 *)(ext::DAT_180b6ad20 + kJoyOff[k]);
           added_pad_[2 * k + 0] = g_f6PadEdge[1][2 * k + 0] & ~jp[0];
@@ -1430,6 +1435,7 @@ extern "C" void FUN_180456600(s64 *param_1)
 #if defined(OPENKAMI_F6) || defined(__clang__)
       if (latched_) {
         *done_ &= ~added_;
+        *drawn_ &= ~added_drawn_;
         for (int k = 0; k < 4; ++k) {
           u64 *jp = (u64 *)(ext::DAT_180b6ad20 + kJoyOff[k]);
           jp[0] &= ~added_pad_[2 * k + 0];

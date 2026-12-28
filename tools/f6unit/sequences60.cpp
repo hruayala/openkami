@@ -7,20 +7,24 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <initializer_list>
 
 extern "C" int64_t FUN_1801354d0(int64_t param_1);
 extern "C" void FUN_180456600(int64_t *param_1);
 extern "C" uint64_t g_f6BrushDone[2];
+extern "C" uint32_t g_f6BrushDrawn[2];
 extern "C" uint64_t g_f6PadEdge[2][16];
 
 static int g_resumed_count = 0;
 static uint64_t g_seen_brush_mask = 0;
+static int g_seen_drawn = 0;
 static uint64_t g_seen_joy_trig = 0;
 static uint64_t g_seen_key_trig = 0;
 static uint64_t iat_sem_resume(uint64_t)
 {
     ++g_resumed_count;
     g_seen_brush_mask = f6u::ref<uint64_t>(0x1808909c0ull + 0x110);
+    g_seen_drawn += f6u::ref<uint32_t>(0x1808909c0ull + 0xccc) != 0;
     g_seen_joy_trig = f6u::ref<uint64_t>(0x180b6ad20ull);
     g_seen_key_trig = f6u::ref<uint64_t>(0x180b6b0d0ull);
     return 1;
@@ -114,6 +118,40 @@ int main()
         int m60 = run_wait(0.5f, 1, true, false);
         CHECK(m60 == 0, "main loop Wait(1) at 60 Hz resumed at t=%d (expect 0)", m60);
     }
+
+    // 3. A script that polls "drawing finished" (brush + 0xccc) with Wait(1), as the mask script 0x180518360 does. The brush sets
+    // the flag for one step; the script must see it exactly once, on an instant or between two. The two latch entries are
+    // filled as F6BrushLatch does it after every brush step.
+    for (float step : { 1.0f, 0.5f })
+        for (int set_at = 4; set_at <= 7; ++set_at) {
+            f6u::reset_globals();
+            f6u::set_iat(0x180671190ull, reinterpret_cast<const void *>(&iat_sem_resume));
+            f6u::set_iat(0x180670c30ull, reinterpret_cast<const void *>(&iat_ret_one));
+            f6u::set_iat(0x180670c50ull, reinterpret_cast<const void *>(&iat_ret_one));   // the thread is alive, only waiting
+            g_seen_drawn = 0;
+            g_f6BrushDrawn[0] = g_f6BrushDrawn[1] = 0;
+            alignas(16) unsigned char owner_buf[0x80] = {};
+            alignas(16) int64_t task[32] = {};
+            task[0] = reinterpret_cast<int64_t>(owner_buf);
+            uint32_t &drawn = f6u::ref<uint32_t>(0x1808909c0ull + 0xccc);
+            bool leaked = false;
+            for (int t = 0; t < 16; ++t) {
+                f6u::set_clock(step, t, 0);
+                drawn = t == set_at;
+                if (step != 1.0f) {
+                    g_f6BrushDrawn[1] = g_f6BrushDrawn[0];
+                    g_f6BrushDrawn[0] = drawn;
+                }
+                if (*reinterpret_cast<uint16_t *>(task + 2) != 1) {
+                    *reinterpret_cast<uint16_t *>(task + 2) = 1;                                          // Wait(1)
+                    *reinterpret_cast<int16_t *>(reinterpret_cast<unsigned char *>(task) + 0x12) = 1;
+                }
+                FUN_180456600(task);
+                leaked |= drawn != (t == set_at ? 1u : 0u);
+            }
+            CHECK(g_seen_drawn == 1, "step %.1f, drawing finished in step %d: the script saw it %d times", step, set_at, g_seen_drawn);
+            CHECK(!leaked, "step %.1f, drawing finished in step %d: the flag stayed changed after the script ran", step, set_at);
+        }
 
     if (g_fail)
         return 1;

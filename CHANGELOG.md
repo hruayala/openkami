@@ -13,6 +13,7 @@ Changes that players, builders or contributors notice. The format follows
 ### Fixed
 - At 60 Hz, some scenes froze the picture one step too late, after the camera had already moved away. Most visible when you
   draw the mask in the Moon Cave: the background was a random part of the cave instead of the mask.
+- At 60 Hz, a finished drawing on the mask (and in two similar scenes) was sometimes not noticed, and the scene did not go on.
 
 ## 1.1.0 - 2026-12-26
 

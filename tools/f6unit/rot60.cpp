@@ -21,7 +21,7 @@ extern "C" void FUN_1804b8fa0(void *model);
 extern "C" void FUN_1804b6ed0();
 extern "C" void FUN_1804b72d0();
 extern "C" float FUN_18013f2e0(float);
-extern "C" { alignas(16) unsigned char g_f6BrushDone[256], g_f6PadEdge[256]; }     // used elsewhere in the linked file
+extern "C" { alignas(16) unsigned char g_f6BrushDone[256], g_f6BrushDrawn[256], g_f6PadEdge[256]; }     // used elsewhere in the linked file
 
 struct Part { alignas(16) unsigned char raw[0x120]; float pos[4]; };
 struct Model { alignas(16) unsigned char raw[0x1000]; alignas(16) unsigned char bind[0x1000]; Part part[256]; };
