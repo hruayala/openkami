@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 // Readable source of main.dll functions without a class, 180560000_180570000: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -425,12 +426,13 @@ extern "C" float FUN_180563de0(s64 param_1)
   float fVar2;
   xin_XO_XMM0_Da = (float)(0);
   xo_RAX = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 2));
+  // F6: 0.2 per 30 Hz frame
   if (*(char *)(param_1 + 0xe37) == '\0') {
-    fVar2 = (float)(*(float *)(xo_RAX + 0x50) + 0.2f);
-    fVar1 = (float)(*(float *)(xo_RAX + 0x54) + 0.2f);
+    fVar2 = (float)(*(float *)(xo_RAX + 0x50) + F6RK(0.2f));
+    fVar1 = (float)(*(float *)(xo_RAX + 0x54) + F6RK(0.2f));
     *(float *)(xo_RAX + 0x50) = fVar2;
     *(float *)(xo_RAX + 0x54) = fVar1;
-    *(float *)(xo_RAX + 0x58) = *(float *)(xo_RAX + 0x58) + 0.2f;
+    *(float *)(xo_RAX + 0x58) = *(float *)(xo_RAX + 0x58) + F6RK(0.2f);
     if (4.0f < fVar2) {
       *(u8 *)(param_1 + 0xe37) = 1;
     }
@@ -438,11 +440,11 @@ extern "C" float FUN_180563de0(s64 param_1)
   else {
     fVar1 = (float)(xin_XO_XMM0_Da);
     if (*(char *)(param_1 + 0xe37) == '\x01') {
-      fVar2 = (float)(*(float *)(xo_RAX + 0x50) - 0.2f);
-      *(float *)(xo_RAX + 0x54) = *(float *)(xo_RAX + 0x54) - 0.2f;
+      fVar2 = (float)(*(float *)(xo_RAX + 0x50) - F6RK(0.2f));
+      *(float *)(xo_RAX + 0x54) = *(float *)(xo_RAX + 0x54) - F6RK(0.2f);
       fVar1 = (float)(0.0f);
       *(float *)(xo_RAX + 0x50) = fVar2;
-      *(float *)(xo_RAX + 0x58) = *(float *)(xo_RAX + 0x58) - 0.2f;
+      *(float *)(xo_RAX + 0x58) = *(float *)(xo_RAX + 0x58) - F6RK(0.2f);
       if (fVar2 < 0.0f) {
         *(u64 *)(xo_RAX + 0x50) = 0;
         *(u32 *)(xo_RAX + 0x58) = 0;
