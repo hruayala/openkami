@@ -29,8 +29,12 @@ static inline bool F6BudSpring(float &, float &, float) { return false; }
 // (FUN_1803c6750) keeps its last heights, and the jump (FUN_1803c6810) takes the way of the same 30 Hz frame.
 #if defined(OPENKAMI_F6) || defined(__clang__)
 extern float g_f6BudHeights[4];   // newest first, one per tick (PlwpMove.cpp)
-static inline void F6BudRemember(float y, bool first)
+static inline void F6BudRemember(s64 wolf)
 {
+  if (F6RStep() == 1.0f)
+    return;
+  const float y = *(float *)(*(s64 *)(wolf + 0xa8) + 4);
+  const bool first = *(u8 *)(wolf + 0xe36) == 0;
   for (int i = 3; i > 0; --i)
     g_f6BudHeights[i] = first ? y : g_f6BudHeights[i - 1];
   g_f6BudHeights[0] = y;
@@ -44,6 +48,6 @@ static inline float F6BudRise(float way, bool falls)
   return g_f6BudHeights[1] - g_f6BudHeights[3] + (falls ? 0.7f : 0.0f);
 }
 #else
-static inline void F6BudRemember(float, bool) {}
+static inline void F6BudRemember(s64) {}
 static inline float F6BudRise(float way, bool) { return way; }
 #endif

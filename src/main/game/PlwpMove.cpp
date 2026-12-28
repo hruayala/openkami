@@ -17,7 +17,7 @@ extern "C" void FUN_1803c6750(s64 param_1)
   *(u8 *)(param_1 + 0x1145) = 1;
   *(float *)(param_1 + 0xb8) = fVar1 * *(float *)(param_1 + 0xb8);
   *(u32 *)(param_1 + 0xe48) = 0;
-  F6BudRemember(*(float *)(*(s64 *)(param_1 + 0xa8) + 4), *(u8 *)(param_1 + 0xe36) == 0);   // F6: for the jump out of the bud
+  F6BudRemember(param_1);   // F6: for the jump out of the bud
   switch (*(u8 *)(param_1 + 0xe36)) {
   case 0:
     *(u8 *)(param_1 + 0xe36) = 1;
