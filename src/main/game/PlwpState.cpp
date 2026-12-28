@@ -16,7 +16,14 @@ static inline bool PsTick30()
 {
   return *(volatile float *)ext::DAT_180b6ac38 == 1.0f || F6CN30() != 0;
 }
+// a set speed written as float bits: e48 is moved per tick outside the move state, so it is set to c * s
+static inline u32 PsSpeed(u32 bits)
+{
+  union { u32 u; float f; } v; v.u = bits; v.f *= *(volatile float *)ext::DAT_180b6ac38;
+  return v.u;
+}
 #else
+#define PsSpeed(bits) (bits)
 #define PS_VSTEP (*(float*)ext::DAT_180b6ac38)
 static inline float PsPow(float k) { return k; }
 static inline bool PsTick30() { return true; }
@@ -252,7 +259,7 @@ extern "C" void FUN_1803b71b0(s64 param_1)
        ((lVar2 != *(s64 *)(uVar4 + 0x18 + (s64)puVar1) + (s64)puVar1 &&
         (lVar2 != *(s64 *)(uVar4 + 0x50 + (s64)puVar1) + (s64)puVar1)))) {
       ((u64(*)(s64, s64, u64, int, float, float, u16))ext::FUN_1804ba080)((s64)(param_1), (s64)(lVar3), 0, 2, (float)(1.0f), (float)(0.0f), 0);
-      *(u32 *)(param_1 + 0xe48) = 0x3f8ccccd;
+      *(u32 *)(param_1 + 0xe48) = PsSpeed(0x3f8ccccd);
     }
     *(u32 *)(param_1 + 0xe30) = *(u32 *)(param_1 + 0xe30) | 2;
     *(u8 *)(param_1 + 0xe36) = 1;
@@ -291,7 +298,7 @@ extern "C" void FUN_1803bd890(s64 param_1)
     ((u64(*)(s64, s64, u64, int, float, float, u16))ext::FUN_1804ba080)((s64)(param_1), (s64)(lVar4), 0, 5, (float)(1.0f), (float)(0.0f), 0);
     *(u8 *)(param_1 + 0xe36) = 1;
     *(u32 *)(param_1 + 0xe54) = 0;
-    *(u32 *)(param_1 + 0xe48) = 0xc0c00000;
+    *(u32 *)(param_1 + 0xe48) = PsSpeed(0xc0c00000);
     *(u64 *)(param_1 + 0x11c0) = 0;
     *(u64 *)(param_1 + 0x11c8) = 0;
     ((u64(*)(s64))ext::FUN_1803cd7a0)((s64)(param_1));
@@ -390,9 +397,9 @@ extern "C" void FUN_1803c0da0(s64 param_1)
     PlEvent(param_1, 0xa8);
     *(u32 *)(param_1 + 0xe30) = *(u32 *)(param_1 + 0xe30) & 0xfffffffd;
     *(u32 *)(param_1 + 0xe54) = 0x3fd9999a;
-    *(u32 *)(param_1 + 0xe48) = 0xc0400000;
+    *(u32 *)(param_1 + 0xe48) = PsSpeed(0xc0400000);
     if ((((*(u16*)ext::DAT_180b6b240) == 0x111) || ((*(u16*)ext::DAT_180b6b240) == 0x306)) || ((*(u16*)ext::DAT_180b6b240) == 0x309)) {
-      *(u32 *)(param_1 + 0xe48) = 0xbf800000;
+      *(u32 *)(param_1 + 0xe48) = PsSpeed(0xbf800000);
     }
   case 1:
     break;

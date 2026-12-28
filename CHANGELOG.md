@@ -27,6 +27,7 @@ Changes that players, builders or contributors notice. The format follows
   now move as at 30 Hz, and a jump out of them goes as high as at 30 Hz.
 - At 60 Hz, a large scale that tips under your weight gained speed too fast. It now tips as at 30 Hz.
 - At 60 Hz, some weapon shots and other projectiles flew, turned or ran out too fast. They now move as at 30 Hz.
+- At 60 Hz, several of the wolf's moves (parts of attacks, dodges, dives and being pushed back) were too fast or too short.
 
 ## 1.1.0 - 2026-12-26
 

@@ -10796,13 +10796,13 @@ extern "C" void FUN_180393730(s64 param_1)
     *(float *)(lVar1 + 100) = local_res8[0] / -3.1415927f;
     *(float *)(lVar1 + 0x60) = local_res10[0] / 3.1415927f;
     lVar1 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 0));
-    fVar2 = (float)(*(float *)(lVar1 + 0x60) + 0.05f);
+    fVar2 = (float)(*(float *)(lVar1 + 0x60) + F6RK(0.05f));
     *(float *)(lVar1 + 0x60) = fVar2;
     if (1.0f < fVar2) {
       *(float *)(lVar1 + 0x60) = fVar2 - 1.0f;
     }
     lVar1 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 1));
-    fVar2 = (float)(*(float *)(lVar1 + 0x60) + 0.05f);
+    fVar2 = (float)(*(float *)(lVar1 + 0x60) + F6RK(0.05f));
     *(float *)(lVar1 + 0x60) = fVar2;
     if (1.0f < fVar2) {
       *(float *)(lVar1 + 0x60) = fVar2 - 1.0f;
@@ -10820,13 +10820,13 @@ extern "C" void FUN_180393730(s64 param_1)
     *(float *)(lVar1 + 100) = local_res8[0] / -3.1415927f;
     *(float *)(lVar1 + 0x60) = local_res10[0] / 3.1415927f;
     lVar1 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 0));
-    fVar2 = (float)(*(float *)(lVar1 + 0x60) + 0.01f);
+    fVar2 = (float)(*(float *)(lVar1 + 0x60) + F6RK(0.01f));
     *(float *)(lVar1 + 0x60) = fVar2;
     if (1.0f < fVar2) {
       *(float *)(lVar1 + 0x60) = fVar2 - 1.0f;
     }
     lVar1 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 1));
-    fVar2 = (float)(*(float *)(lVar1 + 0x60) + 0.01f);
+    fVar2 = (float)(*(float *)(lVar1 + 0x60) + F6RK(0.01f));
     *(float *)(lVar1 + 0x60) = fVar2;
     if (1.0f < fVar2) {
       *(float *)(lVar1 + 0x60) = fVar2 - 1.0f;
@@ -10984,13 +10984,13 @@ extern "C" void FUN_180397310(s64 param_1)
     *(float *)(lVar1 + 100) = local_res8[0] / -3.1415927f;
     *(float *)(lVar1 + 0x60) = local_res10[0] / 3.1415927f;
     lVar1 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 0));
-    fVar2 = (float)(*(float *)(lVar1 + 0x60) + 0.05f);
+    fVar2 = (float)(*(float *)(lVar1 + 0x60) + F6RK(0.05f));
     *(float *)(lVar1 + 0x60) = fVar2;
     if (1.0f < fVar2) {
       *(float *)(lVar1 + 0x60) = fVar2 - 1.0f;
     }
     lVar1 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 1));
-    fVar2 = (float)(*(float *)(lVar1 + 0x60) + 0.05f);
+    fVar2 = (float)(*(float *)(lVar1 + 0x60) + F6RK(0.05f));
     *(float *)(lVar1 + 0x60) = fVar2;
     if (1.0f < fVar2) {
       *(float *)(lVar1 + 0x60) = fVar2 - 1.0f;
@@ -11008,13 +11008,13 @@ extern "C" void FUN_180397310(s64 param_1)
     *(float *)(lVar1 + 100) = local_res8[0] / -3.1415927f;
     *(float *)(lVar1 + 0x60) = local_res10[0] / 3.1415927f;
     lVar1 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 0));
-    fVar2 = (float)(*(float *)(lVar1 + 0x60) + 0.05f);
+    fVar2 = (float)(*(float *)(lVar1 + 0x60) + F6RK(0.05f));
     *(float *)(lVar1 + 0x60) = fVar2;
     if (1.0f < fVar2) {
       *(float *)(lVar1 + 0x60) = fVar2 - 1.0f;
     }
     lVar1 = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 1));
-    fVar2 = (float)(*(float *)(lVar1 + 0x60) + 0.05f);
+    fVar2 = (float)(*(float *)(lVar1 + 0x60) + F6RK(0.05f));
     *(float *)(lVar1 + 0x60) = fVar2;
     if (1.0f < fVar2) {
       *(float *)(lVar1 + 0x60) = fVar2 - 1.0f;
