@@ -23,6 +23,8 @@ struct SoundSource {
     int64_t (*loaded)(void* user) = nullptr;
     void (*release)(void* user) = nullptr;  // called once, when no voice uses the source any more
     void* user = nullptr;
+    uint32_t startWith = 65536;  // bytes to wait for before it starts
+    uint32_t loopFrames = 0;     // not 0: plays this many frames from the start again and again
 };
 
 // What the caller sets; a voice takes it over when it starts and at update().

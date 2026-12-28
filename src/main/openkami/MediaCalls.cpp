@@ -7,6 +7,7 @@
 //
 //   files  always read by OpenKami (port/src/media/file_reader.cpp)
 //   sound  the library, or OpenKami's own (port/src/media) with sound=own in openkami.ini or OPENKAMI_SOUND=own
+//   movies the library, or OpenKami's own with movies=own or OPENKAMI_MOVIES=own; also with the library's sound
 //
 // What each call means was worked out from the game's side of it.
 #include <stddef.h>
@@ -47,6 +48,14 @@ bool OwnSound()
     static int s_own = -1;
     if (s_own < 0)
         s_own = openkami::IsOwnMediaChosen("sound", "OPENKAMI_SOUND") && Api() != NULL ? 1 : 0;
+    return s_own == 1;
+}
+
+bool OwnMovies()
+{
+    static int s_own = -1;
+    if (s_own < 0)
+        s_own = openkami::IsOwnMediaChosen("movies", "OPENKAMI_MOVIES") && Api() != NULL ? 1 : 0;
     return s_own == 1;
 }
 
@@ -397,5 +406,252 @@ OK_IGNORED_CALL(18000d5dc, int)
 OK_IGNORED_CALL(18000d630, int)
 OK_IGNORED_CALL(18000cf28, float)
 OK_IGNORED_CALL(18000cf54, float)
+
+// ---- movies ----------------------------------------------------------------------------------------------------------
+// The library's own movie system starts either way; with ours it is given no movie.
+
+// The key object: the game hands the number over at its start.
+void* oklib_1800a9200(const uint64_t* key, void* work, int workSize);
+void* okmedia_1800a9200(const uint64_t* key, void* work, int workSize)
+{
+    if (OwnMovies())
+        Api()->movieKey(*key);
+    return oklib_1800a9200(key, work, workSize);
+}
+
+// Before a movie is made: its pictures are wanted as RGB. Ours gives both.
+void oklib_1800a2360();
+void okmedia_1800a2360()
+{
+    if (!OwnMovies())
+        oklib_1800a2360();
+}
+
+void oklib_1800a2190();
+void okmedia_1800a2190()
+{
+    if (!OwnMovies())
+        oklib_1800a2190();
+}
+
+void oklib_1800a17a0();
+void okmedia_1800a17a0()
+{
+    if (OwnMovies())
+        Api()->movieFrame();
+    else
+        oklib_1800a17a0();
+}
+
+void* oklib_1800a4690(void* work, int workSize);
+void* okmedia_1800a4690(void* work, int workSize)
+{
+    return OwnMovies() ? Api()->movieCreate() : oklib_1800a4690(work, workSize);
+}
+
+#define OK_MOVIE_CALL(address, own)       \
+    void oklib_##address(void* movie);    \
+    void okmedia_##address(void* movie)   \
+    {                                     \
+        if (!OwnMovies())                 \
+            oklib_##address(movie);       \
+        else if (movie != NULL)           \
+            Api()->own(movie);            \
+    }
+OK_MOVIE_CALL(1800a4e10, movieDestroy)
+OK_MOVIE_CALL(1800a4d30, moviePrepare)
+OK_MOVIE_CALL(1800a8f90, movieStart)
+OK_MOVIE_CALL(1800a9040, movieStop)
+OK_MOVIE_CALL(1800a90c0, movieStopAndWait)
+
+// Two settings of the library's timing and memory.
+#define OK_IGNORED_MOVIE_CALL(address)              \
+    void oklib_##address(void* movie, int value);   \
+    void okmedia_##address(void* movie, int value)  \
+    {                                               \
+        if (!OwnMovies())                           \
+            oklib_##address(movie, value);          \
+    }
+OK_IGNORED_MOVIE_CALL(1800a8680)
+OK_IGNORED_MOVIE_CALL(1800a8280)
+
+void oklib_1800a7330(void* movie, int paused);
+void okmedia_1800a7330(void* movie, int paused)
+{
+    if (OwnMovies())
+        Api()->moviePause(movie, paused);
+    else
+        oklib_1800a7330(movie, paused);
+}
+
+int oklib_1800a70b0(void* movie);
+int okmedia_1800a70b0(void* movie)
+{
+    return OwnMovies() ? Api()->moviePaused(movie) : oklib_1800a70b0(movie);
+}
+
+void oklib_1800a72d0(void* movie, int on);
+void okmedia_1800a72d0(void* movie, int on)
+{
+    if (OwnMovies())
+        Api()->movieLoop(movie, on);
+    else
+        oklib_1800a72d0(movie, on);
+}
+
+void oklib_1800a8060(void* movie, void* binder, const char* path);
+void okmedia_1800a8060(void* movie, void* binder, const char* path)
+{
+    if (OwnMovies())
+        Api()->movieFile(movie, path);
+    else
+        oklib_1800a8060(movie, binder, path);
+}
+
+void oklib_1800a8f30(void* movie, float volume);
+void okmedia_1800a8f30(void* movie, float volume)
+{
+    if (OwnMovies())
+        Api()->movieVolume(movie, volume);
+    else
+        oklib_1800a8f30(movie, volume);
+}
+
+int oklib_1800a6d00(void* movie);
+int okmedia_1800a6d00(void* movie)
+{
+    if (!OwnMovies())
+        return oklib_1800a6d00(movie);
+    return movie != NULL ? Api()->movieStatus(movie) : 0;
+}
+
+int oklib_1800a5d20(void* movie, unsigned int* info);
+int okmedia_1800a5d20(void* movie, unsigned int* info)
+{
+    if (!OwnMovies())
+        return oklib_1800a5d20(movie, info);
+    OkMovieInfo in;
+    if (Api()->movieInfo(movie, &in) == 0)
+        return 0;
+    // The places as measured; the game reads the size and the number of pictures.
+    memset(info, 0, 0x60);
+    info[0x00 / 4] = 1;  // can be played
+    info[0x10 / 4] = 1;  // video tracks
+    info[0x14 / 4] = info[0x1C / 4] = info[0x34 / 4] = in.width;
+    info[0x18 / 4] = info[0x20 / 4] = info[0x38 / 4] = in.height;
+    info[0x24 / 4] = info[0x28 / 4] = in.rateNumerator;
+    info[0x2C / 4] = in.rateDenominator;
+    info[0x30 / 4] = in.pictures;
+    info[0x3C / 4] = 1;
+    if (in.channels != 0) {
+        info[0x4C / 4] = 1;  // sound tracks
+        info[0x50 / 4] = 2;  // ADX
+        info[0x54 / 4] = in.sampleRate;
+        info[0x58 / 4] = in.channels;
+        info[0x5C / 4] = in.soundFrames;
+    }
+    return 1;
+}
+
+// The library asks for memory here and gets it from the game; ours needs none.
+int oklib_1800a65e0(void* movie, void* sizes, void* unused);
+int okmedia_1800a65e0(void* movie, void* sizes, void* unused)
+{
+    return OwnMovies() ? 0 : oklib_1800a65e0(movie, sizes, unused);
+}
+int oklib_1800a87c0(void* movie, void* sizes, void* a, void* b, void* c);
+int okmedia_1800a87c0(void* movie, void* sizes, void* a, void* b, void* c)
+{
+    return OwnMovies() ? 0 : oklib_1800a87c0(movie, sizes, a, b, c);
+}
+
+}  // extern "C"
+
+namespace {
+
+// The game keeps 0xD8 bytes about a picture; the first number is the one it works with, -1 for none.
+void TellFrame(unsigned int* out, const OkMovieFrame* f)
+{
+    memset(out, 0, 0xD8);
+    if (f == NULL) {
+        out[0] = 0xFFFFFFFFu;
+        return;
+    }
+    out[0x00 / 4] = f->number;
+    out[0x04 / 4] = f->numberInFile;
+    out[0x08 / 4] = out[0x10 / 4] = f->width;
+    out[0x0C / 4] = out[0x14 / 4] = f->height;
+    out[0x18 / 4] = out[0x1C / 4] = f->rateNumerator;
+    out[0x20 / 4] = f->rateDenominator;
+    out[0x24 / 4] = f->pictures;
+    const uint64_t time = (uint64_t)f->number * f->rateDenominator, unit = f->rateNumerator;
+    memcpy(&out[0x28 / 4], &time, 8);
+    memcpy(&out[0x38 / 4], &unit, 8);
+    out[0x40 / 4] = f->pass;
+    out[0x44 / 4] = 3;
+    for (int p = 0; p < 3; p++) {
+        unsigned int* plane = &out[(0x48 + p * 0x18) / 4];
+        const unsigned int width = f->width >> (p > 0), height = f->height >> (p > 0);
+        memcpy(plane, &f->plane[p], 8);
+        plane[2] = f->pitch[p] * height;
+        plane[3] = f->pitch[p];
+        plane[4] = width;
+        plane[5] = height;
+    }
+}
+
+}  // namespace
+
+extern "C" {
+
+int oklib_1800a7440(void* movie, unsigned int* frame);
+int okmedia_1800a7440(void* movie, unsigned int* frame)
+{
+    if (!OwnMovies())
+        return oklib_1800a7440(movie, frame);
+    OkMovieFrame f;
+    const int have = Api()->movieNext(movie, &f);
+    TellFrame(frame, have ? &f : NULL);
+    return have;
+}
+
+int oklib_1800a6fc0(void* movie, unsigned int* frame);
+int okmedia_1800a6fc0(void* movie, unsigned int* frame)
+{
+    if (!OwnMovies())
+        return oklib_1800a6fc0(movie, frame);
+    OkMovieFrame f;
+    if (Api()->movieTake(movie, &f) == 0)
+        return 0;
+    TellFrame(frame, &f);
+    return 1;
+}
+
+int oklib_1800a4570(void* movie, unsigned int* frame, const OkMoviePlane* planes);
+int okmedia_1800a4570(void* movie, unsigned int* frame, const OkMoviePlane* planes)
+{
+    if (!OwnMovies())
+        return oklib_1800a4570(movie, frame, planes);
+    Api()->moviePlanes(movie, planes);
+    return 1;
+}
+
+int oklib_1800a2230(void* movie, unsigned int* frame, const OkMoviePlane* out);
+int okmedia_1800a2230(void* movie, unsigned int* frame, const OkMoviePlane* out)
+{
+    if (!OwnMovies())
+        return oklib_1800a2230(movie, frame, out);
+    Api()->movieRgb(movie, out);
+    return 1;
+}
+
+int oklib_1800a5100(void* movie, unsigned int* frame);
+int okmedia_1800a5100(void* movie, unsigned int* frame)
+{
+    if (!OwnMovies())
+        return oklib_1800a5100(movie, frame);
+    Api()->movieRelease(movie);
+    return 1;
+}
 
 }  // extern "C"

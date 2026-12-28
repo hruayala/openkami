@@ -18,7 +18,30 @@ struct OkSoundInfo {
     uint32_t reserved;
 };
 
-enum { kOkMediaApiVersion = 1 };
+// Movies: the table's own structures; MediaCalls.cpp puts the values where the game looks for them.
+struct OkMovieInfo {
+    uint32_t width, height;
+    uint32_t rateNumerator, rateDenominator;  // pictures per second
+    uint32_t pictures;
+    uint32_t channels, sampleRate, soundFrames;  // no channels: no sound
+};
+struct OkMovieFrame {
+    uint32_t number;        // counts on when the movie starts again
+    uint32_t numberInFile;
+    uint32_t pass;          // how often it started again
+    uint32_t width, height;
+    uint32_t rateNumerator, rateDenominator;
+    uint32_t pictures;
+    const void* plane[3];  // brightness, blue and red difference
+    uint32_t pitch[3];
+};
+struct OkMoviePlane {
+    void* data;
+    uint32_t size;
+    uint32_t pitch;
+};
+
+enum { kOkMediaApiVersion = 2 };
 
 struct OkMediaApi {
     uint32_t version;
@@ -56,6 +79,28 @@ struct OkMediaApi {
     void (*playerEffect)(void* player, float level);
     int (*playedFrames)(uint32_t playback, int64_t* frames, uint32_t* rate);  // 1: known
     int (*playbackInfo)(uint32_t playback, OkSoundInfo* info);
+
+    // Movies. All calls from the game's thread.
+    void (*movieKey)(uint64_t key);
+    void (*movieFrame)();  // once per game frame
+    void* (*movieCreate)();
+    void (*movieDestroy)(void* movie);
+    void (*movieFile)(void* movie, const char* path);
+    void (*movieLoop)(void* movie, int on);
+    void (*movieVolume)(void* movie, float volume);
+    void (*moviePrepare)(void* movie);
+    void (*movieStart)(void* movie);
+    void (*moviePause)(void* movie, int paused);
+    int (*moviePaused)(void* movie);
+    void (*movieStop)(void* movie);  // stopped at the next movieFrame()
+    void (*movieStopAndWait)(void* movie);
+    int (*movieStatus)(void* movie);  // 0 stopped, 1 reading the header, 2 ready, 3 filling up, 5 playing, 6 ended, 7 error
+    int (*movieInfo)(void* movie, OkMovieInfo* info);     // 1: known
+    int (*movieNext)(void* movie, OkMovieFrame* frame);   // 1: a picture is there, due or not
+    int (*movieTake)(void* movie, OkMovieFrame* frame);   // 1: took the one that is due
+    void (*moviePlanes)(void* movie, const OkMoviePlane* planes);  // copies the taken picture
+    void (*movieRgb)(void* movie, const OkMoviePlane* out);
+    void (*movieRelease)(void* movie);
 };
 
 typedef const OkMediaApi* (*OkMediaGetApiFn)();

@@ -5,6 +5,7 @@
 
 #include "media/file_reader.h"
 #include "media/memory.h"
+#include "media/movie.h"
 #include "media/sound.h"
 #include "openkami/MediaApi.h"
 
@@ -170,6 +171,30 @@ int playbackInfo(uint32_t playback, OkSoundInfo* info)
     return 1;
 }
 
+// ---- movies ---------------------------------------------------------------------------------------------------------
+
+Movie* movie(void* m) { return static_cast<Movie*>(m); }
+void movieKey(uint64_t key) { Movie::setKey(key); }
+void movieFrame() { Movie::frame(); }
+void* movieCreate() { return Movie::create(); }
+void movieDestroy(void* m) { Movie::destroy(movie(m)); }
+void movieFile(void* m, const char* path) { movie(m)->setFile(path); }
+void movieLoop(void* m, int on) { movie(m)->setLoop(on != 0); }
+void movieVolume(void* m, float volume) { movie(m)->setVolume(volume); }
+void moviePrepare(void* m) { movie(m)->prepare(); }
+void movieStart(void* m) { movie(m)->start(); }
+void moviePause(void* m, int paused) { movie(m)->pause(paused != 0); }
+int moviePaused(void* m) { return movie(m)->paused() ? 1 : 0; }
+void movieStop(void* m) { movie(m)->stop(); }
+void movieStopAndWait(void* m) { movie(m)->stopAndWait(); }
+int movieStatus(void* m) { return movie(m)->status(); }
+int movieInfo(void* m, OkMovieInfo* info) { return movie(m)->info(info) ? 1 : 0; }
+int movieNext(void* m, OkMovieFrame* frame) { return movie(m)->next(frame) ? 1 : 0; }
+int movieTake(void* m, OkMovieFrame* frame) { return movie(m)->take(frame) ? 1 : 0; }
+void moviePlanes(void* m, const OkMoviePlane* planes) { movie(m)->copyPlanes(planes); }
+void movieRgb(void* m, const OkMoviePlane* out) { movie(m)->copyRgb(*out); }
+void movieRelease(void* m) { movie(m)->release(); }
+
 const OkMediaApi kApi = {
     kOkMediaApiVersion,
     fileSize, loadCreate, loadDestroy, loadStart, loadStop, loadState,
@@ -177,6 +202,9 @@ const OkMediaApi kApi = {
     playerCreate, playerDestroy, playerData, playerWave, playerStart, playerStop, playerPause, playerStatus,
     playerUpdate, playerReset, playerVolume, playerPitch, playerPan, playerLevel, playerEffect,
     playedFrames, playbackInfo,
+    movieKey, movieFrame, movieCreate, movieDestroy, movieFile, movieLoop, movieVolume, moviePrepare, movieStart,
+    moviePause, moviePaused, movieStop, movieStopAndWait, movieStatus, movieInfo, movieNext, movieTake, moviePlanes,
+    movieRgb, movieRelease,
 };
 
 }  // namespace

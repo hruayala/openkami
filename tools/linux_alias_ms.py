@@ -114,8 +114,9 @@ def generate(nm: Path, objs: list[Path], manifest_path: Path, out_ld: Path, extr
     def resolve_va(va: int, library: bool = False) -> tuple[str | None, str]:
         va = ilt.get(va, va)
         # OpenKami's stand-ins for library functions (src/main/openkami/MediaCalls.cpp), as in tools/s3fromdata.py.
-        if not library and f"okmedia_{va:09x}" in defs:
-            return f"okmedia_{va:09x}", "standin"
+        behind = s3fromdata.LIBRARY_JUMPS.get(va, va)
+        if not library and f"okmedia_{behind:09x}" in defs:
+            return f"okmedia_{behind:09x}", "standin"
         va = EQUIVALENT_VAS.get(va, va)
         if va in va_to_sym:
             return va_to_sym[va], "func"

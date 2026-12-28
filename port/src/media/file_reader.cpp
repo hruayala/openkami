@@ -11,70 +11,86 @@
 #endif
 
 namespace ok {
-namespace {
-
 // The game's paths go to the same file functions as the rest of the game. In the Linux image those are OpenKami's own,
 // which find a file whatever the case of its name (src/linux/kernel/linux_kernel_win32.cpp).
-class File {
-public:
 #if OK_WIN32_FILES
-    explicit File(const char* path)
-        : m_file(CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr))
-    {
-    }
-    ~File()
-    {
-        if (valid())
-            CloseHandle(m_file);
-    }
-    bool valid() const { return m_file != INVALID_HANDLE_VALUE; }
-    int64_t size() const
-    {
-        LARGE_INTEGER n;
-        return GetFileSizeEx(m_file, &n) ? n.QuadPart : -1;
-    }
-    bool seek(int64_t offset)
-    {
-        LARGE_INTEGER to;
-        to.QuadPart = offset;
-        return SetFilePointerEx(m_file, to, nullptr, FILE_BEGIN) != 0;
-    }
-    int64_t read(uint8_t* out, uint32_t size)
-    {
-        DWORD n = 0;
-        return ReadFile(m_file, out, size, &n, nullptr) ? int64_t(n) : -1;
-    }
-
-private:
-    HANDLE m_file;
+OpenFile::OpenFile(const char* path)
+    : m_file(CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, nullptr, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, nullptr))
+{
+}
+OpenFile::~OpenFile()
+{
+    if (valid())
+        CloseHandle(m_file);
+}
+bool OpenFile::valid() const
+{
+    return m_file != INVALID_HANDLE_VALUE;
+}
+int64_t OpenFile::size() const
+{
+    LARGE_INTEGER n;
+    return GetFileSizeEx(m_file, &n) ? n.QuadPart : -1;
+}
+bool OpenFile::seek(int64_t offset)
+{
+    LARGE_INTEGER to;
+    to.QuadPart = offset;
+    return SetFilePointerEx(m_file, to, nullptr, FILE_BEGIN) != 0;
+}
+int64_t OpenFile::readOn(uint8_t* out, uint32_t size)
+{
+    DWORD n = 0;
+    return ReadFile(m_file, out, size, &n, nullptr) ? int64_t(n) : -1;
+}
 #else
-    explicit File(const char* path) : m_file(fopen(path, "rb")) {}
-    ~File()
-    {
-        if (m_file)
-            fclose(m_file);
-    }
-    bool valid() const { return m_file != nullptr; }
-    int64_t size() const { return fseek(m_file, 0, SEEK_END) == 0 ? int64_t(ftell(m_file)) : -1; }
-    bool seek(int64_t offset) { return fseek(m_file, long(offset), SEEK_SET) == 0; }
-    int64_t read(uint8_t* out, uint32_t size)
-    {
-        const size_t n = fread(out, 1, size, m_file);
-        return n || !ferror(m_file) ? int64_t(n) : -1;
-    }
-
-private:
-    FILE* m_file;
+OpenFile::OpenFile(const char* path) : m_file(fopen(path, "rb")) {}
+OpenFile::~OpenFile()
+{
+    if (m_file)
+        fclose(static_cast<FILE*>(m_file));
+}
+bool OpenFile::valid() const
+{
+    return m_file != nullptr;
+}
+int64_t OpenFile::size() const
+{
+    FILE* f = static_cast<FILE*>(m_file);
+    const long at = ftell(f);
+    const int64_t n = fseek(f, 0, SEEK_END) == 0 ? int64_t(ftell(f)) : -1;
+    fseek(f, at, SEEK_SET);
+    return n;
+}
+bool OpenFile::seek(int64_t offset)
+{
+    return fseek(static_cast<FILE*>(m_file), long(offset), SEEK_SET) == 0;
+}
+int64_t OpenFile::readOn(uint8_t* out, uint32_t size)
+{
+    const size_t n = fread(out, 1, size, static_cast<FILE*>(m_file));
+    return n || !ferror(static_cast<FILE*>(m_file)) ? int64_t(n) : -1;
+}
 #endif
-    File(const File&);
-    File& operator=(const File&);
-};
 
-}  // namespace
+size_t OpenFile::read(int64_t offset, uint8_t* out, size_t size)
+{
+    if (offset != m_at && !seek(offset))
+        return 0;
+    size_t done = 0;
+    while (done < size) {
+        const int64_t n = readOn(out + done, uint32_t(size - done < 0x1000000 ? size - done : 0x1000000));
+        if (n <= 0)
+            break;
+        done += size_t(n);
+    }
+    m_at = offset + int64_t(done);
+    return done;
+}
 
 int64_t fileSize(const char* path)
 {
-    File f(path);
+    OpenFile f(path);
     return f.valid() ? f.size() : -1;
 }
 
@@ -175,11 +191,11 @@ void FileReader::perform(FileRead& read)
 {
     enum { kPiece = 1 << 20 };
     read.state = FileRead::kReading;
-    File f(read.path);
+    OpenFile f(read.path);
     bool ok = f.valid() && f.seek(read.offset);
     while (ok && read.done < read.size && !read.cancel) {
         const int64_t left = read.size - read.done;
-        const int64_t n = f.read(read.buffer + read.done, uint32_t(left < kPiece ? left : kPiece));
+        const int64_t n = f.readOn(read.buffer + read.done, uint32_t(left < kPiece ? left : kPiece));
         if (n < 0)
             ok = false;
         if (n <= 0)

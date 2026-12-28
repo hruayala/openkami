@@ -279,6 +279,8 @@ void testEffect()
 
 }  // namespace
 
+std::vector<uint8_t> makeTestSound(uint32_t frames) { return click(2, 48000, frames, true); }
+
 int runMixerTests()
 {
     testPosition();

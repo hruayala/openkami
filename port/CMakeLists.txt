@@ -29,6 +29,8 @@ add_library(okcore STATIC
     src/formats/formats.cpp
     src/media/adx.cpp
     src/media/mixer.cpp
+    src/media/mpeg1.cpp
+    src/media/usm.cpp
 )
 target_include_directories(okcore PUBLIC src)
 if(MSVC)
@@ -43,6 +45,10 @@ target_link_libraries(okdump PRIVATE okcore)
 # ---- adxcheck: decodes the sounds of a copy of the game (tools/assets/adxcheck.py) ----------------
 add_executable(adxcheck src/adxcheck/main.cpp)
 target_link_libraries(adxcheck PRIVATE okcore)
+
+# ---- usmcheck: decodes the movies of a copy of the game (tools/assets/usmcheck.py) ----------------
+add_executable(usmcheck src/usmcheck/main.cpp)
+target_link_libraries(usmcheck PRIVATE okcore)
 
 # ---- okview: asset viewer / renderer test bed ----------------------------------------------------
 ok_add_shaders(okview_shaders
@@ -178,7 +184,7 @@ if(WIN32)
 endif()
 
 # ---- our own sound, movies and file reading ---------------------------------------------------------
-add_library(okmedia STATIC src/media/file_reader.cpp src/media/sound.cpp src/media/media_api.cpp)
+add_library(okmedia STATIC src/media/file_reader.cpp src/media/movie.cpp src/media/sound.cpp src/media/media_api.cpp)
 target_include_directories(okmedia PUBLIC "${CMAKE_SOURCE_DIR}/../include")
 target_link_libraries(okmedia PUBLIC okcore SDL3::SDL3)
 if(MSVC)
@@ -293,10 +299,10 @@ endif()
 
 
 # ---- tests --------------------------------------------------------------------------------------
-add_executable(okcore_tests tests/test_core.cpp tests/test_adx.cpp tests/test_mixer.cpp)
+add_executable(okcore_tests tests/test_core.cpp tests/test_adx.cpp tests/test_mixer.cpp tests/test_movie.cpp)
 target_link_libraries(okcore_tests PRIVATE okcore)
 
-add_executable(okmedia_tests tests/test_media.cpp)
+add_executable(okmedia_tests tests/test_media.cpp tests/test_mixer.cpp tests/test_movie.cpp)
 target_link_libraries(okmedia_tests PRIVATE okmedia)
 if(WIN32)
     add_custom_command(TARGET okmedia_tests POST_BUILD

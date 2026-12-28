@@ -116,13 +116,18 @@ size_t AdxDecoder::readMemory(void* user, uint64_t offset, uint8_t* out, size_t 
     return n;
 }
 
-AdxResult AdxDecoder::openMemory(const uint8_t* data, size_t size, const AdxKey& key)
+AdxResult AdxDecoder::openMemory(const uint8_t* data, size_t size, const AdxKey& key, uint32_t loopFrames)
 {
     m_ended = true;
     AdxInfo info;
     const AdxResult r = parseAdxHeader(data, size, info);
     if (r != AdxResult::Ok)
         return r;
+    if (loopFrames) {
+        info.loops = true;
+        info.loopStart = 0;
+        info.loopEnd = loopFrames < info.frames ? loopFrames : info.frames;
+    }
     m_memory = data;
     m_memorySize = size;
     return open(info, nullptr, nullptr, key);

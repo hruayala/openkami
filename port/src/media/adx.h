@@ -45,7 +45,8 @@ public:
     // Offsets passed to `read` count from the start of the ADX file. A scrambled file needs a valid key.
     AdxResult open(const AdxInfo& info, AdxReadFn read, void* user, const AdxKey& key);
     // The same for a whole file in memory, which must stay there while the decoder is used.
-    AdxResult openMemory(const uint8_t* data, size_t size, const AdxKey& key);
+    // loopFrames: not 0, repeats that many frames from the start, whatever the file says.
+    AdxResult openMemory(const uint8_t* data, size_t size, const AdxKey& key, uint32_t loopFrames = 0);
 
     // Writes up to `frames` interleaved frames and returns their number; less than asked for means the end.
     // With `loop`, a file with loop points goes on forever and a file without them ends normally.

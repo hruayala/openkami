@@ -154,7 +154,7 @@ def gather(sdl: Path) -> list[tuple[Path, str, list[str]]]:
                 "port/src/kernelport/sdl_input.cpp", "port/src/launcher/launcher_sdl.cpp",
                 "port/src/launcher/openkami_linux.cpp", "port/src/launcher/linux_import.cpp",
                 "port/src/media/adx.cpp", "port/src/media/media_api.cpp", "port/src/media/mixer.cpp",
-                "port/src/media/sound.cpp"):
+                "port/src/media/movie.cpp", "port/src/media/mpeg1.cpp", "port/src/media/sound.cpp", "port/src/media/usm.cpp"):
         p = ROOT / rel
         items.append((p, "port/" + Path(rel).with_suffix(".o").name, pf))
     # Uses the kernel's Windows file functions.

@@ -20,6 +20,91 @@ static int g_failures = 0;
 
 extern "C" const OkMediaApi* OkMediaGetApi();
 
+std::vector<uint8_t> makeTestMovie(uint64_t key, int pictures, const std::vector<uint8_t>& sound);  // test_movie.cpp
+int testMovieLevel(int number, int block);
+std::vector<uint8_t> makeTestSound(uint32_t frames);  // test_mixer.cpp
+
+// Plays made-up movies of 15 pictures as the game does, without a sound device.
+static void testMovies(const OkMediaApi* api)
+{
+    const char* const kFile = "movie_test.bin";
+    const uint64_t key = 0x0123456789ABCDEFull;
+    api->movieKey(key);
+    for (int sound = 0; sound < 2; sound++)
+        for (int hz = 30; hz <= 60; hz += 30)
+            for (int loop = 0; loop < 2; loop++) {
+                const std::vector<uint8_t> file = makeTestMovie(key, 15, sound ? makeTestSound(24000) : std::vector<uint8_t>());
+                FILE* f = std::fopen(kFile, "wb");
+                CHECK(f && std::fwrite(file.data(), 1, file.size(), f) == file.size());
+                if (f)
+                    std::fclose(f);
+                void* m = api->movieCreate();
+                CHECK(m && api->movieStatus(m) == 0);
+                api->movieFile(m, kFile);
+                api->movieLoop(m, loop);
+                api->movieVolume(m, 0.5f);
+                api->moviePrepare(m);
+                CHECK(api->movieStatus(m) == 1);
+                OkMovieInfo info;
+                OkMovieFrame frame;
+                for (int i = 0; i < 3000 && !api->movieInfo(m, &info); i++)
+                    SDL_Delay(1);
+                CHECK(info.width == 80 && info.height == 48 && info.pictures == 15 && info.rateNumerator == 30000);
+                CHECK(!api->movieNext(m, &frame));
+                api->movieStart(m);
+                const uint64_t begin = SDL_GetTicksNS();
+                int taken = 0, last = -1;
+                bool inOrder = true, right = true, held = true;
+                for (int tick = 0; tick < 2 * hz; tick++) {
+                    if (tick == hz / 5)
+                        api->moviePause(m, 1);
+                    if (tick == hz / 5 + hz / 10)
+                        api->moviePause(m, 0);
+                    api->movieFrame();
+                    if (api->movieNext(m, &frame) && api->movieTake(m, &frame)) {
+                        unsigned char planes[3][80 * 48], rgb[80 * 48 * 4];
+                        const OkMoviePlane to[3] = {{planes[0], 80 * 48, 80}, {planes[1], 40 * 24, 40}, {planes[2], 40 * 24, 40}}, all = {rgb, sizeof(rgb), 320};
+                        api->moviePlanes(m, to);
+                        api->movieRgb(m, &all);
+                        const int n = int(frame.numberInFile);
+                        right &= planes[0][0] == testMovieLevel(n, 0) && planes[0][8] == testMovieLevel(n, 1) && planes[1][0] == testMovieLevel(n, 4) &&
+                                 planes[2][0] == testMovieLevel(n, 5) && rgb[3] == 255;
+                        inOrder &= int(frame.number) > last && frame.number == frame.pass * 15 + frame.numberInFile;
+                        held &= tick <= hz / 5 + 1 || tick >= hz / 5 + hz / 10;
+                        last = int(frame.number);
+                        taken++;
+                        api->movieRelease(m);
+                    }
+                    const uint64_t next = begin + uint64_t(tick + 1) * 1000000000u / uint64_t(hz), now = SDL_GetTicksNS();
+                    if (next > now)
+                        SDL_DelayNS(next - now);
+                }
+                // Generous, for a busy computer: two seconds less the pause are 57 pictures.
+                CHECK(inOrder && right && held && taken > 5);
+                CHECK(loop ? last > 40 && last < 62 && api->movieStatus(m) == 5 : last == 14 && api->movieStatus(m) == 6);
+                api->movieStop(m);
+                api->movieFrame();
+                CHECK(api->movieStatus(m) == 0 && !api->movieNext(m, &frame));
+                // Again, and away in the middle.
+                api->moviePrepare(m);
+                api->movieStart(m);
+                for (int i = 0; i < 40; i++, SDL_Delay(2))
+                    api->movieFrame();
+                if (loop)
+                    api->movieStopAndWait(m);
+                CHECK(!loop || api->movieStatus(m) == 0);
+                api->movieDestroy(m);
+            }
+    void* m = api->movieCreate();
+    api->movieFile(m, "no such file");
+    api->moviePrepare(m);
+    for (int i = 0; i < 3000 && api->movieStatus(m) == 1; i++, SDL_Delay(1))
+        api->movieFrame();
+    CHECK(api->movieStatus(m) == 7);
+    api->movieDestroy(m);
+    std::remove(kFile);
+}
+
 static bool waitFor(const OkMediaApi* api, void* load, int state)
 {
     for (int i = 0; i < 5000 && api->loadState(load) == 1; i++)
@@ -105,6 +190,7 @@ int main(int, char**)
     CHECK(api->playerStatus(player) == 0);
     api->playerDestroy(player);
     api->archiveClose(archive);
+    testMovies(api);
     std::remove(kFile);
     std::printf("%s (%d failures)\n", g_failures ? "FAILED" : "media tests passed", g_failures);
     return g_failures ? 1 : 0;

@@ -30,6 +30,15 @@ ANNOT_RE = re.compile(r"//\s*(FUNCTION|GLOBAL|VTABLE|LIBRARY):\s*(\w+)\s+0x([0-9
 PLACEHOLDER_RE = re.compile(r"(?:^|\?)(?:FUN|g_unk|DAT)_([0-9A-Fa-f]{9})(?=@|$)")
 STANDIN_RE = re.compile(r"^okmedia_([0-9a-f]{9})$")
 LIBRARY_RE = re.compile(r"^oklib_([0-9a-f]{9})$")
+# Functions of the original that are only a jump to a library function with a stand-in: the game calls these.
+LIBRARY_JUMPS = {
+    0x18014d4a0: 0x180001538, 0x18014d4b0: 0x1800a2230, 0x18014d4c0: 0x1800a4570, 0x18014d4d0: 0x1800a4690,
+    0x18014d500: 0x1800a4e10, 0x18014d510: 0x1800a5100, 0x18014d540: 0x1800a5d20, 0x18014d550: 0x1800a6d00,
+    0x18014d560: 0x1800a6fc0, 0x18014d570: 0x1800a70b0, 0x18014d590: 0x1800a72d0, 0x18014d5a0: 0x1800a7330,
+    0x18014d5b0: 0x1800a7440, 0x18014d5d0: 0x1800a8060, 0x18014d5e0: 0x1800a8280, 0x18014d5f0: 0x1800a8680,
+    0x18014d600: 0x1800a8f30, 0x18014d610: 0x1800a8f90, 0x18014d620: 0x1800a9040, 0x18014d630: 0x1800a90c0,
+    0x18014d640: 0x1800a17a0, 0x18014d670: 0x1800a2360, 0x18014d6e0: 0x1800a2190, 0x180452e00: 0x18000dc58,
+}
 GLOBAL_NAME_RE = re.compile(r"([A-Za-z_][\w:]*)\s*(?:\[[^\]]*\]\s*)*(?:=[^;]*)?;")
 SKIP_SECTIONS = (".debug$S", ".debug$T", ".drectve", ".chks64")
 
@@ -453,6 +462,7 @@ def link_from_data(a):
             unresolved[name] += 1
             return ("abs", 0)
         va = follow(exp)
+        va = LIBRARY_JUMPS[va] if LIBRARY_JUMPS.get(va) in standins else va
         if va in standins:
             standin_uses[va] += 1
             o2, s2 = defs_obj[standins[va]]

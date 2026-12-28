@@ -426,10 +426,10 @@ bool Mixer::prepare(Voice& v)
         return false;
     }
     // A header is far smaller than this. Waiting for a little more keeps a slow disk from interrupting the sound.
-    const int64_t enough = v.source.size < 65536 ? int64_t(v.source.size) : 65536;
+    const int64_t enough = v.source.size < v.source.startWith ? int64_t(v.source.size) : int64_t(v.source.startWith);
     if (have < enough)
         return false;
-    if (v.decoder.openMemory(v.source.data, size_t(v.source.size), m_key) != AdxResult::Ok) {
+    if (v.decoder.openMemory(v.source.data, size_t(v.source.size), m_key, v.source.loopFrames) != AdxResult::Ok) {
         v.status = kSoundError;
         return false;
     }
