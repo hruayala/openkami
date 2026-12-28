@@ -151,7 +151,8 @@ extern "C" void FUN_18065cc0c(void* context)
 extern "C" void FUN_18065cc7c(void* context)
 {
     ext::DAT_180670070(context);
-    const u64 pc = *(u64*)((u8*)context + kContextRip);
-    for (int i = 0; i < 2 && Unwind(context, pc); i++)
+    // The original looks up the first address twice, so its second step goes wrong. Ours takes the address that the first
+    // step found.
+    for (int i = 0; i < 2 && Unwind(context, *(u64*)((u8*)context + kContextRip)); i++)
         ;
 }
