@@ -71,10 +71,32 @@ class Reader:
             if sec.assoc and sec.comdat_sel == 5 and sec.name.startswith((".xdata", ".pdata")):
                 self.assoc[sec.assoc].append(sec.index)
         self.relocs = {s.index: sorted(s.relocs, key=lambda r: r.offset) for s in self.o.sections[1:]}
+        self.marks = self.unnamed_places()
+
+    def unnamed_places(self):
+        """{data section: places something points to without a symbol}. The tables of `switch` have no names: those of
+        all functions of a file lie side by side, and only the pointers tell where one begins. Every byte behind the
+        first pointer still belongs to a piece that is compared."""
+        marks = collections.defaultdict(set)
+        for sec in self.o.sections[1:]:
+            if sec.name.startswith(SKIP):
+                continue
+            for r in sec.relocs:
+                s = self.o.symbols[r.sym]
+                if s.section <= 0 or s.storage != STATIC or r.type == coff.REL_SECTION:
+                    continue
+                to = self.o.sections[s.section]
+                if s.name != to.name or to.is_code or to.name.startswith((".bss", ".xdata", ".pdata")):
+                    continue
+                size = coff.reloc_size(r.type)
+                place = s.value + int.from_bytes(sec.data[r.offset:r.offset + size], "little", signed=True)
+                if 0 <= place < len(to.data):
+                    marks[s.section].add(place)
+        return {k: sorted(v | set(self.starts.get(k, ()))) for k, v in marks.items()}
 
     def extent(self, sec, off):
-        """The piece of a section around `off`: from the last symbol at or before it to the next one."""
-        st = self.starts.get(sec, [])
+        """The piece of a section around `off`: from the last known beginning at or before it to the next one."""
+        st = self.marks.get(sec) or self.starts.get(sec, [])
         i = bisect.bisect_right(st, off)
         lo = st[i - 1] if i else 0
         hi = st[i] if i < len(st) else len(self.o.sections[sec].data)
@@ -91,7 +113,10 @@ class Reader:
         # File-local: described by its contents. A section symbol carries the place in the addend.
         name = self.o.sections[s.section].name
         place = s.value + add if r.type != coff.REL_SECTION else s.value
-        lo, hi = self.extent(s.section, min(max(place, 0), max(len(self.o.sections[s.section].data) - 1, 0)))
+        # `sym - 1` is a normal way to write an address inside `sym` (the operand ends behind it): the symbol says whose
+        # piece it is, only a section's own name leaves that to the addend.
+        spot = place if s.name == name else s.value
+        lo, hi = self.extent(s.section, min(max(spot, 0), max(len(self.o.sections[s.section].data) - 1, 0)))
         key = (s.section, lo)
         if key in stack:                              # itself, or a loop: the distance is what counts
             return f"up{len(stack) - stack.index(key)}+{place - lo}"
@@ -115,6 +140,8 @@ class Reader:
                 out.pop()
         else:
             out = plain_data(out)
+            if lo in self.marks.get(sec, ()) and lo not in self.starts.get(sec, ()):
+                out = out.rstrip(b"\0")               # the gap before the next table; the code holds the table's length
         h.update(f"{len(out)}|".encode() + bytes(out))
         return h.hexdigest()[:24]
 
@@ -208,6 +235,8 @@ namespace { int hidden; }
 extern "C" int h(int x) { hidden += x; return other(hidden); }
 namespace { struct V { virtual int v() { return other(3); } }; }
 extern "C" void *made(void *p) { return new (p) V; }
+extern "C" int k1(int i) { switch (i) { case 0: return 5; case 1: return 77; case 2: return 13; case 3: return 900; case 4: return 2; } return 1; }
+extern "C" int k2(int i) { switch (i) { case 0: return 8; case 1: return 41; case 2: return 6; case 3: return 311; case 4: return 99; } return 4; }
 extern "C" { extern const int shared[3]; const int shared[3] = {1, 2, 3}; }
 """
     cases = [   # (what, old text, new text, must be the same)
@@ -215,12 +244,20 @@ extern "C" { extern const int shared[3]; const int shared[3] = {1, 2, 3}; }
         ("a comment", "struct S", "// words\n// more words\nstruct S", True),
         ("the same file in another folder", "struct S", "struct S", True),
         ("another file-private variable", "namespace { int hidden; }", "namespace { long long hidden; }", False),
+        ("a file-private byte in front of another", "static int count;", "static int count; static char x1, x2; "
+         "extern \"C\" void n1(int v) { x1 = v == 1; } extern \"C\" int n2() { x2 = 0; return x1; }", None),
         ("another constant", "* 7", "* 9", False),
         ("another field", "s->a", "(int)s->b", False),
         ("another callee", "other2(2)", "other(2)", False),
         ("another table value", "{3, 1, 4, 1}", "{3, 1, 5, 1}", False),
         ("another string", '"bb"', '"bc"', False),
         ("a shared table value", "{1, 2, 3}", "{1, 2, 4}", False),
+        ("a table of the function in front", "return 77;", "return 78;", False),
+        ("a table of the function behind", "return 311;", "return 312;", False),
+        ("the last value of a table", "return 99;", "return 0;", False),
+        ("a new function with a table between two others", 'extern "C" int k2', """static int k3(int i) { switch (i) {
+ case 0: return 7; case 1: return 70; case 2: return 71; case 3: return 9; } return 3; }
+extern "C" int f(S *, int); int use(int i) { return k3(i) + f(0, i); }\nextern "C" int k2""", None),
         ("a function less", 'extern "C" const char *g', "static const char *g", False),
     ]
     bad = 0
@@ -242,9 +279,13 @@ extern "C" { extern const int shared[3]; const int shared[3] = {1, 2, 3}; }
             else:
                 assert a in base, what
                 text = base.replace(a, b)
-            ok = (compare(old, build(text, f"c{i}"), {}) == ([], [], [])) == same
+            changed, added, gone = compare(old, build(text, f"c{i}"), {})
+            if same is None:                          # only new functions are new
+                ok = not changed and not gone and bool(added)
+            else:
+                ok = (not changed and not added and not gone) == same
             bad += not ok
-            print(f"  {'ok ' if ok else 'BAD'} {what}: {'same' if same else 'difference'} expected")
+            print(f"  {'ok ' if ok else 'BAD'} {what}: {'difference' if same is False else 'same'} expected")
     print("SELF-TEST " + ("FAILED" if bad else "PASSED"))
     return 1 if bad else 0
 
