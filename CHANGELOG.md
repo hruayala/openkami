@@ -11,6 +11,8 @@ Changes that players, builders or contributors notice. The format follows
 - `trophies.txt` is now replaced in one step, as saved games are. A crash or power cut at that moment cannot lose the list.
 - The trophy for all other trophies now comes right after the 50th, as in the original, not at the next start of the game.
 - Saved games: a path that is too long is refused. Before, it was cut off and could name another file.
+- One kind of animal checked the wrong value to see whether its animation had ended. It now waits for the end, as in the
+  original.
 
 ## 1.2.0 - 2026-12-28
 

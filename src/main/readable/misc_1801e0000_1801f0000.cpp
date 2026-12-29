@@ -797,9 +797,9 @@ extern "C" float FUN_1801ef560(s64 param_1)
     *(u16 *)(param_1 + 0x1184) = ((u16)uVar3 & 0x1f) + 10;
   }
   else if (*(char *)(param_1 + 0xe36) != '\x01') goto LAB_1801ef683;
-  xo_AL = (char)(((u64(*)(s64, float, int))ext::FUN_1802030b0)((s64)(param_1), (float)(50.0f), 0x5a));
+  ((u64(*)(s64, float, int))ext::FUN_1802030b0)((s64)(param_1), (float)(50.0f), 0x5a);
   puVar2 = (u32 *)(*(u32 **)(param_1 + 0xe80));
-  ((u64(*)(s64, s64, s64, u64, float, float, u16))ext::FUN_1804b9b70)((s64)(param_1), (s64)((s64)puVar2 + *(s64 *)((u64)puVar2[*puVar2] + 0x20 + (s64)puVar2)), 0, 10, (float)(1.0f), 0.0f, 0);
+  xo_AL = (char)((u64(*)(s64, s64, s64, u64, float, float, u16))ext::FUN_1804b9b70)((s64)(param_1), (s64)((s64)puVar2 + *(s64 *)((u64)puVar2[*puVar2] + 0x20 + (s64)puVar2)), 0, 10, (float)(1.0f), 0.0f, 0);
   if (xo_AL != '\0') {
     if ((*(char *)(param_1 + 0x1230) == '\x01') || ((*(u64*)ext::DAT_1809c1cb8) == 0)) {
       uVar4 = (u32)(((u32(*)())ext::FUN_1801bd6d0)());
