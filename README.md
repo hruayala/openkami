@@ -117,7 +117,7 @@ The open items are tracked as issues in this repository.
 You can build everything from this source tree: the Windows package on a Windows PC, the Linux package on a Linux PC alone.
 The Windows play build is compiled with `clang-cl` (LLVM); the Windows kernel uses the Visual Studio 2022 Build Tools, and
 the check against the original uses Microsoft's older VS2015 compiler (MSVC 19.00), which the
-[build guide](docs/BUILD.md) explains how to set up. macOS is planned for 2.0.
+[build guide](docs/BUILD.md) explains how to set up. macOS is planned for 1.3.
 
 You also need your own Okami HD files: the build checks them and uses a small amount of data from them. The
 [build guide](docs/BUILD.md) lists the tools, the steps for both systems, what is read from your game and how to
@@ -155,8 +155,9 @@ of 1.0.0 and 1.0.1 contain a compiled translation of both libraries; see [THIRD-
 | 1.0.x | Fixes for what players report |
 | 1.1 | Released: cheats, FXAA, no translated CRI or Microsoft code in the downloads, Linux build from a clean clone on Linux alone, every change compiled on GitHub |
 | 1.2 | Released: own movie and sound players in place of the CRI library, many fixes for 60 Hz, a contributor guide |
-| 1.3 | Readable code: names and structure for lifted code, with behaviour locked by tests. Engine review: frame pipeline, instant menus |
-| 2.0 | macOS (Intel first, running on Apple Silicon through Rosetta) |
+| 1.3 | Planned: ARM processors, starting with a native version for Macs with Apple Silicon |
+| 1.4 | Planned: Android |
+| Later | Readable code: names and structure for lifted code, with behaviour locked by tests. Engine review: frame pipeline, instant menus |
 
 Not planned: frame rates above 60 Hz, frame interpolation, recorded replays.
 
