@@ -1,4 +1,5 @@
 #include "auto/lift.h"
+#include "game/F6Lift.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
 // function.
@@ -4958,7 +4959,7 @@ extern "C" __declspec(safebuffers) void FUN_180539c70_lbody(LiftRegs *io_, const
   M32((rbx + 0x1074)) = (u32)((u32)rdi);
   goto L_180539df4;
 L_180539cda:;
-  { u32 a_ = M32((rbx + 0x1078)), b_ = (u32)0x1u; u32 r_ = (u32)(a_ - b_); sf = (u8)(r_ >> 31); M32((rbx + 0x1078)) = (u32)(r_); }
+  { u32 a_ = M32((rbx + 0x1078)), b_ = F6LN30(); u32 r_ = (u32)(a_ - b_); sf = (u8)(r_ >> 31); M32((rbx + 0x1078)) = (u32)(r_); }   // F6 (props): 30 Hz countdown
   if (!sf) goto L_180539df4;
   rdi = (u32)((u32)0x4u);
   r8 = (u32)((u32)r8 ^ (u32)r8);

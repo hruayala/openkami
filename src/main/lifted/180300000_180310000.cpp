@@ -4100,11 +4100,11 @@ L_1803074cc:;
   xmm2 = xmm6;
   rdx = M64((rbp + 0xa8));
   rcx = rdi;
-  { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6K(xmm2); { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (npc): turn limit * s
   xmm2 = xmm6;
   rdx = M64((rdi + 0xa8));
   rcx = rbp;
-  { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6K(xmm2); { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (npc): turn limit * s
   rcx = rdi;
   { u64 v_ = LIFT_CALL(ext::FUN_18020c9d0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rdx = (u32)((u32)0x23u);
@@ -4163,7 +4163,7 @@ L_1803074cc:;
   rax = (u32)((s32)(s16)M16((rdi + 0xe3c)));
   rax = (u32)((u32)rax + 1);
   xmm0 = IP(_mm_cvtsi32_si128((int)(u32)rax));
-  xmm0 = _mm_cvtepi32_ps(PI(xmm0));
+  xmm0 = F6LTween(xmm0, (s16)M16((rdi + 0xe3c)));   // F6 (npc): moves in e3c + 1 30 Hz frames
   xmm6 = _mm_div_ss(xmm6, xmm0);
   xmm6 = _mm_add_ss(xmm6, xmm15);
   _mm_store_ss(MF((rbx)), xmm6);
@@ -4172,14 +4172,14 @@ L_1803074cc:;
   rax = (u32)((s32)(s16)M16((rdi + 0xe3c)));
   rax = (u32)((u32)rax + 1);
   xmm0 = IP(_mm_cvtsi32_si128((int)(u32)rax));
-  xmm0 = _mm_cvtepi32_ps(PI(xmm0));
+  xmm0 = F6LTween(xmm0, (s16)M16((rdi + 0xe3c)));   // F6 (npc): moves in e3c + 1 30 Hz frames
   xmm2 = _mm_div_ss(xmm2, xmm0);
   xmm2 = _mm_add_ss(xmm2, _mm_load_ss(MF((rcx + 0x8))));
   _mm_store_ss(MF((rcx + 0x8)), xmm2);
   rax = (u32)(M16((rdi + 0xe3c)));
   { u16 a_ = (u16)rax, b_ = (u16)rax; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_180307666;
-  rax = (rax & ~0xffffull) | (u16)((u16)rax - 1);
+  rax = (rax & ~0xffffull) | (u16)((u16)rax - F6LN30End());   // F6 (npc): 30 Hz countdown at the end of the frame
   M16((rdi + 0xe3c)) = (u16)((u16)rax);
 L_180307666:;
   M16((rsp + 0x28)) = (u16)((u16)rsi);
@@ -4190,7 +4190,7 @@ L_180307666:;
   rdx = (u32)((u32)0x30u);
   rcx = rdi;
   { u64 v_ = LIFT_CALL(ext::FUN_18030f230, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  { u16 a_ = M16((rdi + 0xe3e)), b_ = (u16)0x1u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; M16((rdi + 0xe3e)) = (u16)(r_); }
+  { u16 a_ = M16((rdi + 0xe3e)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = b_ != 0 && r_ == 0; M16((rdi + 0xe3e)) = (u16)(r_); }   // F6 (npc): 30 Hz countdown
   if (zf) goto L_1803076a2;
   { u32 a_ = M32((rdi + 0xe30)), b_ = (u32)0x800000u; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_180307710;
@@ -4222,7 +4222,7 @@ L_180307710:;
   rax = (u32)(M16((rdi + 0xe40)));
   { u16 a_ = (u16)rax, b_ = (u16)rax; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_180307726;
-  rax = (rax & ~0xffffull) | (u16)((u16)rax - 1);
+  rax = (rax & ~0xffffull) | (u16)((u16)rax - F6LN30());   // F6 (npc): 30 Hz countdown
   M16((rdi + 0xe40)) = (u16)((u16)rax);
 L_180307726:;
   { u16 a_ = M16((rdi + 0xe40)), b_ = (u16)0x0u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
@@ -4646,17 +4646,17 @@ L_1803083fd:;
   xmm1 = _mm_load_ss(MF((u64)ext::DAT_18067f8c8));
 L_180308405:;
   rcx = rdi;
-  { u64 v_ = LIFT_CALL(ext::FUN_18020e130, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm1 = F6K(xmm1); { u64 v_ = LIFT_CALL(ext::FUN_18020e130, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (npc): speed * s
   rcx = rdi;
   { u64 v_ = LIFT_CALL(ext::FUN_180307840, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  M16((rdi + 0xe40)) = (u16)(M16((rdi + 0xe40)) + 1);
+  M16((rdi + 0xe40)) = (u16)(M16((rdi + 0xe40)) + F6LN30());   // F6 (npc): 30 Hz counter
   goto L_18030878e;
 L_180308421:;
   rcx = (rdi + 0x1278);
   r8 = (u32)((u32)r8 ^ (u32)r8);
   rdx = (u32)((r8 + 0x2));
   { u64 v_ = LIFT_CALL(ext::FUN_180317b20, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  { u16 a_ = M16((rdi + 0xe40)), b_ = (u16)rsi; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
+  { u16 a_ = M16((rdi + 0xe40)), b_ = (u16)rsi; u16 r_ = (u16)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (npc): the sound and effect at the start come once
   if (!zf) goto L_1803084a5;
   M32((rsp + 0x98)) = (u32)((u32)rsi);
   rax = (u32)(M32((rdi + 0x11e8)));
@@ -4684,7 +4684,7 @@ L_18030847a:;
 L_1803084a5:;
   rcx = rdi;
   { u64 v_ = LIFT_CALL(ext::FUN_180307840, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  M16((rdi + 0xe40)) = (u16)(M16((rdi + 0xe40)) + 1);
+  M16((rdi + 0xe40)) = (u16)(M16((rdi + 0xe40)) + F6LN30());   // F6 (npc): 30 Hz counter
   goto L_18030878e;
 L_1803084b9:;
   rcx = (rdi + 0x1278);
@@ -4713,7 +4713,7 @@ L_1803084b9:;
   M16((rdi + 0xe40)) = (u16)((u16)rax);
 L_180308525:;
   rax = (u32)(M16((rdi + 0xe3c)));
-  rax = (rax & ~0xffffull) | (u16)((u16)rax + 1);
+  rax = (rax & ~0xffffull) | (u16)((u16)rax + F6LN30());   // F6 (npc): 30 Hz counter
   M16((rdi + 0xe3c)) = (u16)((u16)rax);
   { u16 a_ = (u16)rax, b_ = (u16)0xau; u16 r_ = (u16)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 15); zf = r_ == 0; sf = (u8)(r_ >> 15); }
   if ((zf | (sf != of))) goto L_180308544;
@@ -4721,7 +4721,7 @@ L_180308525:;
 L_180308544:;
   xmm1 = xmm6;
   rcx = rdi;
-  { u64 v_ = LIFT_CALL(ext::FUN_18020e130, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm1 = F6K(xmm1); { u64 v_ = LIFT_CALL(ext::FUN_18020e130, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (npc): speed * s
   { u16 a_ = M16((rdi + 0xe3c)), b_ = (u16)0x1eu; u16 r_ = (u16)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 15); zf = r_ == 0; sf = (u8)(r_ >> 15); }
   if ((zf | (sf != of))) goto L_180308566;
   rdx = (u32)((u32)0x28u);
@@ -4734,7 +4734,7 @@ L_180308566:;
   xmm0 = _mm_load_ss(MF((u64)ext::DAT_180671e78));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm1)); cf = (u8)(c_ & 1); }
   if (cf) goto L_18030878e;
-  { u16 a_ = M16((rdi + 0xe3e)), b_ = (u16)rsi; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
+  { u16 a_ = M16((rdi + 0xe3e)), b_ = (u16)rsi; u16 r_ = (u16)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (npc): the effect at the start comes once
   if (!zf) goto L_1803085b0;
   M64((rsp + 0x28)) = (u64)((u64)0xffffffffffffffffull);
   M32((rsp + 0x20)) = (u32)((u32)0xffffffffu);
@@ -4744,8 +4744,8 @@ L_180308566:;
   rcx = (u32)((u32)rcx ^ (u32)rcx);
   { u64 v_ = LIFT_CALL(ext::FUN_1801989f0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1803085b0:;
-  M16((rdi + 0xe3e)) = (u16)(M16((rdi + 0xe3e)) + 1);
-  { u16 a_ = M16((rdi + 0xe3e)), b_ = (u16)0x5u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
+  M16((rdi + 0xe3e)) = (u16)(M16((rdi + 0xe3e)) + F6LN30());   // F6 (npc): 30 Hz counter
+  { u16 a_ = M16((rdi + 0xe3e)), b_ = (u16)0x5u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (npc): once per 30 Hz frame
   if (!zf) goto L_18030878e;
   M16((rdi + 0xe3c)) = (u16)((u16)rsi);
   goto L_18030878e;
@@ -4818,7 +4818,7 @@ L_1803086ef:;
   xmm1 = _mm_load_ss(MF((u64)ext::DAT_18067f8c8));
 L_1803086f7:;
   rcx = rdi;
-  { u64 v_ = LIFT_CALL(ext::FUN_18020e130, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm1 = F6K(xmm1); { u64 v_ = LIFT_CALL(ext::FUN_18020e130, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (npc): speed * s
   rbx = M64((rdi + 0xf40));
   rcx = (u32)(M32((rdi + 0x11e8)));
   rax = (u32)((u32)rcx);
@@ -4835,7 +4835,7 @@ L_180308724:;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   M64((rdi + 0xf40)) = (u64)(rbx);
   rcx = (u32)(M16((rdi + 0xe3c)));
-  rcx = (rcx & ~0xffffull) | (u16)((u16)rcx + 1);
+  rcx = (rcx & ~0xffffull) | (u16)((u16)rcx + F6LN30());   // F6 (npc): 30 Hz counter
   M16((rdi + 0xe3c)) = (u16)((u16)rcx);
   { u16 a_ = (u16)rcx, b_ = (u16)0x4u; u16 r_ = (u16)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 15); zf = r_ == 0; sf = (u8)(r_ >> 15); }
   if ((zf | (sf != of))) goto L_18030877b;
@@ -6192,7 +6192,7 @@ L_18030bc73:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c04));
   rcx = rdi;
   rdx = M64((rsi + 0xa8));
-  { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6K(xmm2); { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (npc): turn limit * s
   xmm3 = _mm_load_ss(MF((u64)ext::DAT_180671c08));
   rbx = (u32)((u32)rbx ^ (u32)rbx);
   xmm0 = _mm_xor_ps(xmm0, xmm0);
@@ -6202,7 +6202,7 @@ L_18030bc73:;
   rdx = (u32)((rbx + 0x11));
   r8 = (u32)((rbx + 0x5));
   { u64 v_ = LIFT_CALL(ext::FUN_18030f230, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  { u16 a_ = M16((rdi + 0xe3c)), b_ = (u16)0x1u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; M16((rdi + 0xe3c)) = (u16)(r_); }
+  { u16 a_ = M16((rdi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = b_ != 0 && r_ == 0; M16((rdi + 0xe3c)) = (u16)(r_); }   // F6 (npc): 30 Hz countdown
   if (zf) goto L_18030bd29;
   rax = (u32)(M32((u64)ext::DAT_180b6b2ac));
   { u32 a_ = (u32)rax; u8 c_ = 30; u32 r_ = (u32)(a_ >> c_); rax = (u32)(r_); }
@@ -6809,7 +6809,7 @@ L_18030d0fd:;
 L_18030d105:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c14));
   rcx = rbx;
-  { u64 v_ = LIFT_CALL(ext::FUN_18020e290, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6K(xmm2); { u64 v_ = LIFT_CALL(ext::FUN_18020e290, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (npc): turn limit * s
 L_18030d115:;
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_180307840, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -6823,7 +6823,7 @@ L_18030d115:;
   { u64 v_ = LIFT_CALL(M64((rax + 0x80)), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_18030d1fd;
 L_18030d143:;
-  { u16 a_ = M16((rbx + 0xe3e)), b_ = (u16)0x1u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; M16((rbx + 0xe3e)) = (u16)(r_); }
+  { u16 a_ = M16((rbx + 0xe3e)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = b_ != 0 && r_ == 0; M16((rbx + 0xe3e)) = (u16)(r_); }   // F6 (npc): 30 Hz countdown
   if (!zf) goto L_18030d1fd;
   M8((rbx + 0xe37)) = (u8)(M8((rbx + 0xe37)) + 1);
   goto L_18030d1fd;
@@ -6847,7 +6847,7 @@ L_18030d198:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c14));
   xmm1 = xmm6;
   rcx = rbx;
-  { u64 v_ = LIFT_CALL(ext::FUN_18020e290, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6K(xmm2); { u64 v_ = LIFT_CALL(ext::FUN_18020e290, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (npc): turn limit * s
 L_18030d1b0:;
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_180307840, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -6863,7 +6863,7 @@ L_18030d1cf:;
   rdx = (u32)((u32)0x28u);
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_1801cf7f0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  M16((rbx + 0xe40)) = (u16)(M16((rbx + 0xe40)) + 1);
+  M16((rbx + 0xe40)) = (u16)(M16((rbx + 0xe40)) + F6LN30());   // F6 (npc): 30 Hz counter
   { u16 a_ = M16((rbx + 0xe40)), b_ = (u16)0xau; u16 r_ = (u16)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 15); zf = r_ == 0; sf = (u8)(r_ >> 15); }
   if ((zf | (sf != of))) goto L_18030d1fd;
   rcx = rbx;
@@ -6877,7 +6877,7 @@ L_18030d202:;
   rdi = M64((rsp + 0x68));
   { u16 a_ = (u16)rax, b_ = (u16)rax; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_18030d227;
-  rax = (rax & ~0xffffull) | (u16)((u16)rax - 1);
+  rax = (rax & ~0xffffull) | (u16)((u16)rax - F6LN30());   // F6 (npc): 30 Hz countdown
   M16((rbx + 0xe3c)) = (u16)((u16)rax);
 L_18030d227:;
   rsp = rsp + (u64)0x50ull;

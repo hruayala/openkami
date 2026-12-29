@@ -827,9 +827,9 @@ extern "C" __declspec(safebuffers) void FUN_1802097c0_lbody(LiftRegs *io_, const
   { u32 a_ = (u32)rcx, b_ = (u32)0x1u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_180209b58;
   xmm0 = _mm_load_ss(MF((rbx + 0xe54)));
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180671e0c)));
+  xmm0 = _mm_sub_ss(xmm0, F6K(_mm_load_ss(MF((u64)ext::DAT_180671e0c))));   // F6 (props): gravity * s
   rax = M64((rbx + 0xa8));
-  _mm_store_ss(MF((rbx + 0xe54)), xmm0);
+  _mm_store_ss(MF((rbx + 0xe54)), xmm0); xmm0 = F6K(xmm0);   // F6 (props): speed * s
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x4))));
   _mm_store_ss(MF((rax + 0x4)), xmm0);
   rax = M64((rbx + 0xa8));
@@ -890,10 +890,10 @@ L_1802098d8:;
   M32((rbx + 0xb0)) = (u32)((u32)rdi);
 L_18020994d:;
   xmm0 = _mm_load_ss(MF((rbx + 0xe54)));
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180671c08)));
+  xmm0 = _mm_add_ss(xmm0, F6K(_mm_load_ss(MF((u64)ext::DAT_180671c08))));   // F6 (props): gravity * s
   rax = M64((rbx + 0xa8));
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_18067a168)));
-  _mm_store_ss(MF((rbx + 0xe54)), xmm0);
+  xmm0 = _mm_add_ss(xmm0, F6K(_mm_load_ss(MF((u64)ext::DAT_18067a168))));   // F6 (props): gravity * s
+  _mm_store_ss(MF((rbx + 0xe54)), xmm0); xmm0 = F6K(xmm0);   // F6 (props): speed * s
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x4))));
   _mm_store_ss(MF((rax + 0x4)), xmm0);
   rax = M64((rbx + 0xa8));
@@ -985,7 +985,7 @@ L_180209ada:;
   M16((rbx + 0xe42)) = (u16)((u16)rax);
 L_180209b0f:;
   xmm0 = _mm_load_ss(MF((rbx + 0x1130)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675b28)));
+  xmm0 = F6LTick30() ? _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675b28))) : xmm0;   // F6 (props): the wobble changes sides every 30 Hz frame
   _mm_store_ss(MF((rbx + 0x1130)), xmm0);
 L_180209b27:;
   { u32 a_ = M32((rbx + 0x10ec)), b_ = (u32)0x8000u; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
@@ -993,7 +993,7 @@ L_180209b27:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_18067292c));
   xmm1 = _mm_load_ss(MF((rbx + 0xb0)));
   xmm0 = _mm_load_ss(MF((rbx + 0x1130)));
-  { u64 v_ = LIFT_CALL(ext::FUN_1802da510, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6LAppr(xmm2); { u64 v_ = LIFT_CALL(ext::FUN_1802da510, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (props): approach per 30 Hz frame
   _mm_store_ss(MF((rbx + 0xb0)), xmm0);
 L_180209b58:;
   rbx = M64((rsp + 0x70));

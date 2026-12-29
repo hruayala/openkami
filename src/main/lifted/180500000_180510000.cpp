@@ -5041,7 +5041,7 @@ L_18050748f:;
   if (!zf) goto L_180507520;
 L_1805074b0:;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rdi + 0xf48)))));
-  { u32 a_ = (u32)rax, b_ = (u32)0x32u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x32u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 : once at this animation frame
   if (!zf) goto L_180507502;
   rax = (rsp + 0x60);
   M64((rsp + 0x68)) = (u64)(rax);

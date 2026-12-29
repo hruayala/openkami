@@ -3712,7 +3712,7 @@ L_180208fc9:;
   rax = (u32)(M16((rbx + 0xe3e)));
   { u16 a_ = (u16)rax, b_ = (u16)rax; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_180208fdf;
-  rax = (rax & ~0xffffull) | (u16)((u16)rax - 1);
+  rax = (rax & ~0xffffull) | (u16)((u16)rax - F6LN30());   // F6 (props): 30 Hz countdown
   M16((rbx + 0xe3e)) = (u16)((u16)rax);
 L_180208fdf:;
   xmm2 = _mm_load_ss(MF((rbx + 0xe20)));

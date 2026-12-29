@@ -166,7 +166,7 @@ L_1804f0884:;
   M32((rbx + 0x10e8)) = (u32)((u32)0x3dcccccdu);
   M8((rbx + 0xe35)) = (u8)((u8)0x3u);
 L_1804f08a0:;
-  xmm0 = _mm_load_ss(MF((rbx + 0x10e0)));
+  xmm0 = F6K(_mm_load_ss(MF((rbx + 0x10e0))));   // F6 (props): acceleration * s
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rbx + 0x10e4))));
   xmm1 = _mm_load_ss(MF((rbx + 0x10e8)));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm1)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
@@ -175,10 +175,10 @@ L_1804f08a0:;
   _mm_store_ss(MF((rbx + 0x10e4)), xmm1);
 L_1804f08cd:;
   xmm0 = _mm_load_ss(MF((rbx + 0xb8)));
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rbx + 0x10e4))));
+  xmm0 = _mm_add_ss(xmm0, F6K(_mm_load_ss(MF((rbx + 0x10e4)))));   // F6 (props): turn * s
   { u64 v_ = LIFT_CALL(ext::FUN_18013f2e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = (u32)(M16((rbx + 0xe3c)));
-  rcx = (rcx & ~0xffffull) | (u16)((u16)rcx + 1);
+  rcx = (rcx & ~0xffffull) | (u16)((u16)rcx + F6LN30());   // F6 (props): 30 Hz counter
   _mm_store_ss(MF((rbx + 0xb8)), xmm0);
   M16((rbx + 0xe3c)) = (u16)((u16)rcx);
   rax = M64((u64)ext::DAT_180b205c0);
@@ -193,7 +193,7 @@ L_1804f08cd:;
   { u32 a_ = (u32)rax; u8 c_ = 31; u32 r_ = (u32)(a_ >> c_); rax = (u32)(r_); }
   rdx = (u32)((u32)rdx + (u32)rax);
   rax = (u32)((u32)rdx * (u32)0x2du);
-  { u32 a_ = (u32)rcx, b_ = (u32)rax; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rcx, b_ = (u32)rax; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (props): the sound of every N 30 Hz frames plays once
   if (!zf) goto L_1804f0879;
   r8 = (u32)((u32)0x3du);
   M32((rsp + 0x30)) = (u32)((u32)rdi);

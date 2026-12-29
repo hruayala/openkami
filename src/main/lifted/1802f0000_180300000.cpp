@@ -873,7 +873,7 @@ extern "C" __declspec(safebuffers) void FUN_1802f1aa0_lbody(LiftRegs *io_, const
   _mm_storeu_ps(MF((rax - 0x28)), xmm7);
   rbx = rcx;
   { u64 v_ = LIFT_CALL(ext::FUN_18020cf90, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm0 = _mm_load_ss(MF((u64)ext::DAT_1807a0274));
+  xmm0 = F6K(_mm_load_ss(MF((u64)ext::DAT_1807a0274)));   // F6 (props): texture scroll * s
   xmm7 = _mm_load_ss(MF((u64)ext::DAT_180675b28));
   xmm6 = _mm_load_ss(MF((u64)ext::DAT_180671c08));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x64))));
@@ -899,13 +899,13 @@ L_1802f1b07:;
   _mm_store_ss(MF((rax + 0xc4)), xmm0);
   _mm_store_ss(MF((rax + 0xc8)), xmm0);
 L_1802f1b3e:;
-  xmm0 = _mm_load_ss(MF((u64)ext::DAT_1807a0278));
+  xmm0 = F6K(_mm_load_ss(MF((u64)ext::DAT_1807a0278)));   // F6 (props): turn * s
   rdx = (u32)((u32)0x4u);
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0xb4))));
   rcx = rbx;
   _mm_store_ss(MF((rax + 0xb4)), xmm0);
   { u64 v_ = LIFT_CALL(ext::FUN_18020cf90, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm0 = _mm_load_ss(MF((u64)ext::DAT_1807a0274));
+  xmm0 = F6K(_mm_load_ss(MF((u64)ext::DAT_1807a0274)));   // F6 (props): texture scroll * s
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x64))));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm7), _mm_cvtss_f32(xmm0)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   xmm7 = _mm_loadu_ps(MF((rsp + 0xc0)));
@@ -945,9 +945,9 @@ L_1802f1b9e:;
   _mm_store_ss(MF((rax + 0xc4)), xmm1);
   _mm_store_ss(MF((rax + 0xc8)), xmm2);
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rbx + 0xf48)))));
-  { u32 a_ = (u32)rax, b_ = (u32)0x1cu; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x1cu; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (enemy): once at this animation frame
   if (zf) goto L_1802f1c43;
-  { u32 a_ = (u32)rax, b_ = (u32)0x3cu; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x3cu; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (enemy): once at this animation frame
   if (!zf) goto L_1802f1c6d;
   r8 = (u32)((u32)0xc9u);
   goto L_1802f1c49;
