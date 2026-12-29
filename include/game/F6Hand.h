@@ -46,8 +46,8 @@ static __forceinline float F6HPow(float k) { float s = F6CStep(); return s == 1.
 template<class T> static __forceinline int F6HCountdown(T& x) { int n = F6H_N30; x = (T)(x - n); return n ? (int)x : 1; }
 // `++x`, used in `if (F6H_COUNTUP(x) > limit) { ...; x = 0; }`
 template<class T> static __forceinline int F6HCountup(T& x) { int n = F6H_N30; x = (T)(x + n); return n ? (int)x : 0; }
-// `x-- == 0`: an elapsed timer expires on any tick (its owner sets 0 for "now")
-template<class T> static __forceinline bool F6HExpired(T& x) { if (x == 0) { x = (T)(x - 1); return true; } x = (T)(x - F6H_N30); return false; }
+// `x-- == 0`: true at the 30 Hz instant after the timer has reached 0
+template<class T> static __forceinline bool F6HExpired(T& x) { int n = F6H_N30; bool done = n && x == 0; x = (T)(x - n); return done; }
 #define F6H_COUNTDOWN(x) F6HCountdown(x)
 #define F6H_COUNTUP(x) F6HCountup(x)
 #define F6H_EXPIRED(x) F6HExpired(x)

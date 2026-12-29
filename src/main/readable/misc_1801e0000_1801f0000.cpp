@@ -610,7 +610,7 @@ LAB_1801ec3ee:
   ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)((s64)param_1), (u64)((u8 *)(param_1 + 0x22c)), (float)(F6RK(0.2617994f)));   // F6: turn limit per 30 Hz frame
 LAB_1801ec4a4:
   ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
-  *(short *)((s64)param_1 + 0xe3e) = *(short *)((s64)param_1 + 0xe3e) + 1;
+  *(short *)((s64)param_1 + 0xe3e) = *(short *)((s64)param_1 + 0xe3e) + F6RN30();   // F6: counts 30 Hz frames
   if (2 < *(short *)((s64)param_1 + 0xe3e)) {
     uVar4 = (u32)((**(code **)(*param_1 + 0x60))(param_1));
     uVar4 = (u32)(((int(*)(int))ext::FUN_18019a000)((int)(uVar4)));

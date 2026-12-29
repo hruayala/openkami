@@ -4426,9 +4426,9 @@ L_1801d62da:;
   M8((rsi + 0xe37)) = (u8)((u8)0x0u);
 L_1801d6303:;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rsi + 0xf48)))));
-  { u32 a_ = (u32)rax, b_ = (u32)0x12u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x12u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (animals): once at this animation frame
   if (zf) goto L_1801d6319;
-  { u32 a_ = (u32)rax, b_ = (u32)0x24u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x24u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (animals): once at this animation frame
   if (!zf) goto L_1801d63e4;
 L_1801d6319:;
   rax = M64((rsi));
@@ -5153,9 +5153,9 @@ L_1801d7207:;
   M8((rsi + 0xe37)) = (u8)((u8)0x0u);
 L_1801d7230:;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rsi + 0xf48)))));
-  { u32 a_ = (u32)rax, b_ = (u32)0x12u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x12u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (animals): once at this animation frame
   if (zf) goto L_1801d7242;
-  { u32 a_ = (u32)rax, b_ = (u32)0x24u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x24u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (animals): once at this animation frame
   if (!zf) goto L_1801d7274;
 L_1801d7242:;
   rax = M64((rsi));

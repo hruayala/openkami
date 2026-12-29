@@ -78,6 +78,28 @@ static float vDist(const float *a, const float *b)
     float x = a[0] - b[0], y = a[1] - b[1], z = a[2] - b[2];
     return std::sqrt(x * x + y * y + z * z);
 }
+
+// The same class for code written in C++ (src/main/game), which imports the functions by name. Without these the calls
+// went to empty stand-ins and left the result undefined.
+static float vMagnitude(const float *a) { return std::sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); }
+static void *vZero(float *a) { a[0] = a[1] = a[2] = a[3] = 0.0f; return a; }
+static void *vSubXZ(const float *a, float *out, const float *b) { vSub(a, out, b); out[1] = 0.0f; return out; }
+#if defined(__clang__) && defined(_WIN32)
+#define F6P_IMPORT(name, symbol, fn) \
+    extern const void *const name __asm__(symbol); \
+    __declspec(selectany) extern const void *const name = (const void *)&fn;
+F6P_IMPORT(imp_assign, "__imp_??4cVec@math@wk@@QEAAAEAV012@AEBV012@@Z", vCopy)
+F6P_IMPORT(imp_copy, "__imp_??0cVec@math@wk@@QEAA@AEBV012@@Z", vCopy)
+F6P_IMPORT(imp_minus, "__imp_??GcVec@math@wk@@QEBA?AV012@AEBV012@@Z", vSub)
+F6P_IMPORT(imp_plus, "__imp_??HcVec@math@wk@@QEBA?AV012@AEBV012@@Z", vPlus)
+F6P_IMPORT(imp_add, "__imp_??YcVec@math@wk@@QEAAAEAV012@AEBV012@@Z", vAdd)
+F6P_IMPORT(imp_four, "__imp_??0cVec@math@wk@@QEAA@MMMM@Z", vSet)
+F6P_IMPORT(imp_zero, "__imp_??0cVec@math@wk@@QEAA@XZ", vZero)
+F6P_IMPORT(imp_subxz, "__imp_?subXZ@cVec@math@wk@@QEAA?AV123@AEBV123@@Z", vSubXZ)
+F6P_IMPORT(imp_magnitude, "__imp_?magnitude@cVec@math@wk@@QEBAMXZ", vMagnitude)
+F6P_IMPORT(imp_distance, "__imp_?GetDistance@cVec@math@wk@@SAMAEBV123@0@Z", vDist)
+#undef F6P_IMPORT
+#endif
 static float vDistXZ(const float *a, const float *b)
 {
     float x = a[0] - b[0], z = a[2] - b[2];
@@ -318,7 +340,8 @@ static void run(const Case &c)
 }
 
 // The start state most tests use: some value in every field that updates count, turn or move with, then the changes of
-// one case. `set` is a list of "offset type value": f float, d 32 bits, h 16 bits, b 8 bits, p the other object.
+// one case. `set` is a list of "offset type value": f float, d 32 bits, h 16 bits, b 8 bits, p the other object, q the
+// place at offset `value` of the World. "@offset" is a global of the game (offset in the image).
 static void usual_start(World &w, int state, const char *set)
 {
     w.o<uint8_t>(0xe36) = (uint8_t)state;
@@ -337,14 +360,21 @@ static void usual_start(World &w, int state, const char *set)
         unsigned off;
         char type;
         double v;
-        if (std::sscanf(s, "%x %c %lf", &off, &type, &v) != 3)
+        while (*s == ' ' || *s == ',') ++s;
+        const bool global = *s == '@';
+        v = 0.0;
+        if (std::sscanf(s + global, "%x %c %lf", &off, &type, &v) < 2) {
+            std::printf("FAIL: start state '%s' not understood\n", s);
+            ++g_fail;
             break;
-        unsigned char *p = (unsigned char *)&w + off;
+        }
+        unsigned char *p = global ? f6u::ptr(f6u::IMAGE_BASE + off) : (unsigned char *)&w + off;
         switch (type) {
         case 'f': *(float *)p = (float)v; break;
         case 'h': *(short *)p = (short)v; break;
         case 'b': *p = (unsigned char)v; break;
         case 'p': *(void **)p = w.other; break;
+        case 'q': *(void **)p = (unsigned char *)&w + (int)v; break;
         default: *(int *)p = (int)v;
         }
     }

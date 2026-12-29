@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // The animals' states: walking, fleeing, being hit, turning and their timers: the same movement and timing at 30 and
 // 60 Hz. Every state is run as the game calls it, once per tick.
-// F6UNIT_LINK: src/main/game/an19.cpp src/main/game/an1a.cpp src/main/game/an1b.cpp src/main/game/an1e.cpp src/main/game/an1f.cpp src/main/game/an20.cpp src/main/game/cAnimal.cpp src/main/game/cObj.cpp src/main/game/cObjBase.cpp src/main/lifted/1801d0000_1801e0000.cpp src/main/lifted/1801e0000_1801f0000.cpp src/main/lifted/1801f0000_180200000.cpp src/main/lifted/180200000_180210000.cpp src/main/readable/an01.cpp src/main/readable/an03.cpp src/main/readable/an04.cpp src/main/readable/an06.cpp src/main/readable/an07.cpp src/main/readable/an09.cpp src/main/readable/an0b.cpp src/main/readable/an0c.cpp src/main/readable/an18.cpp src/main/readable/cAnimal.cpp src/main/readable/misc_1801d0000_1801e0000.cpp src/main/readable/misc_1801e0000_1801f0000.cpp
+// F6UNIT_LINK: src/main/game/em8f.cpp src/main/lifted/180130000_180140000.cpp src/main/game/cEm.cpp src/main/game/ObjectSpawn.cpp src/main/game/an19.cpp src/main/game/an1a.cpp src/main/game/an1b.cpp src/main/game/an1e.cpp src/main/game/an1f.cpp src/main/game/an20.cpp src/main/game/cAnimal.cpp src/main/game/cObj.cpp src/main/game/cObjBase.cpp src/main/lifted/1801d0000_1801e0000.cpp src/main/lifted/1801e0000_1801f0000.cpp src/main/lifted/1801f0000_180200000.cpp src/main/lifted/180200000_180210000.cpp src/main/readable/an01.cpp src/main/readable/an03.cpp src/main/readable/an04.cpp src/main/readable/an06.cpp src/main/readable/an07.cpp src/main/readable/an09.cpp src/main/readable/an0b.cpp src/main/readable/an0c.cpp src/main/readable/an18.cpp src/main/readable/cAnimal.cpp src/main/readable/misc_1801d0000_1801e0000.cpp src/main/readable/misc_1801e0000_1801f0000.cpp
 #include "f6unit_pair.h"
 
 extern "C" void FUN_1801d57b0(void *);
@@ -145,6 +145,18 @@ void FUN_1801fcc10(class cObj *);
 void FUN_1801fdcf0(class cObj *);
 void FUN_180200320(class cObj *);
 void FUN_180200840(class cObj *);
+
+
+// "is this sound still playing?": yes, so that a singing or shaking animal goes on
+extern "C" int FUN_180168f50() { return 1; }
+// cObj::turnToward under its original name, as code that is not yet in classes calls it: a turn of at most maxStep
+extern "C" void FUN_18020e210(unsigned char *o, const float *position, float maxStep)
+{
+    const float *p = *(float **)(o + 0xa8);
+    float &angle = *(float *)(o + 0xb4);
+    float d = std::remainder(std::atan2(position[0] - p[0], position[2] - p[2]) - angle, 6.2831855f);
+    angle += d < -maxStep ? -maxStep : d > maxStep ? maxStep : d;
+}
 
 static f6p::Update hand(void (*f)(cObj *)) { return reinterpret_cast<f6p::Update>(f); }
 
@@ -458,6 +470,27 @@ int main(int argc, char **argv)
         {"01efe30", FUN_1801efe30, 0, "e37 b 0,1230 b 40,1170 d 40,e54 f 3,e10 f 4,e18 f 4", {}},
         {"01fcc10", hand(FUN_1801fcc10), 1, "e37 b 0,1170 d 40,e3c h 40,e3e h 40,e40 h 40", {}},
         {"01fd6f0", FUN_1801fd6f0, 1, "e37 b 0,1170 d 40,e3c h 40,e3e h 40,e40 h 40", {}},
+        {"01d7990", FUN_1801d7990, 1, "1160 f 500,1168 f -300", {}},
+        {"01d7990", FUN_1801d7990, 1, "1160 f -500,1168 f 300", {}},
+        {"01d8200", FUN_1801d8200, 1, "f48 f 3,6010 f 500,6018 f -300", {}},
+        {"01d8200", FUN_1801d8200, 1, "f48 f 3,6010 f -500,6018 f 300", {}},
+        {"01e3e40", FUN_1801e3e40, 0, "e37 b 1,f48 f 10", {}},
+        {"01e3e40", FUN_1801e3e40, 0, "e37 b 2,f48 f 10", {}},
+        {"01e3e40", FUN_1801e3e40, 1, "e37 b 1,f48 f 10", {}},
+        {"01e3e40", FUN_1801e3e40, 1, "e37 b 2,f48 f 10", {}},
+        {"01e4d70", FUN_1801e4d70, 1, "e37 b 1,e14 f 3.1415927,e3e h 1,e48 f -6", {}},
+        {"01f8890", FUN_1801f8890, 1, "e37 b 1,e14 f 3.1415927,e3e h 1,e48 f -6", {}},
+        {"01ec2c0", FUN_1801ec2c0, 1, "e3c h 60,e3e h 0,1160 f 500,1168 f -300,1170 d 60,6010 f 10,6014 f 500,6018 f 20", {}},
+        {"01f6830", hand(FUN_1801f6830), 1, "1160 f 500,1168 f -300", {}},
+        {"01f6830", hand(FUN_1801f6830), 1, "1160 f -500,1168 f 300", {}},
+        {"01f6d10", hand(FUN_1801f6d10), 1, "1160 f 500,1168 f -300", {}},
+        {"01f6d10", hand(FUN_1801f6d10), 1, "1160 f -500,1168 f 300", {}},
+        {"01f9e50", hand(FUN_1801f9e50), 1, "1160 f 500,1168 f -300", {}},
+        {"01f9e50", hand(FUN_1801f9e50), 1, "1160 f -500,1168 f 300", {}},
+        {"01fb360", hand(FUN_1801fb360), 1, "1160 f 500,1168 f -300", {}},
+        {"01fb360", hand(FUN_1801fb360), 1, "1160 f -500,1168 f 300", {}},
+        {"0200840", hand(FUN_180200840), 1, "1160 f 500,1168 f -300", {}},
+        {"0200840", hand(FUN_180200840), 1, "1160 f -500,1168 f 300", {}},
     };
     return f6p::run_rows("ANIMALS60", rows, nullptr, nullptr, argc, argv);
 }
