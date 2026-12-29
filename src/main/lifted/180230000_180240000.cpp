@@ -1449,7 +1449,7 @@ L_180236085:;
   xmm0 = _mm_cvtepi32_ps(PI(xmm0));
   xmm1 = _mm_div_ss(xmm1, xmm0);
   xmm0 = _mm_load_ss(MF((rax + 0xb4)));
-  xmm0 = _mm_sub_ss(xmm0, xmm1);
+  xmm0 = _mm_sub_ss(xmm0, F6K(xmm1));   // F6 (floor switch): the clock hand: one turn in the switch's time
   { u64 v_ = LIFT_CALL(ext::FUN_18013f2e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rdx = (u32)((u32)r14);
   rcx = rbx;
@@ -1475,7 +1475,7 @@ L_180236115:;
   rax = (u32)(M16((rbx + 0xe3c)));
   { u16 a_ = (u16)rax, b_ = (u16)rax; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_180236176;
-  { u16 a_ = (u16)rax, b_ = (u16)r14; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; rax = (rax & ~0xffffull) | (u16)(r_); }
+  { u16 a_ = (u16)rax, b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = b_ != 0 && r_ == 0; rax = (rax & ~0xffffull) | (u16)(r_); }   // F6 (floor switch): the switch's time in 30 Hz frames
   M16((rbx + 0xe3c)) = (u16)((u16)rax);
   if (!zf) goto L_180236176;
   rax = (u32)((u32)0x1eu);
@@ -1503,7 +1503,7 @@ L_180236176:;
   { u32 a_ = (u32)rax; u8 c_ = 31; u32 r_ = (u32)(a_ >> c_); rax = (u32)(r_); }
   rdx = (u32)((u32)rdx + (u32)rax);
   rax = (u32)((u32)rdx * (u32)0x1eu);
-  { u32 a_ = (u32)rcx, b_ = (u32)rax; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rcx, b_ = (u32)rax; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (floor switch): the sound of every N 30 Hz frames plays once
   if (!zf) goto L_1802361c0;
   M32((rsp + 0x30)) = (u32)((u32)r15);
   rcx = (u64)ext::DAT_180b4dff0;
@@ -1514,7 +1514,7 @@ L_180236176:;
   rdx = (u32)((u32)0x3u);
   { u64 v_ = LIFT_CALL(ext::FUN_18044e3c0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802361c0:;
-  M16((rbx + 0xe40)) = (u16)(M16((rbx + 0xe40)) + 1);
+  M16((rbx + 0xe40)) = (u16)(M16((rbx + 0xe40)) + F6LN30());   // F6 (floor switch): 30 Hz counter
   { u8 a_ = M8((rbx + 0x1119)), b_ = (u8)r15; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (zf) goto L_1802361e5;
   { u64 a_ = M64((rbx + 0x1100)), b_ = r15; u64 r_ = (u64)(a_ - b_); zf = r_ == 0; }
@@ -1545,7 +1545,7 @@ L_180236226:;
   M32((rax + 0xb4)) = (u32)((u32)r15);
 L_180236238:;
   rdi = rdi | (u64)0xffffffffffffffffull;
-  { u16 a_ = M16((rbx + 0xe3c)), b_ = (u16)0x5au; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
+  { u16 a_ = M16((rbx + 0xe3c)), b_ = (u16)0x5au; u16 r_ = (u16)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (floor switch): the countdown sound plays once
   if (!zf) goto L_18023627b;
   { u8 a_ = M8((rbx + 0x1119)), b_ = (u8)r15; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_18023627b;
@@ -1559,7 +1559,7 @@ L_180236238:;
   M16((rsp + 0x20)) = (u16)((u16)rdi);
   { u64 v_ = LIFT_CALL(ext::FUN_18044e470, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_18023627b:;
-  { u16 a_ = M16((rbx + 0xe3c)), b_ = (u16)0x3cu; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
+  { u16 a_ = M16((rbx + 0xe3c)), b_ = (u16)0x3cu; u16 r_ = (u16)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (floor switch): the countdown sound plays once
   if (!zf) goto L_1802362bc;
   { u8 a_ = M8((rbx + 0x1119)), b_ = (u8)r15; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1802362bc;
@@ -1573,7 +1573,7 @@ L_18023627b:;
   M16((rsp + 0x20)) = (u16)((u16)rdi);
   { u64 v_ = LIFT_CALL(ext::FUN_18044e470, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802362bc:;
-  { u16 a_ = M16((rbx + 0xe3c)), b_ = (u16)0x1eu; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
+  { u16 a_ = M16((rbx + 0xe3c)), b_ = (u16)0x1eu; u16 r_ = (u16)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (floor switch): the countdown sound plays once
   if (!zf) goto L_180236814;
   { u8 a_ = M8((rbx + 0x1119)), b_ = (u8)r15; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_18023698e;
@@ -1589,9 +1589,9 @@ L_1802362bc:;
   goto L_180236814;
 L_18023630a:;
   rcx = (u32)(M16((rbx + 0xe3c)));
-  rax = (u32)((rcx - 0x1));
+  rax = (u32)((rcx - F6LN30()));   // F6 (floor switch): 30 Hz countdown
   M16((rbx + 0xe3c)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30() != 0; }
   if (!zf) goto L_18023634d;
   rcx = (u64)ext::DAT_1808909c0;
   { u64 v_ = LIFT_CALL(ext::FUN_18016aa00, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -1610,9 +1610,9 @@ L_18023634d:;
   goto L_180236814;
 L_180236373:;
   rcx = (u32)(M16((rbx + 0xe3c)));
-  rax = (u32)((rcx - 0x1));
+  rax = (u32)((rcx - F6LN30()));   // F6 (floor switch): 30 Hz countdown
   M16((rbx + 0xe3c)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30() != 0; }
   if (!zf) goto L_180236814;
   rcx = (u64)ext::DAT_1808909c0;
   { u64 v_ = LIFT_CALL(ext::FUN_18016aa00, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -1634,9 +1634,9 @@ L_180236373:;
 L_1802363e8:;
   rcx = (u32)(M16((rbx + 0xe3c)));
   xmm6 = _mm_load_ss(MF((u64)ext::DAT_1806799b4));
-  rax = (u32)((rcx - 0x1));
+  rax = (u32)((rcx - F6LN30()));   // F6 (floor switch): 30 Hz countdown
   M16((rbx + 0xe3c)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30() != 0; }
   if (zf) goto L_18023640f;
   { u8 a_ = M8((rbx + 0x1119)), b_ = (u8)r15; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (zf) goto L_180236436;
@@ -2297,7 +2297,7 @@ L_18023702f:;
   xmm0 = _mm_cvtepi32_ps(PI(xmm0));
   xmm1 = _mm_div_ss(xmm1, xmm0);
   xmm0 = _mm_load_ss(MF((rax + 0xb4)));
-  xmm0 = _mm_sub_ss(xmm0, xmm1);
+  xmm0 = _mm_sub_ss(xmm0, F6K(xmm1));   // F6 (floor switch): the clock hand: one turn in the switch's time
   { u64 v_ = LIFT_CALL(ext::FUN_18013f2e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rdx = (u32)((u32)r14);
   rcx = rsi;
@@ -2307,7 +2307,7 @@ L_18023702f:;
   rax = (u32)(M16((rsi + 0xe3c)));
   { u16 a_ = (u16)rax, b_ = (u16)rax; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1802370ce;
-  { u16 a_ = (u16)rax, b_ = (u16)r14; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; rax = (rax & ~0xffffull) | (u16)(r_); }
+  { u16 a_ = (u16)rax, b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = b_ != 0 && r_ == 0; rax = (rax & ~0xffffull) | (u16)(r_); }   // F6 (floor switch): the switch's time in 30 Hz frames
   M16((rsi + 0xe3c)) = (u16)((u16)rax);
   if (!zf) goto L_1802370ce;
   { u64 v_ = LIFT_CALL(ext::FUN_18019d030, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -2340,7 +2340,7 @@ L_1802370ec:;
   { u32 a_ = (u32)rax; u8 c_ = 31; u32 r_ = (u32)(a_ >> c_); rax = (u32)(r_); }
   rdx = (u32)((u32)rdx + (u32)rax);
   rax = (u32)((u32)rdx * (u32)0x1eu);
-  { u32 a_ = (u32)rcx, b_ = (u32)rax; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rcx, b_ = (u32)rax; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (floor switch): the sound of every N 30 Hz frames plays once
   if (!zf) goto L_180237136;
   M32((rsp + 0x30)) = (u32)((u32)r13);
   rcx = (u64)ext::DAT_180b4dff0;
@@ -2351,9 +2351,9 @@ L_1802370ec:;
   rdx = (u32)((u32)0x3u);
   { u64 v_ = LIFT_CALL(ext::FUN_18044e3c0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_180237136:;
-  M16((rsi + 0xe40)) = (u16)(M16((rsi + 0xe40)) + 1);
+  M16((rsi + 0xe40)) = (u16)(M16((rsi + 0xe40)) + F6LN30());   // F6 (floor switch): 30 Hz counter
   rbx = rbx | (u64)0xffffffffffffffffull;
-  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x5au; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
+  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x5au; u16 r_ = (u16)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (floor switch): the countdown sound plays once
   if (!zf) goto L_180237180;
   { u8 a_ = M8((rsi + 0x1119)), b_ = (u8)r13; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_180237180;
@@ -2367,7 +2367,7 @@ L_180237136:;
   M16((rsp + 0x20)) = (u16)((u16)rbx);
   { u64 v_ = LIFT_CALL(ext::FUN_18044e470, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_180237180:;
-  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x3cu; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
+  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x3cu; u16 r_ = (u16)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (floor switch): the countdown sound plays once
   if (!zf) goto L_1802371c1;
   { u8 a_ = M8((rsi + 0x1119)), b_ = (u8)r13; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1802371c1;
@@ -2381,7 +2381,7 @@ L_180237180:;
   M16((rsp + 0x20)) = (u16)((u16)rbx);
   { u64 v_ = LIFT_CALL(ext::FUN_18044e470, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802371c1:;
-  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x1eu; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; }
+  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x1eu; u16 r_ = (u16)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (floor switch): the countdown sound plays once
   if (!zf) goto L_180236ebc;
   { u8 a_ = M8((rsi + 0x1119)), b_ = (u8)r13; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_180236ebc;
@@ -2397,9 +2397,9 @@ L_1802371c1:;
   goto L_180236ebc;
 L_18023720f:;
   rcx = (u32)(M16((rsi + 0xe3c)));
-  rax = (u32)((rcx - 0x1));
+  rax = (u32)((rcx - F6LN30()));   // F6 (floor switch): 30 Hz countdown
   M16((rsi + 0xe3c)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30() != 0; }
   if (!zf) goto L_180237242;
   rdx = (u32)(M32((rsi + 0xe38)));
   rcx = rsi;
@@ -2424,9 +2424,9 @@ L_180237268:;
   { u64 v_ = LIFT_CALL(ext::FUN_180467bc0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_18023728b:;
   rcx = (u32)(M16((rsi + 0xe3c)));
-  rax = (u32)((rcx - 0x1));
+  rax = (u32)((rcx - F6LN30()));   // F6 (floor switch): 30 Hz countdown
   M16((rsi + 0xe3c)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30() != 0; }
   if (!zf) goto L_180236ec0;
   rcx = (u32)(M32((rsi + 0xe38)));
   rax = (u32)((u32)0x1eu);
@@ -2441,9 +2441,9 @@ L_18023728b:;
 L_1802372d9:;
   rcx = (u32)(M16((rsi + 0xe3c)));
   xmm6 = _mm_load_ss(MF((u64)ext::DAT_1806799b4));
-  rax = (u32)((rcx - 0x1));
+  rax = (u32)((rcx - F6LN30()));   // F6 (floor switch): 30 Hz countdown
   M16((rsi + 0xe3c)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30() != 0; }
   if (!zf) goto L_18023732f;
   rdx = (u32)((u32)r14);
   M8((rsi + 0xe36)) = (u8)((u8)r13);

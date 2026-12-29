@@ -122,6 +122,24 @@ static __forceinline bool F6LEvery(u32 mask)
 // phase read before it is advanced (`f(t); t += 1`): both ticks of a period see the same t, as the one 30 Hz tick did.
 static __forceinline u32 F6LN30End() { return F6LStep() == 1.0f ? 1u : F6CN30End(); }
 
+// an amount per call while the object's animation reports its end: a looping animation reports it once per round at
+// any rate, a held one in every tick
+static __forceinline __m128 F6LAnimEndK(u64 obj, __m128 v)
+{
+    const u8 *anim = *(const u8 *const *)(obj + 0xf38);
+    return anim && (anim[7] & 1) ? v : F6K(v);
+}
+
+// `x += (t - x) / (n + 1); if (n) n -= 1` per 30 Hz frame: the target is reached when the last frame ends. `d` holds
+// the original divisor n + 1 as a whole number; 60 Hz uses the 30 Hz frames left at this tick, over s. Count n down with F6LN30End.
+static __forceinline __m128 F6LTween(__m128 d, s16 n)
+{
+    float s = F6LStep();
+    if (s == 1.0f || n == 0)
+        return _mm_cvtepi32_ps(_mm_castps_si128(d));
+    return _mm_set_ss((float)(((double)n + 1.0 - (double)F6CPhase() * (1.0 / 4294967296.0)) / s));
+}
+
 // Capcom's `x += AC45 * c` (AC45 = the tick in 1/60 s: 2 / 1) as a float: AC45 at 30 and 60 Hz, 2 s otherwise (M3)
 static __forceinline float F6LAC45F()
 {

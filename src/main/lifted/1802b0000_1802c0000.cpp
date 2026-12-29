@@ -4051,7 +4051,7 @@ L_1802b7da7:;
   xmm0 = _mm_xor_ps(xmm0, xmm0);
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm1), _mm_cvtss_f32(xmm0)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_1802b7ddb;
-  xmm1 = _mm_sub_ss(xmm1, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm1 = _mm_sub_ss(xmm1, F6K(_mm_load_ss(MF((rbx + 0x1080)))));   // F6 (enemy timer): the slow-motion factor per 30 Hz frame
   _mm_store_ss(MF((rbx + 0x1438)), xmm1);
 L_1802b7ddb:;
   rax = (u32)(M8((rbx + 0xe35)));
@@ -4685,7 +4685,7 @@ L_1802b8882:;
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_180239420, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0x143c)));
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((rsi + 0x1080))));
+  xmm0 = _mm_sub_ss(xmm0, F6K(_mm_load_ss(MF((rsi + 0x1080)))));   // F6 (enemy timer): the slow-motion factor per 30 Hz frame
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm7), _mm_cvtss_f32(xmm0)); cf = (u8)(c_ & 1); }
   _mm_store_ss(MF((rsi + 0x143c)), xmm0);
   if (cf) goto L_1802b88d9;
@@ -4876,7 +4876,7 @@ L_1802b8bf3:;
 L_1802b8bf9:;
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_180239420, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm0 = _mm_load_ss(MF((rsi + 0x1080)));
+  xmm0 = F6K(_mm_load_ss(MF((rsi + 0x1080))));   // F6 (enemy): fade * s
   xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180679c30)));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rsi + 0x115c))));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(_mm_load_ss(MF((u64)ext::DAT_180671c08)))); cf = (u8)(c_ & 1); }
@@ -5681,7 +5681,7 @@ L_1802b9d51:;
   xmm0 = _mm_load_ss(MF((rbx + 0x1438)));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm6)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_1802b9d6e;
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = _mm_sub_ss(xmm0, F6LAnimEndK(rbx, _mm_load_ss(MF((rbx + 0x1080)))));   // F6 (enemy timer): per 30 Hz frame, or per round of a looping animation
   _mm_store_ss(MF((rbx + 0x1438)), xmm0);
 L_1802b9d6e:;
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm6), _mm_cvtss_f32(_mm_load_ss(MF((rbx + 0x1438))))); cf = (u8)(c_ & 1); }
@@ -5747,7 +5747,7 @@ L_1802b9e9a:;
   xmm0 = _mm_load_ss(MF((rbx + 0x1438)));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm6)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_1802b9eb7;
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = _mm_sub_ss(xmm0, F6LAnimEndK(rbx, _mm_load_ss(MF((rbx + 0x1080)))));   // F6 (enemy timer): per 30 Hz frame, or per round of a looping animation
   _mm_store_ss(MF((rbx + 0x1438)), xmm0);
 L_1802b9eb7:;
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm6), _mm_cvtss_f32(_mm_load_ss(MF((rbx + 0x1438))))); cf = (u8)(c_ & 1); }
@@ -7575,7 +7575,7 @@ L_1802bcf9f:;
   goto L_1802bcf5b;
 L_1802bcfcc:;
   { u8 a_ = M8((rdi + 0xe34)), b_ = (u8)0x1u; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
-  xmm0 = _mm_load_ss(MF((rdi + 0x1080)));
+  xmm0 = F6K(_mm_load_ss(MF((rdi + 0x1080))));   // F6 (enemy): counter * s
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rdi + 0x1440))));
   _mm_store_ss(MF((rdi + 0x1440)), xmm0);
   if (!zf) goto L_1802bcfff;
@@ -7696,7 +7696,7 @@ L_1802bd1e9:;
   xmm8 = _mm_load_ss(MF((u64)ext::DAT_18067292c));
   xmm1 = _mm_load_ss(MF((rax + 0x108)));
   xmm2 = xmm8;
-  { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6LAppr(xmm2); xmm3 = F6K(xmm3); { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): look rate and limit per 30 Hz frame
   rdx = (u32)((u32)0x6u);
   rcx = rbx;
   xmm6 = xmm0;
@@ -7716,7 +7716,7 @@ L_1802bd27d:;
   xmm2 = xmm8;
   xmm0 = _mm_xor_ps(xmm0, xmm0);
   xmm1 = _mm_load_ss(MF((rax + 0x108)));
-  { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6LAppr(xmm2); xmm3 = F6K(xmm3); { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): look rate and limit per 30 Hz frame
   rdx = (u32)((u32)0x6u);
   rcx = rbx;
   xmm6 = xmm0;
@@ -7732,7 +7732,7 @@ L_1802bd2d6:;
   xmm1 = _mm_load_ss(MF((rax + 0xe4)));
   xmm3 = xmm6;
   xmm2 = xmm8;
-  { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6LAppr(xmm2); xmm3 = F6K(xmm3); { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): look rate and limit per 30 Hz frame
   rdx = (u32)((u32)0x7u);
   rcx = rbx;
   xmm6 = xmm0;
@@ -7764,7 +7764,7 @@ L_1802bd344:;
   xmm2 = xmm7;
   xmm0 = _mm_xor_ps(xmm0, xmm0);
   xmm1 = _mm_load_ss(MF((rax + 0x108)));
-  { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6LAppr(xmm2); xmm3 = F6K(xmm3); { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): look rate and limit per 30 Hz frame
   rdx = (u32)((u32)0x6u);
   rcx = rbx;
   xmm6 = xmm0;
@@ -7779,7 +7779,7 @@ L_1802bd344:;
   xmm2 = xmm7;
   xmm0 = _mm_xor_ps(xmm0, xmm0);
   xmm1 = _mm_load_ss(MF((rax + 0xe4)));
-  { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6LAppr(xmm2); xmm3 = F6K(xmm3); { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): look rate and limit per 30 Hz frame
   rdx = (u32)((u32)0x7u);
   rcx = rbx;
   xmm6 = xmm0;
@@ -7796,7 +7796,7 @@ L_1802bd402:;
 L_1802bd405:;
   xmm1 = _mm_load_ss(MF((rax + 0xe0)));
   xmm3 = xmm6;
-  { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  xmm2 = F6LAppr(xmm2); xmm3 = F6K(xmm3); { u64 v_ = LIFT_CALL(ext::FUN_1802da570, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): look rate and limit per 30 Hz frame
   rdx = (u32)((u32)0x7u);
   rcx = rbx;
   xmm6 = xmm0;
@@ -7932,7 +7932,7 @@ extern "C" __declspec(safebuffers) void FUN_1802bd880_lbody(LiftRegs *io_, const
   rbp = (u32)((u32)0x20u);
   _mm_storeu_ps(MF((rax - 0x58)), xmm8);
   r14 = rcx;
-  xmm8 = _mm_load_ss(MF((u64)ext::DAT_1806775f0));
+  xmm8 = F6K(_mm_load_ss(MF((u64)ext::DAT_1806775f0)));   // F6 (enemy): colour * s
   r13 = (u32)((u32)r13 ^ (u32)r13);
   _mm_storeu_ps(MF((rax - 0x68)), xmm9);
   xmm6 = _mm_xor_ps(xmm6, xmm6);
@@ -8135,13 +8135,13 @@ L_1802bdda8:;
   if (!zf) goto L_1802be159;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rbx + 0xf48)))));
   rdi = (u32)(M8((rsi + 0x13fc)));
-  { u32 a_ = (u32)rax, b_ = (u32)0x19u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x19u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (enemy): once at this animation frame
   if (zf) goto L_1802be08f;
-  { u32 a_ = (u32)rax, b_ = (u32)0x23u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x23u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (enemy): once at this animation frame
   if (zf) goto L_1802bdfb9;
-  { u32 a_ = (u32)rax, b_ = (u32)0x2du; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x2du; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (enemy): once at this animation frame
   if (zf) goto L_1802bdee1;
-  { u32 a_ = (u32)rax, b_ = (u32)0x37u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  { u32 a_ = (u32)rax, b_ = (u32)0x37u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LTick30(); }   // F6 (enemy): once at this animation frame
   if (!zf) goto L_1802be159;
   rcx = (u32)(M32((u64)ext::DAT_180b6b2bc));
   rax = (u32)((u32)rcx);

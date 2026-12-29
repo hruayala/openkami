@@ -15,6 +15,8 @@ Changes that players, builders or contributors notice. The format follows
   30 Hz.
 - At 60 Hz, the short time in which something that was just hit cannot be hit again was only half as long for many enemies
   and things. It is now as long as at 30 Hz.
+- At 60 Hz, ordinary enemies waited too short, turned and moved too fast in many situations, and some of their effects appeared
+  twice as often. They now behave as at 30 Hz. The bosses are not part of this change.
 - One kind of animal checked the wrong value to see whether its animation had ended. It now waits for the end, as in the
   original.
 
