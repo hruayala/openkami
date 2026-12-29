@@ -17,7 +17,7 @@ OpenKami is not affiliated with or endorsed by Capcom (see [License](#license-an
 
 ## Status
 
-The current version is 1.2.0; [CHANGELOG.md](CHANGELOG.md) lists what changed in each version. What works:
+The current version is 1.2.1; [CHANGELOG.md](CHANGELOG.md) lists what changed in each version. What works:
 
 - The game starts and plays from the title screen on, on Windows 10 and 11 (64-bit) and on x86-64 Linux, with
   saves, controllers, and keyboard and mouse. It has not been played through to the end on every platform and
@@ -46,11 +46,11 @@ What is not finished is listed under [Known limitations](#known-limitations). Pl
 | Windows 10 or 11, 64-bit | `OpenKami-<version>-win64.zip` | `OpenKami.exe` | [docs/release/README.txt](docs/release/README.txt) |
 | Linux x86-64, glibc 2.34 or newer, Vulkan | `OpenKami-<version>-linux-x86_64.tar.gz` | `openkami` | [docs/release/README-linux.txt](docs/release/README-linux.txt) |
 
-Linux, from a terminal (here for version 1.2.0):
+Linux, from a terminal (here for version 1.2.1):
 
 ```sh
-tar -xzf OpenKami-1.2.0-linux-x86_64.tar.gz -C ~/Games
-~/Games/OpenKami-1.2.0/openkami
+tar -xzf OpenKami-1.2.1-linux-x86_64.tar.gz -C ~/Games
+~/Games/OpenKami-1.2.1/openkami
 ```
 
 There is no native Linux version of the original game. Install the Windows version through your game launcher's
