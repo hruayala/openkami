@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/et65.h"
+#include "game/F6Rd.h"
 // Readable source of et65: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -33,7 +34,7 @@ extern "C" void FUN_1802f0940(s64 *param_1)
       if (-1 < (char)uVar3) goto LAB_1802f09a8;
     }
     else if (-1 < (char)uVar3) {
-      *(char *)((s64)param_1 + 0xe76) = *(char *)((s64)param_1 + 0xe76) + -1;
+      *(char *)((s64)param_1 + 0xe76) = *(char *)((s64)param_1 + 0xe76) - F6RN30();   // F6 (hit protection): in 30 Hz frames
       goto LAB_1802f09a8;
     }
     *(u16 *)((s64)param_1 + 0xe72) = uVar3 & 0xff7f;

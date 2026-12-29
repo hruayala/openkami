@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/cEnemyObj.h"
+#include "game/F6Rd.h"
 // Readable source of cEnemyObj: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -58,7 +59,7 @@ extern "C" float FUN_180340030(s64 param_1)
       puVar1 = (u32 *)((u32 *)(*(s64 *)(param_1 + 0x1070) + 100));
       *puVar1 = *puVar1 & 0x7fffffff;
     }
-    *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) + -1;
+    *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) - F6RN30();   // F6 (hit protection): in 30 Hz frames
     xo_XMM0_Da = (float)(((float(*)(s64))ext::FUN_180166fb0)((s64)(param_1 + 0x1078)));
     return (float)(xo_XMM0_Da);
   }
@@ -155,7 +156,7 @@ extern "C" void FUN_1803402f0(s64 param_1)
           puVar1 = (u32 *)((u32 *)(*(s64 *)(param_1 + 0x1070) + 100));
           *puVar1 = *puVar1 & 0x7fffffff;
         }
-        *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) + -1;
+        *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) - F6RN30();   // F6 (hit protection): in 30 Hz frames
         return;
       }
       cVar2 = (char)(((bool(*)(s64))ext::FUN_1801674c0)((s64)(param_1 + 0x1078)));

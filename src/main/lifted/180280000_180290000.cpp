@@ -2841,7 +2841,7 @@ L_1802856ff:;
   { u8 a_ = M8((rsi + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_18028572b;
   rdi = M64((rsp + 0x30));
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rsi + 0xe76)) = (u8)((u8)rax);
   rbx = M64((rsp + 0x38));
   rsp = rsp + (u64)0x20ull;
@@ -3823,7 +3823,7 @@ L_180288966:;
   if (zf) goto L_180288987;
   { u8 a_ = M8((rsi + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_180288987;
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rsi + 0xe76)) = (u8)((u8)rax);
   goto L_180288bcb;
 L_180288987:;
@@ -7280,7 +7280,7 @@ L_18028f32d:;
   if (zf) goto L_18028f34e;
   { u8 a_ = M8((rsi + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_18028f34e;
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rsi + 0xe76)) = (u8)((u8)rax);
   goto L_18028f595;
 L_18028f34e:;

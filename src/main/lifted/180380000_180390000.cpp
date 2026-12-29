@@ -3530,7 +3530,7 @@ extern "C" __declspec(safebuffers) void FUN_180386930_lbody(LiftRegs *io_, const
   if (zf) goto L_18038695b;
   { u8 a_ = M8((rcx + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_18038695b;
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rcx + 0xe76)) = (u8)((u8)rax);
   rsp = rsp + (u64)0x70ull;
   rbx = M64(rsp); rsp += 8;

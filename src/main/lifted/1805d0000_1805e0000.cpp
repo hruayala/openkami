@@ -3061,7 +3061,7 @@ extern "C" __declspec(safebuffers) void FUN_1805d5110_lbody(LiftRegs *io_, const
   if (zf) goto L_1805d5169;
   { u8 a_ = (u8)rcx, b_ = (u8)rcx; u8 r_ = (u8)(a_ & b_); sf = (u8)(r_ >> 7); }
   if (sf) goto L_1805d5169;
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rsi + 0xe76)) = (u8)((u8)rax);
   rsp = rsp + (u64)0x58ull;
   r12 = M64(rsp); rsp += 8;
@@ -3164,7 +3164,7 @@ L_1805d52e2:;
   if (zf) goto L_1805d5310;
   { u8 a_ = M8((rcx + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_1805d5310;
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rcx + 0xe76)) = (u8)((u8)rax);
   goto L_1805d54e6;
 L_1805d5310:;
@@ -10382,7 +10382,7 @@ L_1805def18:;
   if (zf) goto L_1805df081;
   { u8 a_ = M8((rcx + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_1805df081;
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rcx + 0xe76)) = (u8)((u8)rax);
 L_1805def51:;
   rax = (u32)(M32((rsi + 0x1270)));
@@ -10447,7 +10447,7 @@ L_1805df048:;
   if (zf) goto L_1805df3fa;
   { u8 a_ = M8((rsi + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_1805df3fa;
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rsi + 0xe76)) = (u8)((u8)rax);
 L_1805df06c:;
   xmm6 = _mm_loadu_ps(MF((rsp + 0x40)));

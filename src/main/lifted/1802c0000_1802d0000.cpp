@@ -6458,7 +6458,7 @@ L_1802caa42:;
   { u32 a_ = (u32)rdx, b_ = (u32)rax; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (!zf) goto L_1802caa42;
   xmm0 = _mm_load_ss(MF((rsi + 0x124c)));
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((rsi + 0x1080))));
+  xmm0 = _mm_sub_ss(xmm0, F6K(_mm_load_ss(MF((rsi + 0x1080)))));   // F6 (enemy timer): the slow-motion factor per 30 Hz frame
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm6), _mm_cvtss_f32(xmm0)); cf = (u8)(c_ & 1); }
   _mm_store_ss(MF((rsi + 0x124c)), xmm0);
   if (cf) goto L_1802caaa2;
@@ -6526,7 +6526,7 @@ L_1802cab84:;
   xmm0 = _mm_load_ss(MF((rsi + 0x1238)));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm6)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_1802caba3;
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((rsi + 0x1080))));
+  xmm0 = _mm_sub_ss(xmm0, F6K(_mm_load_ss(MF((rsi + 0x1080)))));   // F6 (enemy timer): the slow-motion factor per 30 Hz frame
   _mm_store_ss(MF((rsi + 0x1238)), xmm0);
   goto L_1802cabe2;
 L_1802caba3:;
@@ -6545,10 +6545,10 @@ L_1802cabe2:;
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm6)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_1802cac4e;
   xmm1 = _mm_load_ss(MF((rsi + 0x1080)));
-  xmm0 = _mm_sub_ss(xmm0, xmm1);
+  xmm0 = _mm_sub_ss(xmm0, F6K(xmm1));   // F6 (enemy timer): the slow-motion factor per 30 Hz frame
   _mm_store_ss(MF((rsi + 0x123c)), xmm0);
   xmm0 = _mm_load_ss(MF((rsi + 0x1240)));
-  xmm0 = _mm_sub_ss(xmm0, xmm1);
+  xmm0 = _mm_sub_ss(xmm0, F6K(xmm1));   // F6 (enemy timer): the slow-motion factor per 30 Hz frame
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm6), _mm_cvtss_f32(xmm0)); cf = (u8)(c_ & 1); }
   _mm_store_ss(MF((rsi + 0x1240)), xmm0);
   if (cf) goto L_1802cac83;
@@ -6600,7 +6600,7 @@ L_1802cacc0:;
   M32((rsp + 0x20)) = (u32)((u32)0xffffffffu);
   rcx = (u32)((u32)0xc1u);
   rdx = (u32)((r9 + 0x14));
-  { u64 v_ = LIFT_CALL(ext::FUN_1801989f0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LTick30() || F6EstHasOneFrame((u32)rcx, (int)(u32)rdx)) { u64 v_ = LIFT_CALL(ext::FUN_1801989f0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): effect of every 30 Hz frame
 L_1802cacfd:;
   rcx = M64((rsi + 0x1230));
   { u64 a_ = rcx; u8 n_ = (u8)((u8)0x19u) & 63; cf = (u8)((a_ >> n_) & 1); }
@@ -6780,7 +6780,7 @@ L_1802caf69:;
   if (zf) goto L_1802caf87;
   { u8 a_ = M8((rsi + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_1802caf87;
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rsi + 0xe76)) = (u8)((u8)rax);
   goto L_1802cafdd;
 L_1802caf87:;
@@ -8706,7 +8706,7 @@ L_1802ce3f2:;
   { u8 a_ = M8((rsi + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_1802ce41e;
   rdi = M64((rsp + 0x40));
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rsi + 0xe76)) = (u8)((u8)rax);
   rbx = M64((rsp + 0x48));
   rsp = rsp + (u64)0x30ull;

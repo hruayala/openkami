@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/em2c.h"
+#include "game/F6Rd.h"
 // Readable source of em2c: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -162,7 +163,7 @@ LAB_18027907a:
       }
     }
     else {
-      *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) + -1;
+      *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) - F6RN30();   // F6 (hit protection): in 30 Hz frames
     }
   }
   return;

@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/em0f.h"
+#include "game/F6Rd.h"
 // Readable source of em0f: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -38,7 +39,7 @@ extern "C" void FUN_180259de0(s64 *param_1)
     }
     if ((*(char *)((s64)param_1 + 0xe76) != '\0') &&
        ((*(u8 *)((s64)param_1 + 0xe72) & 0x80) == 0)) {
-      *(char *)((s64)param_1 + 0xe76) = *(char *)((s64)param_1 + 0xe76) + -1;
+      *(char *)((s64)param_1 + 0xe76) = *(char *)((s64)param_1 + 0xe76) - F6RN30();   // F6 (hit protection): in 30 Hz frames
       return;
     }
     if ((char)*(u16 *)((s64)param_1 + 0xe72) < '\0') {

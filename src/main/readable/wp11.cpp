@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/wp11.h"
+#include "game/F6Rd.h"
 // Readable source of wp11: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -26,7 +27,7 @@ extern "C" void FUN_18038bd80(s64 param_1)
 {
   char cVar1;
   if ((*(char *)(param_1 + 0xe76) != '\0') && ((*(u8 *)(param_1 + 0xe72) & 0x80) == 0)) {
-    *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) + -1;
+    *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) - F6RN30();   // F6 (hit protection): in 30 Hz frames
     return;
   }
   if ((*(u16 *)(param_1 + 0xe72) & 0x50) == 0) {

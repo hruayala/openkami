@@ -13,6 +13,8 @@ Changes that players, builders or contributors notice. The format follows
 - Saved games: a path that is too long is refused. Before, it was cut off and could name another file.
 - At 60 Hz, many animals waited, turned, ran and slowed down at the wrong speed, often twice as fast. They now behave as at
   30 Hz.
+- At 60 Hz, the short time in which something that was just hit cannot be hit again was only half as long for many enemies
+  and things. It is now as long as at 30 Hz.
 - One kind of animal checked the wrong value to see whether its animation had ended. It now waits for the end, as in the
   original.
 

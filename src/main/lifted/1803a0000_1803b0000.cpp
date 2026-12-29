@@ -3325,7 +3325,7 @@ L_1803a8151:;
   rdx = (u32)((u32)rdx ^ (u32)rdx);
   xmm3 = _mm_load_ss(MF((u64)ext::DAT_180671c08));
   rcx = rdi;
-  xmm2 = _mm_load_ss(MF((u64)ext::DAT_1806775f0));
+  xmm2 = F6LAppr(_mm_load_ss(MF((u64)ext::DAT_1806775f0)));   // F6: approach per 30 Hz frame
   xmm0 = xmm3;
   xmm0 = _mm_sub_ss(xmm0, xmm1);
   xmm0 = _mm_mul_ss(xmm0, xmm2);
@@ -3375,7 +3375,7 @@ L_1803a8281:;
   rdx = (u32)((u32)rdx ^ (u32)rdx);
   xmm3 = _mm_load_ss(MF((u64)ext::DAT_180671c08));
   rcx = rdi;
-  xmm2 = _mm_load_ss(MF((u64)ext::DAT_1806775f0));
+  xmm2 = F6LAppr(_mm_load_ss(MF((u64)ext::DAT_1806775f0)));   // F6: approach per 30 Hz frame
   xmm0 = xmm3;
   xmm0 = _mm_sub_ss(xmm0, xmm1);
   xmm0 = _mm_mul_ss(xmm0, xmm2);
@@ -3413,7 +3413,7 @@ L_1803a833c:;
   if (zf) goto L_1803a83f1;
   rbx = M64((rdi + 0x12f8));
   rcx = (u64)ext::DAT_180b6b0d0;
-  rax = (rax & ~0xffffull) | (u16)((u16)rax - 1);
+  rax = (rax & ~0xffffull) | (u16)((u16)rax - F6LN30());   // F6: countdown in 30 Hz frames
   M16((rdi + 0x115a)) = (u16)((u16)rax);
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180671338), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
@@ -3421,7 +3421,7 @@ L_1803a833c:;
   { u32 a_ = M32((u64)ext::DAT_180b6b13c), b_ = (u32)rbp; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   if (zf) goto L_1803a8380;
 L_1803a8378:;
-  M16((rdi + 0x115a)) = (u16)(M16((rdi + 0x115a)) + (u16)0xfffbu);
+  M16((rdi + 0x115a)) = (u16)(M16((rdi + 0x115a)) - 5 * F6LN30());   // F6: countdown in 30 Hz frames
 L_1803a8380:;
   rcx = (u32)(M8((rdi + 0xe34)));
   { u8 a_ = (u8)rcx, b_ = (u8)0x1u; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
@@ -3475,7 +3475,7 @@ L_1803a8412:;
   if (zf) goto L_1803a8449;
   { u8 a_ = M8((rdi + 0xe72)), b_ = (u8)0x80u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_1803a8449;
-  rax = (rax & ~0xffull) | (u8)((u8)rax - 1);
+  rax = (rax & ~0xffull) | (u8)((u8)rax - F6LN30());   // F6 (hit protection): in 30 Hz frames
   M8((rdi + 0xe76)) = (u8)((u8)rax);
   goto L_1803a89b7;
 L_1803a8449:;

@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/utb5.h"
+#include "game/F6Rd.h"
 // Readable source of utb5: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -22,7 +23,7 @@ extern "C" void FUN_18056de90(s64 param_1)
   uVar1 = (u16)(*(u16 *)(param_1 + 0xe72));
   if ((uVar1 & 0x10) == 0) {
     if ((*(char *)(param_1 + 0xe76) != '\0') && (-1 < (char)uVar1)) {
-      *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) + -1;
+      *(char *)(param_1 + 0xe76) = *(char *)(param_1 + 0xe76) - F6RN30();   // F6 (hit protection): in 30 Hz frames
       return;
     }
     if ((uVar1 & 0x40) == 0) {
