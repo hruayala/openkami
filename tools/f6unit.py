@@ -116,9 +116,9 @@ def main_compile_flags():
     return _MAIN_FLAGS_CACHE
 
 
-def f6_header_mtime():
+def game_header_mtime():
     mt = 0.0
-    for p in (ROOT / "include" / "game").glob("F6*.h"):
+    for p in (ROOT / "include" / "game").glob("*.h"):
         t = p.stat().st_mtime
         if t > mt:
             mt = t
@@ -432,7 +432,7 @@ def main():
     )
     OUT.mkdir(parents=True, exist_ok=True)
     env = msvc_env()
-    hdr_mt = f6_header_mtime()
+    hdr_mt = game_header_mtime()
     bad = 0
     for n in names:
         if not build_and_run_one(n, env, hdr_mt):
