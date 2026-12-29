@@ -25,6 +25,7 @@ import concurrent.futures as cf
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -38,6 +39,19 @@ OBJ = ROOT / "build" / "clang" / "MAIN" / "obj"
 STORE = ROOT / "build" / "samecode"
 SKIP = (".debug", ".drectve", ".llvm", ".chks", ".voltbl", ".gfids", ".giats", ".gljmp")
 EXTERNAL, STATIC, WEAK = 2, 3, 105
+# clang names an unnamed namespace after the path of the source file: the same code in another folder has another number.
+UNNAMED = re.compile(r"\?A0x[0-9A-Fa-f]+@")
+
+
+def plain(name):
+    return UNNAMED.sub("?A0x@", name)
+
+
+def plain_data(data):
+    """The same number inside a class name that the program stores (type information of a class with virtual functions).
+    It can have fewer digits, so the zeros behind the name do not count either."""
+    text, n = re.subn(rb"\?A0x[0-9A-Fa-f]+@", b"?A0x@", data)
+    return text.rstrip(b"\0") if n else data
 
 
 class Reader:
@@ -71,9 +85,9 @@ class Reader:
         size = coff.reloc_size(r.type)
         add = int.from_bytes(data[r.offset:r.offset + size], "little", signed=True)
         if s.section <= 0:
-            return f"{s.name}+{add}"
+            return f"{plain(s.name)}+{add}"
         if s.storage in (EXTERNAL, WEAK):
-            return f"{s.name}+{add}"
+            return f"{plain(s.name)}+{add}"
         # File-local: described by its contents. A section symbol carries the place in the addend.
         name = self.o.sections[s.section].name
         place = s.value + add if r.type != coff.REL_SECTION else s.value
@@ -83,7 +97,7 @@ class Reader:
             return f"up{len(stack) - stack.index(key)}+{place - lo}"
         if name.startswith(".bss"):                   # no contents: the variable's name and size
             names = sorted(x.name for o, x in self.at[s.section] if o == lo) or ["?"]
-            return f"bss:{names[0]}:{hi - lo}+{place - lo}"
+            return f"bss:{plain(names[0])}:{hi - lo}+{place - lo}"
         return f"{name.split('$')[0]}:{self.piece(s.section, lo, hi, stack)}+{place - lo}"
 
     def piece(self, sec, lo, hi, stack=()):
@@ -99,6 +113,8 @@ class Reader:
         if self.o.sections[sec].is_code:              # padding between functions of one section is not code
             while out and out[-1] in (0xCC, 0x90):
                 out.pop()
+        else:
+            out = plain_data(out)
         h.update(f"{len(out)}|".encode() + bytes(out))
         return h.hexdigest()[:24]
 
@@ -181,17 +197,24 @@ def lines(path):
 def self_test():
     clang = ROOT / ".tools" / "llvm" / "bin" / "clang-cl.exe"
     base = """
+inline void *operator new(unsigned long long, void *p) { return p; }
 extern "C" int other(int); extern "C" int other2(int); static int table[4] = {3, 1, 4, 1}; static int count;
 struct S { int a; float b; };
 static int helper(int x) { return x * 7 + other(x); }
 extern "C" __declspec(noinline) int f(S *s, int i) { count++; return helper(s->a) + table[i & 3] + helper(i); }
 extern "C" const char *g(int i) { switch (i) { case 0: return "a"; case 1: return "bb"; case 2: other(1); return "c";
  case 3: other(5); return "d"; case 4: other2(2); return "e"; case 5: return "f"; } return 0; }
+namespace { int hidden; }
+extern "C" int h(int x) { hidden += x; return other(hidden); }
+namespace { struct V { virtual int v() { return other(3); } }; }
+extern "C" void *made(void *p) { return new (p) V; }
 extern "C" { extern const int shared[3]; const int shared[3] = {1, 2, 3}; }
 """
     cases = [   # (what, old text, new text, must be the same)
         ("a renamed field, argument and helper", None, None, True),
         ("a comment", "struct S", "// words\n// more words\nstruct S", True),
+        ("the same file in another folder", "struct S", "struct S", True),
+        ("another file-private variable", "namespace { int hidden; }", "namespace { long long hidden; }", False),
         ("another constant", "* 7", "* 9", False),
         ("another field", "s->a", "(int)s->b", False),
         ("another callee", "other2(2)", "other(2)", False),
