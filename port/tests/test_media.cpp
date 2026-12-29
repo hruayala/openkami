@@ -20,7 +20,8 @@ static int g_failures = 0;
 
 extern "C" const OkMediaApi* OkMediaGetApi();
 
-std::vector<uint8_t> makeTestMovie(uint64_t key, int pictures, const std::vector<uint8_t>& sound);  // test_movie.cpp
+std::vector<uint8_t> makeTestMovie(uint64_t key, int pictures, const std::vector<uint8_t>& sound, uint32_t width = 80,
+                                   uint32_t height = 48);  // test_movie.cpp
 int testMovieLevel(int number, int block);
 std::vector<uint8_t> makeTestSound(uint32_t frames);  // test_mixer.cpp
 
@@ -95,6 +96,28 @@ static void testMovies(const OkMediaApi* api)
                 CHECK(!loop || api->movieStatus(m) == 0);
                 api->movieDestroy(m);
             }
+    // A header that promises more than the pictures have: none is shown, and the movie ends. One that promises less is fine.
+    static const uint32_t kSizes[4][3] = {{1920, 1080, 0}, {81, 48, 0}, {80, 49, 0}, {72, 40, 1}};
+    for (const uint32_t* size : kSizes) {
+        const std::vector<uint8_t> file = makeTestMovie(key, 15, std::vector<uint8_t>(), size[0], size[1]);
+        FILE* f = std::fopen(kFile, "wb");
+        CHECK(f && std::fwrite(file.data(), 1, file.size(), f) == file.size());
+        if (f)
+            std::fclose(f);
+        void* m = api->movieCreate();
+        api->movieFile(m, kFile);
+        api->moviePrepare(m);
+        api->movieStart(m);
+        OkMovieFrame frame;
+        int taken = 0;
+        for (int i = 0; i < 3000 && api->movieStatus(m) != 6; i++, SDL_Delay(1)) {
+            api->movieFrame();
+            if (api->movieTake(m, &frame))
+                taken++;
+        }
+        CHECK(api->movieStatus(m) == 6 && (taken > 0) == (size[2] != 0));
+        api->movieDestroy(m);
+    }
     void* m = api->movieCreate();
     api->movieFile(m, "no such file");
     api->moviePrepare(m);

@@ -517,7 +517,12 @@ void Movie::readPictures()
             }
             more = c.kind == UsmChunk::kVideo;
             VideoFrame* f = more ? m_decoder.decode(m_reader.data(), c.size) : m_decoder.flush();
-            if (f) {
+            // The game reads as many pixels as the file's header says; a smaller picture is left out like a damaged one.
+            if (f && !m_decoder.covers(m_reader.info().width, m_reader.info().height)) {
+                SDL_LockMutex(m_mutex);
+                Mpeg1Decoder::release(f);
+                SDL_UnlockMutex(m_mutex);
+            } else if (f) {
                 pictures++;
                 if (!enqueue(f, pass))
                     return;

@@ -49,6 +49,11 @@ public:
 
     uint32_t width() const { return m_width; }
     uint32_t height() const { return m_height; }
+    // The planes hold a picture of this size. The container names a size too, and in a damaged file it can be larger.
+    bool covers(uint32_t width, uint32_t height) const
+    {
+        return m_memory && width <= uint32_t(m_columns) * 16 && height <= uint32_t(m_rows) * 16;
+    }
     uint32_t damaged() const { return m_damaged; }  // rows that could not be read to their end
     uint32_t pictures(int type) const { return m_pictures[type & 3]; }  // 1 I, 2 P, 3 B
 

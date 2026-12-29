@@ -3,6 +3,12 @@
 Changes that players, builders or contributors notice. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers are in `config/version.txt`.
 
+## Unreleased
+
+### Fixed
+- A damaged movie file whose header promises a larger picture than the movie has could make the game read past the picture.
+  Such pictures are now left out.
+
 ## 1.2.0 - 2026-12-28
 
 ### Added

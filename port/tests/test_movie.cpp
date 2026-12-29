@@ -211,6 +211,7 @@ void testPictures()
             CHECK(!d->decode(first.out.data(), first.out.size()));
             ok::VideoFrame* f = d->decode(second.out.data(), second.out.size());
             CHECK(f && f->number == 0);
+            CHECK(d->covers(kWidth, kHeight) && !d->covers(kWidth + 1, kHeight) && !d->covers(kWidth, kHeight + 1));
             if (!f)
                 return;
             const Picture past = take(f);
@@ -366,11 +367,12 @@ Bytes noise(size_t size, uint32_t seed)
     return b;
 }
 
-Bytes movie(const ok::UsmKey& key, const std::vector<Bytes>& video, const std::vector<Bytes>& sound, uint32_t pictures = 9, uint32_t rate = 29970)
+Bytes movie(const ok::UsmKey& key, const std::vector<Bytes>& video, const std::vector<Bytes>& sound, uint32_t pictures = 9, uint32_t rate = 29970,
+            uint32_t width = kWidth, uint32_t height = kHeight)
 {
     Bytes f;
     chunk(f, "CRID", 1, table({{"fmtver", 1}}));
-    chunk(f, "@SFV", 1, table({{"width", kWidth}, {"height", kHeight}, {"mpeg_dcprec", 11}, {"mpeg_codec", 1}, {"total_frames", pictures}, {"framerate_n", rate}, {"framerate_d", 1000}}));
+    chunk(f, "@SFV", 1, table({{"width", width}, {"height", height}, {"mpeg_dcprec", 11}, {"mpeg_codec", 1}, {"total_frames", pictures}, {"framerate_n", rate}, {"framerate_d", 1000}}));
     chunk(f, "@SFA", 1, table({{"audio_codec", 2}, {"sampling_rate", 48000}, {"total_samples", 320}, {"num_channels", 2}}));
     chunk(f, "@SFV", 2, Bytes(32, '#'));
     for (size_t i = 0; i < video.size(); i++) {
@@ -484,8 +486,9 @@ int runMovieTests()
     return g_failures;
 }
 
-// A whole movie for the player's test (test_media.cpp): flat pictures, 30 per second, and the given sound.
-std::vector<uint8_t> makeTestMovie(uint64_t key, int pictures, const std::vector<uint8_t>& sound)
+// A whole movie for the player's test (test_media.cpp): flat pictures, 30 per second, and the given sound. The size goes
+// into the file's header only; the pictures are always 80 x 48.
+std::vector<uint8_t> makeTestMovie(uint64_t key, int pictures, const std::vector<uint8_t>& sound, uint32_t width, uint32_t height)
 {
     std::vector<Bytes> video, parts;
     for (int i = 0; i < pictures; i++) {
@@ -497,7 +500,7 @@ std::vector<uint8_t> makeTestMovie(uint64_t key, int pictures, const std::vector
         const size_t from = sound.size() * size_t(i) / size_t(pictures), to = sound.size() * size_t(i + 1) / size_t(pictures);
         parts.push_back(Bytes(sound.begin() + long(from), sound.begin() + long(to)));
     }
-    return movie(ok::usmKey(key), video, parts, uint32_t(pictures), 30000);
+    return movie(ok::usmKey(key), video, parts, uint32_t(pictures), 30000, width, height);
 }
 
 int testMovieLevel(int number, int block) { return level(number, 0, block, 11) >> 3; }
