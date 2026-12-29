@@ -1,5 +1,6 @@
 #include "auto/lift.h"
 #include "game/F6Lift.h"
+#include "game/SlopeTilt.h"
 #include "openkami/Cheats.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
@@ -6747,11 +6748,12 @@ L_1803ac5ca:;
   xmm1 = xmm6;
   _mm_store_ss(MF((rsp + 0x4c)), xmm6);
 L_1803ac5d9:;
+  g_slopeTiltAim = _mm_cvtss_f32(xmm1);
   xmm0 = _mm_load_ss(MF((rsi + 0xb0)));
   xmm10 = _mm_load_ss(MF((u64)ext::DAT_180675a30));
   xmm1 = _mm_sub_ss(xmm1, xmm0);
   xmm7 = _mm_load_ss(MF((u64)ext::DAT_180675410));
-  xmm1 = _mm_mul_ss(xmm1, xmm10);
+  xmm1 = _mm_mul_ss(xmm1, SlopeTiltPart(xmm10));   // F6: approach per 30 Hz frame
   xmm1 = _mm_add_ss(xmm1, xmm0);
   _mm_store_ss(MF((rsi + 0xb0)), xmm1);
   xmm1 = _mm_xor_ps(xmm1, xmm7);
@@ -6790,12 +6792,17 @@ L_1803ac5d9:;
 L_1803ac6a7:;
   xmm10 = _mm_load_ss(MF((u64)ext::DAT_180675a30));
   M32((rsi + 0x10dc)) = (u32)((u32)r14);
+  if (SlopeTiltHolds(rsi, *(const float *)(M64((rsi + 0xa8)) + 4))) {   // OpenKami: no shaking downhill (SlopeTilt.h)
+    xmm1 = _mm_set_ss(g_slopeTiltAim);
+    goto L_1803ac5d9;
+  }
+  g_slopeTiltAim = 0.0f;
   { u8 a_ = (u8)rax, b_ = (u8)0x2u; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_1803ac6dc;
   xmm0 = _mm_load_ss(MF((rsi + 0xb0)));
   xmm1 = xmm8;
   xmm1 = _mm_sub_ss(xmm1, xmm0);
-  xmm1 = _mm_mul_ss(xmm1, xmm10);
+  xmm1 = _mm_mul_ss(xmm1, SlopeTiltPart(xmm10));   // F6: approach per 30 Hz frame
   xmm1 = _mm_add_ss(xmm1, xmm0);
   _mm_store_ss(MF((rsi + 0xb0)), xmm1);
 L_1803ac6dc:;
