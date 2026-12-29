@@ -1,5 +1,6 @@
 #include "auto/lift.h"
 #include "game/F6Lift.h"
+#include "game/SlowMotion.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
 // function.
@@ -5260,6 +5261,7 @@ L_18023d1b5:;
   rcx = (u32)((u32)0xcu);
   { u64 v_ = LIFT_CALL(ext::FUN_18023ab50, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   M8((u64)ext::DAT_1809c2220) = (u8)((u8)0x0u);
+  EndKillSlowMotion();   // OpenKami: the clock runs again from here, and nightfall would hold the slow motion
   goto L_18023d467;
 L_18023d1cb:;
   rcx = (u32)(M32((rcx + 0x1c)));

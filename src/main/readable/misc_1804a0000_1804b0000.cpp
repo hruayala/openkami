@@ -1,5 +1,8 @@
 #include "auto/d2auto.h"
 #include "game/F6Rd.h"
+#if defined(OPENKAMI_F6) || defined(__clang__)
+#include "game/SlowMotion.h"
+#endif
 // Readable source of main.dll functions without a class, 1804a0000_1804b0000: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -3280,6 +3283,9 @@ namespace ext { extern u8 DAT_1809c1e40[]; extern u8 DAT_180b661e0[]; extern u8 
 // FUNCTION: MAIN 0x1804af400
 extern "C" void FUN_1804af400(u64 param_1, s64 param_2)
 {
+#if defined(OPENKAMI_F6) || defined(__clang__)
+  EndSlowMotion();   // OpenKami: the scene's event flag would hold it until the scene is over
+#endif
   D2_LOCKCAS2_OR(*(u32 *)&(*(u32*)ext::DAT_180b6b2ac), 0x400);
   D2_LOCKCAS2_OR(*(u32 *)&(*(u32*)ext::DAT_180b6acc4), 0x800);
   ((u64(*)(s64))ext::FUN_180210770)((s64)((u64)(((u8 *)ext::DAT_1809c1e40))));

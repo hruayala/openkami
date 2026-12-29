@@ -19,6 +19,8 @@ Changes that players, builders or contributors notice. The format follows
   twice as often. They now behave as at 30 Hz. The bosses are not part of this change.
 - At 60 Hz, some things in the world, floor switches, characters and cameras moved or ran out of time twice as fast. They now
   take as long as at 30 Hz.
+- When night fell or day broke while the slow motion after a won battle was still on, the whole scene ran in slow motion.
+  Slow motion now ends when the battle closes or such a scene begins.
 - One kind of animal checked the wrong value to see whether its animation had ended. It now waits for the end, as in the
   original.
 
