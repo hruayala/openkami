@@ -6,6 +6,7 @@
 #include "openkami/LayoutDraw.h"
 #include "openkami/Trophies.h"
 
+#include <direct.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -60,6 +61,48 @@ static void TestFileLines()
     CHECK(strcmp(d, "2026-01-05") == 0, "format date");
     FormatTrophyDate(0, d, sizeof(d));
     CHECK(d[0] == '\0', "unknown date: empty");
+}
+
+static size_t ReadAll(const char* path, char* out, size_t cap)
+{
+    FILE* f = fopen(path, "rb");
+    size_t n = 0;
+    if (f) {
+        n = fread(out, 1, cap - 1, f);
+        fclose(f);
+    }
+    out[n] = '\0';
+    return n;
+}
+
+static void TestWriteInOneStep()
+{
+    _mkdir("build");
+    _mkdir("build/f6unit");
+    const char* path = "build/f6unit/write_trophies.txt";
+    const char* temp = "build/f6unit/write_trophies.txt.new";
+    static char all[4096];
+    remove(path);
+    CHECK(WriteTrophyFile(path, nullptr, "ID_1\n", 5) && ReadAll(path, all, sizeof(all)) == 5, "new file");
+    CHECK(WriteTrophyFile(path, path, "ID_2\t2026-12-09\n", 16), "add a line");
+    ReadAll(path, all, sizeof(all));
+    CHECK(strcmp(all, "ID_1\nID_2\t2026-12-09\n") == 0, "both lines");
+    CHECK(fopen(temp, "rb") == nullptr, "no temporary file left");
+    CHECK(!WriteTrophyFile("build/f6unit/other.txt", "build/f6unit/no such file", "", 0), "no source");
+    CHECK(fopen("build/f6unit/other.txt", "rb") == nullptr, "nothing written then");
+
+    // A list edited by hand: no end of line at its end. Longer than the copy's buffer.
+    FILE* f = fopen(path, "wb");
+    for (int i = 0; i < 300; i++)
+        fprintf(f, "NAME_%d\n", i);
+    fputs("LAST", f);
+    fclose(f);
+    const size_t before = ReadAll(path, all, sizeof(all));
+    CHECK(WriteTrophyFile(path, path, "ID_3\n", 5) && ReadAll(path, all, sizeof(all)) == before + 6, "long list");
+    int date;
+    CHECK(FindTrophyInFile(all, "NAME_0", &date) && FindTrophyInFile(all, "NAME_299", &date) &&
+          FindTrophyInFile(all, "LAST", &date) && FindTrophyInFile(all, "ID_3", &date), "every line is still there");
+    remove(path);
 }
 
 static void TestStateAndQueue()
@@ -560,6 +603,7 @@ int main()
 {
     TestToastFit();
     TestFileLines();
+    TestWriteInOneStep();
     TestStateAndQueue();
     TestTestList();
     TestGridModel();

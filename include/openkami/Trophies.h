@@ -38,6 +38,9 @@ extern const char kHiddenTrophyDesc[];      // "A hidden story trophy"
 bool FindTrophyInFile(const char* text, const char* name, int* date);
 // One line for `name` (with "\t<date>" when date != 0) and "\n"; returns its length (0 when it does not fit).
 size_t FormatTrophyLine(char* out, size_t cap, const char* name, int date);
+// Writes `path` in one step (a new file, then a rename): the contents of `from` (nullptr: none), then the n bytes of
+// `line`. False when `from` cannot be read whole or the new file cannot be written; `path` is then unchanged.
+bool WriteTrophyFile(const char* path, const char* from, const char* line, size_t n);
 // YYYYMMDD from a civil date; 0 when it is not a plausible date.
 int PackTrophyDate(int year, int month, int day);
 // UTC civil date (YYYYMMDD) of a FILETIME value (100 ns since 1601-01-01; GetSystemTimeAsFileTime, which main.dll

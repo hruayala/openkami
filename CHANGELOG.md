@@ -8,6 +8,8 @@ Changes that players, builders or contributors notice. The format follows
 ### Fixed
 - A damaged movie file whose header promises a larger picture than the movie has could make the game read past the picture.
   Such pictures are now left out.
+- `trophies.txt` is now replaced in one step, as saved games are. A crash or power cut at that moment cannot lose the list.
+- The trophy for all other trophies now comes right after the 50th, as in the original, not at the next start of the game.
 
 ## 1.2.0 - 2026-12-28
 

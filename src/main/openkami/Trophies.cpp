@@ -4,6 +4,8 @@
 // (tools/f6unit/openkami_trophies.cpp tests this file alone).
 #include "openkami/Trophies.h"
 
+#include "openkami/Settings.h"
+
 #include <stdio.h>
 #include <string.h>
 #if defined(_MSC_VER) && !defined(__clang__)
@@ -117,6 +119,43 @@ size_t FormatTrophyLine(char* out, size_t cap, const char* name, int date)
         return 0;
     }
     return size_t(n);
+}
+
+bool WriteTrophyFile(const char* path, const char* from, const char* line, size_t n)
+{
+    char temp[512];
+    const int length = snprintf(temp, sizeof(temp), "%s.new", path);
+    if (length < 0 || (size_t)length >= sizeof(temp))
+        return false;
+    FILE* in = nullptr;
+    long left = 0;
+    if (from != nullptr) {
+        in = fopen(from, "rb");
+        if (in == nullptr)
+            return false;
+        fseek(in, 0, SEEK_END);
+        left = ftell(in);
+        fseek(in, 0, SEEK_SET);
+    }
+    FILE* out = fopen(temp, "wb");
+    bool ok = out != nullptr && left >= 0;
+    char last = '\n';
+    while (ok && left > 0) {
+        char buf[512];
+        const size_t part = left < (long)sizeof(buf) ? (size_t)left : sizeof(buf);
+        ok = fread(buf, 1, part, in) == part && fwrite(buf, 1, part, out) == part;
+        last = buf[part - 1];
+        left -= (long)part;
+    }
+    if (in != nullptr)
+        fclose(in);
+    if (ok && n > 0 && last != '\n')   // edited by hand: the last line has no end
+        ok = fwrite("\n", 1, 1, out) == 1;
+    if (ok && n > 0)
+        ok = fwrite(line, 1, n, out) == n;
+    if (out != nullptr)
+        ok = fclose(out) == 0 && ok;
+    return ok && AtomicRename(temp, path);
 }
 
 int PackTrophyDate(int year, int month, int day)
