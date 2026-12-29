@@ -10,6 +10,7 @@ Changes that players, builders or contributors notice. The format follows
   Such pictures are now left out.
 - `trophies.txt` is now replaced in one step, as saved games are. A crash or power cut at that moment cannot lose the list.
 - The trophy for all other trophies now comes right after the 50th, as in the original, not at the next start of the game.
+- Saved games: a path that is too long is refused. Before, it was cut off and could name another file.
 
 ## 1.2.0 - 2026-12-28
 

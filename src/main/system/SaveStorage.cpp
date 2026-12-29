@@ -96,8 +96,10 @@ const char* saves_root() {
 }
 // The game's directory names start with "./" (m2::GetSaveDataRootDirectory() is "."): stored names do not.
 const char* stored_dir(const char* dir) { return dir[0] == '.' && dir[1] == '/' ? dir + 2 : dir; }
-void file_path(char* out, size_t n, const char* dir, const char* name) {
-    snprintf(out, n, "%s/%s/%s", saves_root(), stored_dir(dir), name);
+// False when the path does not fit: a cut-off path would name another file.
+bool file_path(char* out, size_t n, const char* dir, const char* name) {
+    int len = snprintf(out, n, "%s/%s/%s", saves_root(), stored_dir(dir), name);
+    return len >= 0 && size_t(len) < n;
 }
 bool read_whole(const char* path, u8** data, s64* size) {
     *data = NULL, *size = 0;
@@ -131,9 +133,9 @@ extern "C" u64 FUN_18014edc0(hx::String* dir, EntryList* out, char skip_param_sf
         e->name.~String();
     out->end = out->begin;
     char pattern[MAX_PATH];
-    file_path(pattern, sizeof(pattern), cstr(dir), "*");
+    bool fits = file_path(pattern, sizeof(pattern), cstr(dir), "*");
     WIN32_FIND_DATAA fd;
-    HANDLE h = FindFirstFileA(pattern, &fd);
+    HANDLE h = fits ? FindFirstFileA(pattern, &fd) : INVALID_HANDLE_VALUE;
     for (BOOL more = h != INVALID_HANDLE_VALUE; more; more = FindNextFileA(h, &fd)) {
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
             continue;
@@ -165,10 +167,9 @@ extern "C" u64 FUN_18014edc0(hx::String* dir, EntryList* out, char skip_param_sf
 // FUNCTION: MAIN 0x18014f580
 extern "C" u32 FUN_18014f580(hx::String* dir, hx::String* name, u32 offset, void* buf, u32* size) {
     char path[MAX_PATH];
-    file_path(path, sizeof(path), cstr(dir), cstr(name));
-    u8* data;
+    u8* data = NULL;
     s64 n;
-    if (!read_whole(path, &data, &n) || n == 0) {
+    if (!file_path(path, sizeof(path), cstr(dir), cstr(name)) || !read_whole(path, &data, &n) || n == 0) {
         mem_free(data);
         return kNotFound;
     }
@@ -187,12 +188,14 @@ extern "C" u32 FUN_18014f580(hx::String* dir, hx::String* name, u32 offset, void
 }
 
 // Writes len bytes at offset of "<dir>/<name>": the rest of an existing file is kept (its icon, picture and sound
-// files are replaced whole), the file grows as needed, truncate cuts it at offset + len. 0, or 0x8002b407.
+// files are replaced whole), the file grows as needed, truncate cuts it at offset + len. 0, or 0x8002b407 (also for a
+// negative offset or a path that is too long; the original checked neither).
 // FUNCTION: MAIN 0x18014fa70
 extern "C" s32 FUN_18014fa70(hx::String* dir, hx::String* name, s64 offset, const void* data, u64 len, char truncate) {
-    char path[MAX_PATH], folder[MAX_PATH];
-    file_path(path, sizeof(path), cstr(dir), cstr(name));
-    file_path(folder, sizeof(folder), cstr(dir), "");
+    char path[MAX_PATH], folder[MAX_PATH], temp[MAX_PATH];
+    if (offset < 0 || len > u64(0x7fffffffffffffffll - offset) || !file_path(path, sizeof(path), cstr(dir), cstr(name)) ||
+        !file_path(folder, sizeof(folder), cstr(dir), "") || strlen(path) + sizeof(".new") > sizeof(temp))
+        return s32(kIoFailure);
     folder[strlen(folder) - 1] = '\0';
     CreateDirectoryA(folder, NULL);
     u8* old = NULL;
@@ -217,7 +220,6 @@ extern "C" s32 FUN_18014fa70(hx::String* dir, hx::String* name, s64 offset, cons
         memcpy(out, old, size_t(u64(old_size) < size ? u64(old_size) : size));
     memcpy(out + offset, data, len);
     mem_free(old);
-    char temp[MAX_PATH];
     snprintf(temp, sizeof(temp), "%s.new", path);
     FILE* f = fopen(temp, "wb");
     bool ok = f != NULL && fwrite(out, 1, size_t(size), f) == size_t(size);
@@ -238,8 +240,8 @@ extern "C" s32 FUN_18014fa70(hx::String* dir, hx::String* name, s64 offset, cons
 // FUNCTION: MAIN 0x18014ed10
 extern "C" void FUN_18014ed10(hx::String* dir, hx::String* name) {
     char path[MAX_PATH];
-    file_path(path, sizeof(path), cstr(dir), cstr(name));
-    DeleteFileA(path);
+    if (file_path(path, sizeof(path), cstr(dir), cstr(name)))
+        DeleteFileA(path);
 }
 
 // The free storage in KB the save-data layer reports (the original: the cloud quota left). Plenty.
@@ -253,9 +255,9 @@ extern "C" void FUN_180150560(const char* dir) {
     hx::String path(m2::GetSaveDataRootDirectory());
     path += "/";
     path += dir;
-    file_path(pattern, sizeof(pattern), cstr(&path), "*");
+    bool fits = file_path(pattern, sizeof(pattern), cstr(&path), "*");
     WIN32_FIND_DATAA fd;
-    HANDLE h = FindFirstFileA(pattern, &fd);
+    HANDLE h = fits ? FindFirstFileA(pattern, &fd) : INVALID_HANDLE_VALUE;
     for (BOOL more = h != INVALID_HANDLE_VALUE; more; more = FindNextFileA(h, &fd)) {
         if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
             continue;
@@ -263,8 +265,8 @@ extern "C" void FUN_180150560(const char* dir) {
         if ((u32)((u64(*)(hx::String*))ext::FUN_18014e5a0)(&name) >= 2)
             continue;  // as the original's listing: data files only
         char file[MAX_PATH];
-        file_path(file, sizeof(file), cstr(&path), fd.cFileName);
-        DeleteFileA(file);
+        if (file_path(file, sizeof(file), cstr(&path), fd.cFileName))
+            DeleteFileA(file);
     }
     if (h != INVALID_HANDLE_VALUE)
         FindClose(h);
