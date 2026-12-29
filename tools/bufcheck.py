@@ -17,9 +17,13 @@ passed with an offset (`local_x + 16`) is checked against the size that is left.
 import argparse
 import csv
 import re
+import sys
 from pathlib import Path
 
 import pefile
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import source_names  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 WRITERS = {"FUN_180134f50": (0, 0x80), "FUN_1801690c0": (1, 0x50)}
@@ -98,7 +102,7 @@ def main():
     for f in linked_sources():
         if "lifted" in f.parts:
             continue        # lifted code keeps the original frame layout
-        text = f.read_text(errors="replace")
+        text = source_names.read(f)
         parts = fn_re.split(text)
         for i in range(1, len(parts), 2):
             addr, body = parts[i], parts[i + 1]

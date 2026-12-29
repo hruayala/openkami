@@ -44,6 +44,7 @@ write only to `build/` unless their description says otherwise.
 |---|---|
 | `check.py` | The main check: builds everything, compares it with the original, links it and runs the checks below. |
 | `bufcheck.py` | Finds stack buffers that are smaller than what a called function writes into them. |
+| `source_names.py` | Used by the checks: reads a source file with addresses in place of readable function names, so that a name never hides a call. |
 | `samecode.py` | Proves that a cleanup (names, comments, moved code) did not change the compiled game. |
 | `aligncheck.py` | Finds vectors that are not aligned to 16 bytes but are passed to code that needs it. |
 | `decompscan.py` | Finds two known mistakes in code translated from Ghidra: split stack arrays and wrongly forwarded calls. |

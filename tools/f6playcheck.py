@@ -22,6 +22,9 @@ import re
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import source_names  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 OBJ = "build/clang/MAIN/obj/"
 ERRORS = ROOT / "build" / "clang" / "MAIN" / "errors.tsv"
@@ -39,7 +42,7 @@ def src_of(obj):
 
 def read(p):
     try:
-        return p.read_text(encoding="utf-8", errors="replace").splitlines()
+        return source_names.read(p).splitlines()
     except OSError:
         return []
 
