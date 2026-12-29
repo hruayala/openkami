@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 #include "game/layout/an09.h"
 // Readable source of an09: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
@@ -188,11 +189,11 @@ extern "C" void FUN_1801e6d20(s64 param_1)
     if ((char)uVar4 != '\0') {
       *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
     }
-    **(float **)(param_1 + 0xa8) = *(float *)(param_1 + 0xe10) + **(float **)(param_1 + 0xa8);
+    **(float **)(param_1 + 0xa8) = F6RK(*(float *)(param_1 + 0xe10)) + **(float **)(param_1 + 0xa8);
     *(float *)(*(s64 *)(param_1 + 0xa8) + 8) =
-         *(float *)(param_1 + 0xe18) + *(float *)(*(s64 *)(param_1 + 0xa8) + 8);
-    *(float *)(param_1 + 0xe10) = *(float *)(param_1 + 0xe10) * 0.97f;
-    *(float *)(param_1 + 0xe18) = *(float *)(param_1 + 0xe18) * 0.97f;
+         F6RK(*(float *)(param_1 + 0xe18)) + *(float *)(*(s64 *)(param_1 + 0xa8) + 8);
+    *(float *)(param_1 + 0xe10) = *(float *)(param_1 + 0xe10) * F6RPow(0.97f);   // F6: damping per 30 Hz frame
+    *(float *)(param_1 + 0xe18) = *(float *)(param_1 + 0xe18) * F6RPow(0.97f);   // F6: damping per 30 Hz frame
     return;
   case 4:
     puVar2 = (u32 *)(*(u32 **)(param_1 + 0xe80));
@@ -204,8 +205,8 @@ extern "C" void FUN_1801e6d20(s64 param_1)
   case 5:
     ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
     psVar1 = (short *)((short *)(param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
-    if (*psVar1 == 0) {
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
       return;
     }
@@ -261,8 +262,8 @@ extern "C" float FUN_1801e7520(s64 *param_1)
     *(short *)((s64)param_1 + 0xe3c) = (short)(int)xin_XMM0_Da;
   case 1:
     psVar1 = (short *)((short *)((s64)param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
-    if (*psVar1 == 0) {
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(char *)((s64)param_1 + 0xe36) = *(char *)((s64)param_1 + 0xe36) + '\x01';
       return (float)(xin_XMM0_Da);
     }

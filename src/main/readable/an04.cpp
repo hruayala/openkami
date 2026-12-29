@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 #include "game/layout/an04.h"
 // Readable source of an04: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
@@ -137,8 +138,8 @@ extern "C" void FUN_1801dd4e0(s64 param_1)
       *(u8 *)(param_1 + 0xe36) = 6;
     }
     iVar1 = (int)(*(int *)(param_1 + 0x1170));
-    *(int *)(param_1 + 0x1170) = iVar1 + -1;
-    if (iVar1 == 0) {
+    *(int *)(param_1 + 0x1170) = iVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && iVar1 == 0) {
       xo_EAX_00 = (int)(((u64(*)(u64))ext::FUN_1801bd480)(0));
       *(u32 *)(param_1 + 0x1170) = xo_EAX_00 - 0xcU & 0x1f;
       if (4 < *(u8 *)(param_1 + 0xe37)) {
@@ -146,7 +147,7 @@ extern "C" void FUN_1801dd4e0(s64 param_1)
       }
       *(u8 *)(param_1 + 0xe37) = *(u8 *)(param_1 + 0xe37) + 1;
     }
-    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((u8 *)(param_1 + 0x1160)), (float)(0.20943952f));
+    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((u8 *)(param_1 + 0x1160)), (float)(F6RK(0.20943952f)));   // F6: turn limit per 30 Hz frame
     ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
     if (*(int *)(param_1 + 0xe88) == 0x504) {
       ((u64(*)(s64 *))ext::FUN_180203890)((s64 *)((s64 *)param_1));
@@ -603,8 +604,8 @@ extern "C" void FUN_1801df520(s64 param_1)
   case 3:
     ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
     psVar1 = (short *)((short *)(param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
-    if (*psVar1 == 0) {
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
       return;
     }

@@ -90,7 +90,7 @@ L_180200590:;
 L_180200623:;
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x1u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; M16((rsi + 0xe3c)) = (u16)(r_); }
+  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rsi + 0xe3c)) = (u16)(r_); }   // F6 (animals): 30 Hz frame timer
   if (!zf) goto L_1802006aa;
   M8((rsi + 0xe36)) = (u8)(M8((rsi + 0xe36)) + 1);
   rbp = M64((rsp + 0x58));
@@ -999,24 +999,25 @@ extern "C" __declspec(safebuffers) void FUN_180202dc0_lbody(LiftRegs *io_, const
 L_180202de0:;
   xmm1 = _mm_load_ss(MF((rbx + 0xe48)));
   rcx = rbx;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rbx + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180678894)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rbx + 0xe48)), xmm0);
 L_180202e08:;
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_load_ss(MF((rax)));
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rbx + 0xe10))));
+  xmm0 = _mm_add_ss(xmm0, F6K(_mm_load_ss(MF((rbx + 0xe10)))));   // F6 (animals): speed per 30 Hz frame
   _mm_store_ss(MF((rax)), xmm0);
-  xmm0 = _mm_load_ss(MF((rbx + 0xe18)));
+  xmm0 = F6K(_mm_load_ss(MF((rbx + 0xe18))));   // F6 (animals): speed per 30 Hz frame
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
   xmm1 = _mm_load_ss(MF((rbx + 0xe10)));
   xmm0 = _mm_load_ss(MF((rbx + 0xe18)));
-  xmm1 = _mm_mul_ss(xmm1, _mm_load_ss(MF((u64)ext::DAT_180678894)));
+  xmm1 = _mm_mul_ss(xmm1, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
   rax = M64((rbx + 0xa8));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180678894)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rbx + 0xe10)), xmm1);
   _mm_store_ss(MF((rbx + 0xe18)), xmm0);
   xmm1 = _mm_load_ss(MF((rax + 0x4)));

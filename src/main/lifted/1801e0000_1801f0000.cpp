@@ -497,9 +497,10 @@ L_1801e0c3c:;
 L_1801e0c4d:;
   rdx = (rsi + 0x1160);
   rcx = rsi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801e0c5c:;
-  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x1u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; M16((rsi + 0xe3c)) = (u16)(r_); }
+  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rsi + 0xe3c)) = (u16)(r_); }   // F6 (animals): 30 Hz frame timer
   if (!zf) goto L_1801e0d47;
   { u64 v_ = LIFT_CALL(ext::FUN_1801bd480, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rax = (rax & ~0xffull) | (u8)((u8)rax & (u8)0x3u);
@@ -538,7 +539,7 @@ L_1801e0c8c:;
 L_1801e0d2f:;
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x1u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; M16((rsi + 0xe3c)) = (u16)(r_); }
+  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rsi + 0xe3c)) = (u16)(r_); }   // F6 (animals): 30 Hz frame timer
   if (!zf) goto L_1801e0d47;
   M8((rsi + 0xe36)) = (u8)(M8((rsi + 0xe36)) + 1);
 L_1801e0d47:;
@@ -663,8 +664,8 @@ L_1801e0f05:;
 L_1801e0f2d:;
   rcx = (u32)(M32((rsi + 0x1170)));
   rax = (u32)((rcx - 0x1));
-  M32((rsi + 0x1170)) = (u32)((u32)rax);
-  { u32 a_ = (u32)rcx, b_ = (u32)rcx; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
+  M32((rsi + 0x1170)) = (u32)((u32)rcx - F6LN30());   // F6 (animals): 30 Hz frame timer
+  { u32 a_ = (u32)rcx, b_ = (u32)rcx; u32 r_ = (u32)(a_ & b_); zf = (F6LN30() != 0 && r_ == 0); }
   if (!zf) goto L_1801e0f6b;
   { u64 v_ = LIFT_CALL(ext::FUN_1801bd480, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rax = (u32)((u32)rax - (u32)0xcu);
@@ -681,6 +682,7 @@ L_1801e0f6b:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c38));
   rdx = (rsi + 0x1160);
   rcx = rsi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -1004,9 +1006,10 @@ L_1801e1d2c:;
 L_1801e1d3d:;
   rdx = (rsi + 0x1160);
   rcx = rsi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801e1d4c:;
-  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x1u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; M16((rsi + 0xe3c)) = (u16)(r_); }
+  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rsi + 0xe3c)) = (u16)(r_); }   // F6 (animals): 30 Hz frame timer
   if (!zf) goto L_1801e1e37;
   { u64 v_ = LIFT_CALL(ext::FUN_1801bd480, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rax = (rax & ~0xffull) | (u8)((u8)rax & (u8)0x3u);
@@ -1045,7 +1048,7 @@ L_1801e1d7c:;
 L_1801e1e1f:;
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x1u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; M16((rsi + 0xe3c)) = (u16)(r_); }
+  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rsi + 0xe3c)) = (u16)(r_); }   // F6 (animals): 30 Hz frame timer
   if (!zf) goto L_1801e1e37;
   M8((rsi + 0xe36)) = (u8)(M8((rsi + 0xe36)) + 1);
 L_1801e1e37:;
@@ -1148,6 +1151,7 @@ L_1801e216f:;
 L_1801e21c3:;
   xmm1 = _mm_load_ss(MF((u64)ext::DAT_180678080));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1801e26be;
 L_1801e21d8:;
@@ -1187,6 +1191,7 @@ L_1801e225a:;
   xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180672ed8)));
   xmm0 = _mm_xor_ps(xmm0, _mm_loadu_ps(MF((u64)ext::DAT_180675410)));
   xmm1 = xmm0;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1801e26be;
 L_1801e2286:;
@@ -1233,14 +1238,15 @@ L_1801e2314:;
   if (!zf) goto L_1801e2349;
   M8((rsi + 0xe37)) = (u8)(M8((rsi + 0xe37)) + 1);
 L_1801e2349:;
-  M16((rsi + 0xe3e)) = (u16)(M16((rsi + 0xe3e)) - 1);
+  M16((rsi + 0xe3e)) = (u16)(M16((rsi + 0xe3e)) - (u16)F6LN30());   // F6 (animals): 30 Hz frame timer
   { u16 a_ = M16((rsi + 0xe3e)), b_ = (u16)0x0u; u16 r_ = (u16)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 15); zf = r_ == 0; sf = (u8)(r_ >> 15); }
   if ((!zf & (sf == of))) goto L_1801e26be;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675d5c)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180675d5c))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -1329,14 +1335,15 @@ L_1801e2508:;
   rcx = rsi;
   _mm_store_ss(MF((rsi + 0xb4)), xmm0);
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  M16((rsi + 0xe3e)) = (u16)(M16((rsi + 0xe3e)) - 1);
+  M16((rsi + 0xe3e)) = (u16)(M16((rsi + 0xe3e)) - (u16)F6LN30());   // F6 (animals): 30 Hz frame timer
   { u16 a_ = M16((rsi + 0xe3e)), b_ = (u16)0x0u; u16 r_ = (u16)(a_ - b_); of = (u8)(((a_ ^ b_) & (a_ ^ r_)) >> 15); zf = r_ == 0; sf = (u8)(r_ >> 15); }
   if ((!zf & (sf == of))) goto L_1801e268a;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675d5c)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180675d5c))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -1478,6 +1485,7 @@ L_1801e2a3a:;
 L_1801e2a79:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c08));
 L_1801e2a81:;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = M64((rbx + 0xa8));
   rdx = (rsp + 0x40);
@@ -1556,6 +1564,7 @@ L_1801e3061:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c34));
   rdx = (rdi + 0x1160);
   rcx = rdi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = M64((rdi + 0xa8));
   r8 = (rdi + 0x1160);
@@ -1803,6 +1812,7 @@ L_1801e3635:;
   r8 = (rdi + 0x11a0);
   xmm1 = _mm_load_ss(MF((rdi + 0xb4)));
   rcx = M64((rdi + 0xa8));
+  xmm3 = F6K(xmm3);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802ddf90, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rdi + 0xb4))));
   { u64 v_ = LIFT_CALL(ext::FUN_18013f2e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -1821,16 +1831,16 @@ L_1801e3689:;
   if (cf) goto L_1801e36fa;
   rax = M64((rdi + 0xa8));
   xmm0 = _mm_load_ss(MF((rax)));
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rdi + 0xe10))));
+  xmm0 = _mm_add_ss(xmm0, F6K(_mm_load_ss(MF((rdi + 0xe10)))));   // F6 (animals): speed per 30 Hz frame
   _mm_store_ss(MF((rax)), xmm0);
-  xmm0 = _mm_load_ss(MF((rdi + 0xe18)));
+  xmm0 = F6K(_mm_load_ss(MF((rdi + 0xe18))));   // F6 (animals): speed per 30 Hz frame
   rax = M64((rdi + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
   xmm1 = _mm_load_ss(MF((rdi + 0xe10)));
   xmm0 = _mm_load_ss(MF((rdi + 0xe18)));
-  xmm1 = _mm_mul_ss(xmm1, _mm_load_ss(MF((u64)ext::DAT_180678894)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180678894)));
+  xmm1 = _mm_mul_ss(xmm1, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rdi + 0xe10)), xmm1);
   _mm_store_ss(MF((rdi + 0xe18)), xmm0);
 L_1801e36fa:;
@@ -1938,8 +1948,8 @@ L_1801e3b42:;
 L_1801e3b6a:;
   rcx = (u32)(M32((rsi + 0x1170)));
   rax = (u32)((rcx - 0x1));
-  M32((rsi + 0x1170)) = (u32)((u32)rax);
-  { u32 a_ = (u32)rcx, b_ = (u32)rcx; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
+  M32((rsi + 0x1170)) = (u32)((u32)rcx - F6LN30());   // F6 (animals): 30 Hz frame timer
+  { u32 a_ = (u32)rcx, b_ = (u32)rcx; u32 r_ = (u32)(a_ & b_); zf = (F6LN30() != 0 && r_ == 0); }
   if (!zf) goto L_1801e3ba8;
   { u64 v_ = LIFT_CALL(ext::FUN_1801bd480, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rax = (u32)((u32)rax - (u32)0xcu);
@@ -1956,6 +1966,7 @@ L_1801e3ba8:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c38));
   rdx = (rsi + 0x1160);
   rcx = rsi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -2820,9 +2831,10 @@ L_1801e4fff:;
   if ((!zf & (sf == of))) goto L_1801e517e;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675d5c)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180675d5c))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -3051,6 +3063,7 @@ L_1801e58ec:;
   rdx = (rsi + 0x1160);
   M32((rsi + 0x10fc)) = (u32)(M32((rsi + 0x10fc)) | (u32)0x20u);
   rcx = rsi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -3149,6 +3162,7 @@ L_1801e5ac8:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c08));
   rdx = (rsi + 0x1160);
   rcx = rsi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = M64((rsi + 0xa8));
   r8 = (rsi + 0x1160);
@@ -3230,6 +3244,7 @@ L_1801e5c38:;
   xmm1 = _mm_load_ss(MF((rsi + 0xb4)));
   rcx = M64((rsi + 0xa8));
   r8 = M64((rax + 0xa8));
+  xmm3 = F6K(xmm3);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802ddf90, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rsi + 0xb4))));
   { u64 v_ = LIFT_CALL(ext::FUN_18013f2e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -3246,7 +3261,7 @@ L_1801e5c38:;
   { u64 v_ = LIFT_CALL(ext::FUN_1802dc7b0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801e5ce1:;
   xmm0 = _mm_load_ss(MF((rsi + 0xd20)));
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180679c70)));
+  xmm0 = _mm_sub_ss(xmm0, F6K(_mm_load_ss(MF((u64)ext::DAT_180679c70))));   // F6 (animals): ramp per 30 Hz frame
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm6), _mm_cvtss_f32(xmm0)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   _mm_store_ss(MF((rsi + 0xd20)), xmm0);
   if ((cf | zf)) goto L_1801e5d08;
@@ -3477,6 +3492,7 @@ L_1801e6041:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c34));
   rdx = (rdi + 0x1160);
   rcx = rdi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = M64((rdi + 0xa8));
   r8 = (rdi + 0x1160);
@@ -3893,6 +3909,7 @@ L_1801e7150:;
 L_1801e7161:;
   rdx = (rdi + 0x1160);
   rcx = rdi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801e7170:;
   { u16 a_ = M16((rdi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rdi + 0xe3c)) = (u16)(r_); }   // F6 (R4 Q4): an09 30 Hz frame timer
@@ -4042,8 +4059,8 @@ L_1801e73d2:;
 L_1801e73fa:;
   rcx = (u32)(M32((rsi + 0x1170)));
   rax = (u32)((rcx - 0x1));
-  M32((rsi + 0x1170)) = (u32)((u32)rax);
-  { u32 a_ = (u32)rcx, b_ = (u32)rcx; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
+  M32((rsi + 0x1170)) = (u32)((u32)rcx - F6LN30());   // F6 (animals): 30 Hz frame timer
+  { u32 a_ = (u32)rcx, b_ = (u32)rcx; u32 r_ = (u32)(a_ & b_); zf = (F6LN30() != 0 && r_ == 0); }
   if (!zf) goto L_1801e7438;
   { u64 v_ = LIFT_CALL(ext::FUN_1801bd480, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rax = (u32)((u32)rax - (u32)0xcu);
@@ -4060,6 +4077,7 @@ L_1801e7438:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c38));
   rdx = (rsi + 0x1160);
   rcx = rsi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -4550,6 +4568,7 @@ L_1801e8150:;
 L_1801e8161:;
   rdx = (rdi + 0x1160);
   rcx = rdi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801e8170:;
   { u16 a_ = M16((rdi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rdi + 0xe3c)) = (u16)(r_); }   // F6 (R4 Q4): an09 30 Hz frame timer
@@ -4905,6 +4924,7 @@ L_1801e86ec:;
 L_1801e8746:;
   xmm1 = _mm_load_ss(MF((u64)ext::DAT_180678080));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1801e8bb2;
 L_1801e875b:;
@@ -4937,6 +4957,7 @@ L_1801e87b9:;
   xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180672ed8)));
   xmm0 = _mm_xor_ps(xmm0, _mm_loadu_ps(MF((u64)ext::DAT_180675410)));
   xmm1 = xmm0;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1801e8bb2;
 L_1801e87e5:;
@@ -4980,9 +5001,10 @@ L_1801e887d:;
   if ((!zf & (sf == of))) goto L_1801e8bb2;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675d5c)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180675d5c))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -5072,9 +5094,10 @@ L_1801e8a1a:;
   if ((!zf & (sf == of))) goto L_1801e8b91;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675d5c)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180675d5c))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -5303,6 +5326,7 @@ L_1801e8f1a:;
 L_1801e8f59:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c08));
 L_1801e8f61:;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = M64((rbx + 0xa8));
   rdx = (rsp + 0x40);
@@ -5381,6 +5405,7 @@ L_1801e93c1:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c34));
   rdx = (rdi + 0x1160);
   rcx = rdi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = M64((rdi + 0xa8));
   r8 = (rdi + 0x1160);
@@ -5658,16 +5683,16 @@ L_1801e9c54:;
   M8((rsi + 0xe36)) = (u8)(M8((rsi + 0xe36)) + 1);
 L_1801e9c83:;
   xmm0 = _mm_load_ss(MF((rax)));
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rsi + 0xe10))));
+  xmm0 = _mm_add_ss(xmm0, F6K(_mm_load_ss(MF((rsi + 0xe10)))));   // F6 (animals): speed per 30 Hz frame
   _mm_store_ss(MF((rax)), xmm0);
-  xmm0 = _mm_load_ss(MF((rsi + 0xe18)));
+  xmm0 = F6K(_mm_load_ss(MF((rsi + 0xe18))));   // F6 (animals): speed per 30 Hz frame
   rax = M64((rsi + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
   xmm1 = _mm_load_ss(MF((rsi + 0xe10)));
   xmm0 = _mm_load_ss(MF((rsi + 0xe18)));
-  xmm1 = _mm_mul_ss(xmm1, _mm_load_ss(MF((u64)ext::DAT_180678894)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180678894)));
+  xmm1 = _mm_mul_ss(xmm1, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe10)), xmm1);
   _mm_store_ss(MF((rsi + 0xe18)), xmm0);
   rsp = rsp + (u64)0x50ull;
@@ -5867,6 +5892,7 @@ L_1801e9ff2:;
 L_1801ea003:;
   rdx = (rsi + 0x1160);
   rcx = rsi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801ea012:;
   { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rsi + 0xe3c)) = (u16)(r_); }   // F6 (R4 Q4): an0b 30 Hz frame timer
@@ -6581,6 +6607,7 @@ L_1801eb312:;
 L_1801eb323:;
   rdx = (rsi + 0x1160);
   rcx = rsi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801eb332:;
   { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rsi + 0xe3c)) = (u16)(r_); }   // F6 (R4 Q4): an0b 30 Hz frame timer
@@ -6953,6 +6980,7 @@ L_1801eb90b:;
 L_1801eb965:;
   xmm1 = _mm_load_ss(MF((u64)ext::DAT_180678080));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1801ebbd1;
 L_1801eb97a:;
@@ -6985,6 +7013,7 @@ L_1801eb9d7:;
   xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180672ed8)));
   xmm0 = _mm_xor_ps(xmm0, _mm_loadu_ps(MF((u64)ext::DAT_180675410)));
   xmm1 = xmm0;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1801ebbd1;
 L_1801eba03:;
@@ -7035,9 +7064,10 @@ L_1801ebabe:;
   if ((!zf & (sf == of))) goto L_1801ebbd1;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675d5c)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180675d5c))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -7146,9 +7176,10 @@ L_1801ebc9f:;
   if ((!zf & (sf == of))) goto L_1801ebe2f;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675d5c)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180675d5c))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -7617,16 +7648,16 @@ L_1801ed0a4:;
   M8((rsi + 0xe36)) = (u8)(M8((rsi + 0xe36)) + 1);
 L_1801ed0ea:;
   xmm0 = _mm_load_ss(MF((rax)));
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rsi + 0xe10))));
+  xmm0 = _mm_add_ss(xmm0, F6K(_mm_load_ss(MF((rsi + 0xe10)))));   // F6 (animals): speed per 30 Hz frame
   _mm_store_ss(MF((rax)), xmm0);
-  xmm0 = _mm_load_ss(MF((rsi + 0xe18)));
+  xmm0 = F6K(_mm_load_ss(MF((rsi + 0xe18))));   // F6 (animals): speed per 30 Hz frame
   rax = M64((rsi + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
   xmm1 = _mm_load_ss(MF((rsi + 0xe10)));
   xmm0 = _mm_load_ss(MF((rsi + 0xe18)));
-  xmm1 = _mm_mul_ss(xmm1, _mm_load_ss(MF((u64)ext::DAT_180678894)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180678894)));
+  xmm1 = _mm_mul_ss(xmm1, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe10)), xmm1);
   _mm_store_ss(MF((rsi + 0xe18)), xmm0);
   rsp = rsp + (u64)0x50ull;
@@ -7827,8 +7858,8 @@ L_1801ed615:;
 L_1801ed640:;
   rcx = (u32)(M32((rdi + 0x1170)));
   rax = (u32)((rcx - 0x1));
-  M32((rdi + 0x1170)) = (u32)((u32)rax);
-  { u32 a_ = (u32)rcx, b_ = (u32)rcx; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
+  M32((rdi + 0x1170)) = (u32)((u32)rcx - F6LN30());   // F6 (animals): 30 Hz frame timer
+  { u32 a_ = (u32)rcx, b_ = (u32)rcx; u32 r_ = (u32)(a_ & b_); zf = (F6LN30() != 0 && r_ == 0); }
   if (!zf) goto L_1801ed664;
   { u64 v_ = LIFT_CALL(ext::FUN_1801bd480, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rax = (u32)((u32)rax - (u32)0x2u);
@@ -7838,6 +7869,7 @@ L_1801ed664:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c38));
   rdx = (rdi + 0x1160);
   rcx = rdi;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm1 = _mm_load_ss(MF((u64)ext::DAT_180675a30));
   rcx = rdi;
@@ -7903,14 +7935,15 @@ L_1801ed762:;
   xmm2 = _mm_mul_ss(xmm2, xmm4);
   xmm3 = _mm_sub_ss(xmm3, xmm0);
   _mm_store_ss(MF((rsp + 0x20)), xmm7);
-  xmm3 = _mm_mul_ss(xmm3, _mm_load_ss(MF((u64)ext::DAT_18067292c)));
+  xmm3 = _mm_mul_ss(xmm3, F6A(_mm_load_ss(MF((u64)ext::DAT_18067292c))));   // F6 (animals): approach per 30 Hz frame
   xmm3 = _mm_add_ss(xmm3, xmm0);
   xmm0 = _mm_load_ss(MF((rdi + 0xe4c)));
   xmm2 = _mm_sub_ss(xmm2, xmm0);
   _mm_store_ss(MF((rdi + 0xe48)), xmm3);
-  xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_18067292c)));
+  xmm2 = _mm_mul_ss(xmm2, F6A(_mm_load_ss(MF((u64)ext::DAT_18067292c))));   // F6 (animals): approach per 30 Hz frame
   xmm2 = _mm_add_ss(xmm2, xmm0);
   _mm_store_ss(MF((rdi + 0xe4c)), xmm2);
+  xmm2 = F6K(xmm2); xmm3 = F6K(xmm3);   // F6 (animals): speed per 30 Hz frame
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180671350), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm2 = _mm_load_ss(MF((rdi + 0xb4)));
   rdx = (rsp + 0x40);
@@ -7927,9 +7960,11 @@ L_1801ed762:;
   xmm7 = _mm_loadu_ps(MF((rsp + 0x50)));
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180679c90));
   if (cf) goto L_1801ed84d;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1801ed852;
 L_1801ed84d:;
+  xmm2 = F6K(xmm2);   // F6 (animals): turn limit per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e030, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801ed852:;
   rax = M64((rdi + 0xa8));
@@ -8525,6 +8560,7 @@ L_1801ee7a8:;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm1 = _mm_load_ss(MF((u64)ext::DAT_180675b28));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rax = M64((rsi + 0xa8));
   xmm0 = _mm_load_ss(MF((rsi + 0xe50)));
@@ -8601,9 +8637,10 @@ L_1801ee8d9:;
 L_1801ee933:;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180678894)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -8655,6 +8692,7 @@ L_1801eea25:;
   xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180672ed8)));
   xmm0 = _mm_xor_ps(xmm0, _mm_loadu_ps(MF((u64)ext::DAT_180675410)));
   xmm1 = xmm0;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1801eee43;
 L_1801eea4d:;
@@ -8704,9 +8742,10 @@ L_1801eeb04:;
   if ((!zf & (sf == of))) goto L_1801eee43;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675d5c)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180675d5c))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -8797,9 +8836,10 @@ L_1801eecb0:;
   if ((!zf & (sf == of))) goto L_1801eee22;
   xmm1 = _mm_load_ss(MF((rsi + 0xe48)));
   rcx = rsi;
+  xmm1 = F6K(xmm1);   // F6 (animals): distance per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rsi + 0xe48)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180675d5c)));
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180675d5c))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe48)), xmm0);
   xmm0 = DP(_mm_cvtps_pd(xmm0));
   { int c_ = lift_fcmp(_mm_cvtsd_f64(PD(xmm0)), _mm_cvtsd_f64(PD(DP(_mm_load_sd(MD((u64)ext::DAT_180679c28)))))); cf = (u8)(c_ & 1); }
@@ -9011,17 +9051,17 @@ L_1801ef937:;
   rax = M64((rsi + 0xa8));
 L_1801ef93e:;
   xmm0 = _mm_load_ss(MF((rax)));
-  xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rsi + 0xe10))));
+  xmm0 = _mm_add_ss(xmm0, F6K(_mm_load_ss(MF((rsi + 0xe10)))));   // F6 (animals): speed per 30 Hz frame
   rbp = M64((rsp + 0x68));
   _mm_store_ss(MF((rax)), xmm0);
-  xmm0 = _mm_load_ss(MF((rsi + 0xe18)));
+  xmm0 = F6K(_mm_load_ss(MF((rsi + 0xe18))));   // F6 (animals): speed per 30 Hz frame
   rax = M64((rsi + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
   xmm1 = _mm_load_ss(MF((rsi + 0xe10)));
   xmm0 = _mm_load_ss(MF((rsi + 0xe18)));
-  xmm1 = _mm_mul_ss(xmm1, _mm_load_ss(MF((u64)ext::DAT_180678894)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180678894)));
+  xmm1 = _mm_mul_ss(xmm1, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
+  xmm0 = _mm_mul_ss(xmm0, F6D(_mm_load_ss(MF((u64)ext::DAT_180678894))));   // F6 (animals): damping per 30 Hz frame
   _mm_store_ss(MF((rsi + 0xe10)), xmm1);
   _mm_store_ss(MF((rsi + 0xe18)), xmm0);
   rsp = rsp + (u64)0x50ull;
@@ -9051,7 +9091,7 @@ L_1801ef9a2:;
 L_1801efa06:;
   rcx = rsi;
   { u64 v_ = LIFT_CALL(ext::FUN_1804b9c80, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)0x1u; u16 r_ = (u16)(a_ - b_); zf = r_ == 0; M16((rsi + 0xe3c)) = (u16)(r_); }
+  { u16 a_ = M16((rsi + 0xe3c)), b_ = (u16)F6LN30(); u16 r_ = (u16)(a_ - b_); zf = (b_ != 0 && r_ == 0); M16((rsi + 0xe3c)) = (u16)(r_); }   // F6 (animals): 30 Hz frame timer
   if (!zf) goto L_1801efa83;
   M8((rsi + 0xe36)) = (u8)(M8((rsi + 0xe36)) + 1);
   rbp = M64((rsp + 0x68));

@@ -115,9 +115,9 @@ extern "C" void FUN_1801dc280(s64 param_1)
       fVar3 = (float)(((float(*)())ext::FUN_1801bd580)());
       fVar3 = (float)(fVar3 * 1.6f);
     }
-    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)(param_1), (float)(-(fVar3 * 10.0f)));
+    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)(param_1), (float)(F6RK(-(fVar3 * 10.0f))));   // F6: distance per 30 Hz frame
   }
-  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) + -1;
+  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) - F6RN30();   // F6: 30 Hz frame timer
   if (*(short *)(param_1 + 0xe3c) < 1) {
     xo_AL = (u8)(((u64(*)(u64))ext::FUN_1801bd480)(0));
     *(u8 *)(param_1 + 0xe34) = 1;

@@ -1,5 +1,6 @@
 #include "game/SetPieces.h"
 #include "game/UnknownSystems.h"
+#include "game/F6Hand.h"
 
 using wk::math::cVec;
 template<class T> static __forceinline T& af(void* p, unsigned int o)
@@ -143,8 +144,8 @@ void FUN_180200320(cObj* p)
         start(p, 0x28, 4); ++p->m_motionStep; af<unsigned int>(p, 0x1170) = 0; af<short>(p, 0xe3e) = 10;
     case 1: {
         ext::FUN_1802030b0(p, 50.0f, 10, 0x100);
-        if (FUN_1804b9c80(p)) p->turnToward(af<cVec>(p, 0x1160), 0.2617994f);
-        else p->turnToward(af<cVec>(p, 0x1160), 0.13962634f);
+        if (FUN_1804b9c80(p)) p->turnToward(af<cVec>(p, 0x1160), F6HK(0.2617994f));
+        else p->turnToward(af<cVec>(p, 0x1160), F6HK(0.13962634f));
         cVec d = p->m_worldPos->subXZ(af<cVec>(p, 0x1160));
         if (d.magnitude() < 20.0f && !(ext::FUN_1801bd6d0() & 1)) {
             reset(p, 3);
@@ -171,7 +172,7 @@ void FUN_180200840(cObj* p)
     case 0: start(p, 0x20, 10); ++p->m_motionStep; af<unsigned int>(p, 0x1170) = 0;
     case 1: {
         ext::FUN_1802030b0(p, 50.0f, 10, 0x100);
-        p->turnToward(af<cVec>(p, 0x1160), 0.06981317f);
+        p->turnToward(af<cVec>(p, 0x1160), F6HK(0.06981317f));
         cVec d = p->m_worldPos->subXZ(af<cVec>(p, 0x1160));
         if (d.magnitude() < 20.0f && !(ext::FUN_1801bd6d0() & 1)) {
             reset(p, 3);

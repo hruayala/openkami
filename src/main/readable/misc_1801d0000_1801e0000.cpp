@@ -740,7 +740,7 @@ extern "C" void FUN_1801d7990(s64 param_1)
   else if (*(char *)(param_1 + 0xe36) != '\x01') {
     return;
   }
-  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((u8 *)(param_1 + 0x1160)), (float)(0.13962634f));
+  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((u8 *)(param_1 + 0x1160)), (float)(F6RK(0.13962634f)));   // F6: turn limit per 30 Hz frame
   uVar4 = (u64)(((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1)));
   if ((char)uVar4 != '\0') {
     xo_AL_00 = (u8)(((u64(*)())ext::FUN_1801bd480)());
@@ -846,8 +846,8 @@ extern "C" void FUN_1801d7ff0(s64 param_1)
   case 3:
     ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
     psVar1 = (short *)((short *)(param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
-    if (*psVar1 == 0) {
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
       return;
     }
@@ -917,7 +917,7 @@ extern "C" float FUN_1801d8200(s64 param_1)
       pcVar5 = (d2cVec *)(*(d2cVec **)(lVar3 + 0xa8));
     }
     ((u64(*)(u64, u64))(*(void **)ext::DAT_180671360))((u64)((d2cVec *)(param_1 + 0x1160)), (u64)(pcVar5));
-    xo_XMM0_Da_00 = (float)(((float(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0x1160)), (float)(0.13962634f)));
+    xo_XMM0_Da_00 = (float)(((float(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0x1160)), (float)(F6RK(0.13962634f))));   // F6: turn limit per 30 Hz frame
     fVar6 = (float)(xo_XMM0_Da_00);
   }
   return (float)(fVar6);
@@ -972,7 +972,7 @@ LAB_1801d8503:
   *(char *)(param_1 + 0xe37) = *(char *)(param_1 + 0xe37) + '\x01';
 LAB_1801d851c:
   ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
-  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) + -1;
+  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) - F6RN30();   // F6: 30 Hz frame timer
   if (*(short *)(param_1 + 0xe3c) < 1) {
     if (*(char *)(param_1 + 0xe36) == '\x03') {
       *(u32 *)(param_1 + 0xe34) = 0x201;
@@ -1005,14 +1005,14 @@ extern "C" void FUN_1801d8560(s64 param_1)
     *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
     *(u16 *)(param_1 + 0xe3c) = xo_AL + 0x5a;
   }
-  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0xe10)), (float)(0.034906585f));
+  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0xe10)), (float)(F6RK(0.034906585f)));   // F6: turn limit per 30 Hz frame
   ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
   this_ = (d2cVec *)(((u64(*)(u64, u64, u64))(*(void **)ext::DAT_180671248))((u64)((d2cVec *)(param_1 + 0xe10)), (u64)(&local_18), (u64)(*(d2cVec **)(param_1 + 0xa8))));
   fVar2 = (float)(((float(*)(u64))(*(void **)ext::DAT_180670db8))((u64)(this_)));
   if (fVar2 < 5.0f) {
     *(u16 *)(param_1 + 0xe3c) = 1;
   }
-  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) + -1;
+  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) - F6RN30();   // F6: 30 Hz frame timer
   if (*(short *)(param_1 + 0xe3c) < 1) {
     xo_AL_00 = (u8)(((u64(*)())ext::FUN_1801bd480)());
     *(u16 *)(param_1 + 0xe34) = 1;

@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 #include "game/layout/an18.h"
 // Readable source of an18: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
@@ -18,7 +19,7 @@ extern "C" void FUN_1801efe30(layout::an18 *self)
   ((u64(*)(u64, int))ext::FUN_18020cfd0)((u64)(((s64)self)), 2);
   ((u64(*)(u64, u64, u64))ext::FUN_1802048e0)((u64)(((s64)self)), 7, 4);
   if (self->m_1230 != '\0') {
-    self->m_1230 = self->m_1230 + -1;
+    self->m_1230 = self->m_1230 - F6RN30();   // F6: 30 Hz frame timer
   }
   return;
 }
@@ -175,8 +176,8 @@ extern "C" float FUN_1801f1140(s64 param_1)
     return (float)(xo_XMM0_Da);
   }
   psVar1 = (short *)((short *)(param_1 + 0xe3c));
-  *psVar1 = *psVar1 + -1;
-  if (*psVar1 == 0) {
+  *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+  if (F6RN30() != 0 && *psVar1 == 0) {
     *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
   }
   return (float)(xin_XMM0_Da);
@@ -230,8 +231,8 @@ extern "C" void FUN_1801f1710(s64 param_1)
     *(short *)(param_1 + 0xe3c) = (short)(int)(fVar5 * 60.0f + 20.0f);
 LAB_1801f1928:
     psVar1 = (short *)((short *)(param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
-    if (*psVar1 == 0) {
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
     }
     ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
@@ -250,17 +251,17 @@ LAB_1801f1928:
   }
   uVar4 = (u64)(((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1)));
   if ((char)uVar4 == '\0') {
-    fVar5 = (float)(*(float *)(param_1 + 0xd20) + 0.03f);
+    fVar5 = (float)(*(float *)(param_1 + 0xd20) + F6RK(0.03f));   // F6: ramp per 30 Hz frame
     *(float *)(param_1 + 0xd20) = fVar5;
     if (1.0f < fVar5) {
       *(u32 *)(param_1 + 0xd20) = 0x3f800000;
     }
-    fVar5 = (float)(*(float *)(param_1 + 0xd24) + 0.03f);
+    fVar5 = (float)(*(float *)(param_1 + 0xd24) + F6RK(0.03f));   // F6: ramp per 30 Hz frame
     *(float *)(param_1 + 0xd24) = fVar5;
     if (1.0f < fVar5) {
       *(u32 *)(param_1 + 0xd24) = 0x3f800000;
     }
-    fVar5 = (float)(*(float *)(param_1 + 0xd28) + 0.03f);
+    fVar5 = (float)(*(float *)(param_1 + 0xd28) + F6RK(0.03f));   // F6: ramp per 30 Hz frame
     *(float *)(param_1 + 0xd28) = fVar5;
     if (fVar5 <= 1.0f) goto LAB_1801f1840;
   }
@@ -396,8 +397,8 @@ extern "C" void FUN_1801f1da0(s64 param_1)
 switchD_1801f1dde_caseD_1:
   ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
   psVar1 = (short *)((short *)(param_1 + 0xe3c));
-  *psVar1 = *psVar1 + -1;
-  if (*psVar1 != 0) {
+  *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+  if (F6RN30() == 0 || *psVar1 != 0) {
     return;
   }
   *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
@@ -439,17 +440,17 @@ extern "C" void FUN_1801f2540(s64 param_1)
   uVar3 = (u32)(((u32(*)(s64, float, float, float))ext::FUN_180202ea0)((s64)(param_1), (float)(20.0f), (float)(0.6981317f), (float)(5.0f)));
   if (uVar3 == 0) {
     *(u32 *)(param_1 + 0x1238) = *(u32 *)(param_1 + 0xb4);
-    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(d2cVec **)(*(s64 *)(param_1 + 0x1108) + 0xa8)), (float)(0.13962634f));
+    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(d2cVec **)(*(s64 *)(param_1 + 0x1108) + 0xa8)), (float)(F6RK(0.13962634f)));   // F6: turn limit per 30 Hz frame
     iVar4 = (int)(((u32(*)(s64, float, float, float))ext::FUN_180202ea0)((s64)(param_1), (float)(20.0f), (float)(0.6981317f), (float)(5.0f)));
     if (iVar4 == 0) goto LAB_1801f26a4;
     *(u32 *)(param_1 + 0xb4) = *(u32 *)(param_1 + 0x1238);
   }
   else {
     if ((uVar3 & 1) == 0) {
-      fVar8 = (float)(*(float *)(param_1 + 0xb4) - 0.13962634f);
+      fVar8 = (float)(*(float *)(param_1 + 0xb4) - F6RK(0.13962634f));   // F6: turn per 30 Hz frame
     }
     else {
-      fVar8 = (float)(*(float *)(param_1 + 0xb4) + 0.13962634f);
+      fVar8 = (float)(*(float *)(param_1 + 0xb4) + F6RK(0.13962634f));   // F6: turn per 30 Hz frame
     }
     *(float *)(param_1 + 0xb4) = fVar8;
   }
@@ -504,7 +505,7 @@ extern "C" void FUN_1801f2770(s64 param_1)
   u64 uVar9;
   u32 in_stack_ffffffffffffffe4;
   in_stack_ffffffffffffffe4 = (u32)(0);
-  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(*(s64 *)(param_1 + 0x1108) + 0xa8)), (float)(0.06981317f));
+  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(*(s64 *)(param_1 + 0x1108) + 0xa8)), (float)(F6RK(0.06981317f)));   // F6: turn limit per 30 Hz frame
   switch(*(u8 *)(param_1 + 0xe36)) {
   case 0:
     puVar4 = (u32 *)(*(u32 **)(param_1 + 0xe80));
@@ -559,8 +560,8 @@ extern "C" void FUN_1801f2770(s64 param_1)
     ((u64(*)(s64, s64, s64, u64, float, float, u16))ext::FUN_1804b9b70)((s64)(param_1), (s64)((s64)puVar4 +
                           *(s64 *)((u64)puVar4[*puVar4] + 0x18 + (s64)puVar4)), 0, 10, (float)(1.0f), 0.0f, 0);
     psVar1 = (short *)((short *)(param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
-    if (*psVar1 == 0) {
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(u32 *)(param_1 + 0xe34) = 1;
     }
   }
@@ -646,7 +647,7 @@ extern "C" void FUN_1801f2f40(s64 param_1)
   }
 LAB_1801f309b:
   if (*(short *)(param_1 + 0xe3c) != 0) {
-    *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) + -1;
+    *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) - F6RN30();   // F6: 30 Hz frame timer
   }
   return;
 }
@@ -672,7 +673,7 @@ extern "C" void FUN_1801f3140(s64 param_1)
     *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
   case 1:
     if (*(s64 *)(param_1 + 0x1108) != 0) {
-      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(*(s64 *)(param_1 + 0x1108) + 0xa8)), (float)(0.06981317f));
+      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(*(s64 *)(param_1 + 0x1108) + 0xa8)), (float)(F6RK(0.06981317f)));   // F6: turn limit per 30 Hz frame
     }
     uVar6 = (u64)(((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1)));
     if ((char)uVar6 != '\0') {
@@ -704,8 +705,8 @@ extern "C" void FUN_1801f3140(s64 param_1)
     ((u64(*)(s64, s64, s64, u64, float, float, u16))ext::FUN_1804b9b70)((s64)(param_1), (s64)((s64)puVar2 +
                           *(s64 *)((u64)puVar2[*puVar2] + 0x18 + (s64)puVar2)), 0, 10, (float)(1.0f), 0.0f, 0);
     psVar1 = (short *)((short *)(param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
-    if (*psVar1 == 0) {
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(u32 *)(param_1 + 0xe34) = 1;
     }
   }
@@ -744,8 +745,8 @@ extern "C" void FUN_1801f3310(s64 param_1)
   case 3:
     ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
     psVar1 = (short *)((short *)(param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
-    if (*psVar1 == 0) {
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
       return;
     }

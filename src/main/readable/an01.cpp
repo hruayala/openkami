@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 #include "game/layout/an01.h"
 // Readable source of an01: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
@@ -94,11 +95,11 @@ extern "C" float FUN_1801d8b20(s64 param_1)
     }
     pfVar4 = (float *)(*(float **)(param_1 + 0xa8));
 LAB_1801d8c4c:
-    *pfVar4 = *(float *)(param_1 + 0xe10) + *pfVar4;
+    *pfVar4 = F6RK(*(float *)(param_1 + 0xe10)) + *pfVar4;   // F6: speed and damping per 30 Hz frame
     *(float *)(*(s64 *)(param_1 + 0xa8) + 8) =
-         *(float *)(*(s64 *)(param_1 + 0xa8) + 8) + *(float *)(param_1 + 0xe18);
-    fVar6 = (float)(*(float *)(param_1 + 0xe18) * 0.97f);
-    *(float *)(param_1 + 0xe10) = *(float *)(param_1 + 0xe10) * 0.97f;
+         *(float *)(*(s64 *)(param_1 + 0xa8) + 8) + F6RK(*(float *)(param_1 + 0xe18));
+    fVar6 = (float)(*(float *)(param_1 + 0xe18) * F6RPow(0.97f));
+    *(float *)(param_1 + 0xe10) = *(float *)(param_1 + 0xe10) * F6RPow(0.97f);
     *(float *)(param_1 + 0xe18) = fVar6;
     return (float)(fVar6);
   case 4:
@@ -110,9 +111,9 @@ LAB_1801d8c4c:
   case 5:
     xo_XMM0_Da = (float)(((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1)));
     psVar1 = (short *)((short *)(param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
     xin_XMM0_Da = (float)(xo_XMM0_Da);
-    if (*psVar1 == 0) {
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
       return (float)(xo_XMM0_Da);
     }
@@ -327,10 +328,10 @@ extern "C" void FUN_1801db240(s64 param_1)
   else {
     fVar4 = (float)(0.2617994f);
   }
-  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0x1160)), (float)(fVar4));
+  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0x1160)), (float)(F6RK(fVar4)));   // F6: turn limit per 30 Hz frame
   ((u64(*)(u64, u64, u64))(*(void **)ext::DAT_1806708a8))((u64)(*(d2cVec **)(param_1 + 0xa8)), (u64)(&local_18), (u64)((d2cVec *)(param_1 + 0x1160)));
   if (0 < *(short *)(param_1 + 0xe3e)) {
-    *(short *)(param_1 + 0xe3e) = *(short *)(param_1 + 0xe3e) + -1;
+    *(short *)(param_1 + 0xe3e) = *(short *)(param_1 + 0xe3e) - F6RN30();   // F6: 30 Hz frame timer
   }
   fVar4 = (float)(((float(*)(u64))(*(void **)ext::DAT_180670db8))((u64)(&local_18)));
   if ((fVar4 < 20.0f) && (*(short *)(param_1 + 0xe3e) < 1)) {
@@ -389,8 +390,8 @@ extern "C" void FUN_1801db460(s64 param_1)
   case 3:
     ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
     psVar1 = (short *)((short *)(param_1 + 0xe3c));
-    *psVar1 = *psVar1 + -1;
-    if (*psVar1 == 0) {
+    *psVar1 = *psVar1 - F6RN30();   // F6: 30 Hz frame timer
+    if (F6RN30() != 0 && *psVar1 == 0) {
       *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
     }
     break;
@@ -455,7 +456,7 @@ extern "C" void FUN_1801db670(s64 param_1)
       *(u16 *)(param_1 + 0xe3c) = ((xo_AL & 7) + 9) * 10;
     }
     ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
-    *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) + -1;
+    *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) - F6RN30();   // F6: 30 Hz frame timer
     if (0 < *(short *)(param_1 + 0xe3c)) {
       return;
     }
@@ -565,7 +566,7 @@ extern "C" void FUN_1801db9c0(s64 param_1)
   }
   ((u64(*)(s64, float, int))ext::FUN_1802030b0)((s64)(param_1), (float)(50.0f), 10);
   ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
-  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0x1160)), (float)(0.06981317f));
+  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0x1160)), (float)(F6RK(0.06981317f)));   // F6: turn limit per 30 Hz frame
   ((u64(*)(u64, u64, u64))(*(void **)ext::DAT_1806708a8))((u64)(*(d2cVec **)(param_1 + 0xa8)), (u64)(&local_18), (u64)((d2cVec *)(param_1 + 0x1160)));
   fVar3 = (float)(((float(*)(u64))(*(void **)ext::DAT_180670db8))((u64)(&local_18)));
   if (fVar3 < 20.0f) {

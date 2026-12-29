@@ -1,6 +1,7 @@
 #include "game/SetPieces.h"
 #include "game/UnknownSystems.h"
 #include "game/UnknownEffect.h"
+#include "game/F6Hand.h"
 
 using wk::math::cVec;
 template<class T> static __forceinline T& af(void* p, size_t o)
@@ -107,7 +108,7 @@ static __forceinline void follow(cObj* p, int sound, bool effect)
         { float n = FUN_1801bd580(); af<unsigned int>(p, 0x10fc) |= 0x10000; ++p->m_motionStep;
           af<float>(p, 0xd20) = af<float>(p, 0xd24) = af<float>(p, 0xd28) = 0.4f;
           af<short>(p, 0xe3c) = short(int(n * 20.0f + 30.0f)); }
-    case 1: FUN_1804b9c80(p); if (--af<short>(p, 0xe3c) == 0) ++p->m_motionStep; break;
+    case 1: FUN_1804b9c80(p); if (F6H_COUNTDOWN(af<short>(p, 0xe3c)) == 0) ++p->m_motionStep; break;
     case 2:
         p->m_E37 = ext::FUN_1801bd480() & 1;
         if (!p->m_E37) frameStart(p, 0x28, 4, 3, 4);
@@ -118,10 +119,10 @@ static __forceinline void follow(cObj* p, int sound, bool effect)
         ext::FUN_1802030b0(p, 50.0f, 60, 0x100);
         { bool end = FUN_1804b9c80(p);
           if (p->m_E37) {
-              if (end) p->turnToward(af<cVec>(p, 0x1160), 0.2617994f);
-              else p->turnToward(af<cVec>(p, 0x1160), 0.13962634f);
+              if (end) p->turnToward(af<cVec>(p, 0x1160), F6HK(0.2617994f));
+              else p->turnToward(af<cVec>(p, 0x1160), F6HK(0.13962634f));
           } }
-        if (--af<short>(p, 0xe3c) == 0) reset(p, 3);
+        if (F6H_COUNTDOWN(af<short>(p, 0xe3c)) == 0) reset(p, 3);
     }
     FUN_180203c70(p, sound);
 }
@@ -145,7 +146,7 @@ void FUN_1801f6570(cObj* p)
 {
     switch (p->m_motionStep) {
     case 0: start(p, 0x90, 10); { float n = FUN_1801bd580(); ++p->m_motionStep; af<short>(p, 0xe3c) = short(int(n * 60.0f + 20.0f)); }
-    case 1: if (--af<short>(p, 0xe3c) == 0) af<unsigned int>(p, 0xe34) = 0x10001;
+    case 1: if (F6H_COUNTDOWN(af<short>(p, 0xe3c)) == 0) af<unsigned int>(p, 0xe34) = 0x10001;
     }
     FUN_1804b9c80(p);
 }
@@ -208,8 +209,8 @@ void FUN_1801f6830(cObj* p)
     case 0: start(p, 0x48, 4); ++p->m_motionStep; af<unsigned int>(p, 0x1170) = 0;
     case 1:
         ext::FUN_1802030b0(p, 50.0f, 10, 0x100);
-        if (FUN_1804b9c80(p)) p->turnToward(af<cVec>(p, 0x1160), 0.2617994f);
-        else p->turnToward(af<cVec>(p, 0x1160), 0.13962634f);
+        if (FUN_1804b9c80(p)) p->turnToward(af<cVec>(p, 0x1160), F6HK(0.2617994f));
+        else p->turnToward(af<cVec>(p, 0x1160), F6HK(0.13962634f));
         { cVec d = af<cVec*>(p, 0xa8)->subXZ(af<cVec>(p, 0x1160));
           if (d.magnitude() < 20.0f && !(ext::FUN_1801bd6d0() & 1)) reset(p, 3); }
     }
@@ -232,7 +233,7 @@ void FUN_1801f6d10(cObj* p)
     switch (p->m_motionStep) {
     case 0: start(p, 0x40, 10); ++p->m_motionStep; af<unsigned int>(p, 0x1170) = 0;
     case 1:
-        ext::FUN_1802030b0(p, 50.0f, 10, 0x100); p->turnToward(af<cVec>(p, 0x1160), 0.06981317f);
+        ext::FUN_1802030b0(p, 50.0f, 10, 0x100); p->turnToward(af<cVec>(p, 0x1160), F6HK(0.06981317f));
         { cVec d = af<cVec*>(p, 0xa8)->subXZ(af<cVec>(p, 0x1160));
           if (d.magnitude() < 20.0f && !(ext::FUN_1801bd6d0() & 1)) reset(p, 3); }
     }

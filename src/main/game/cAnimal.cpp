@@ -60,7 +60,7 @@ unsigned int FUN_180202ea0(cObj* self, float distance, float angle, float limit)
 // FUNCTION: MAIN 0x1802030b0
 void FUN_1802030b0(cObj* self, float spread, int delay)
 {
-    if (af<int>(self, 0x1170)-- == 0) {
+    if (F6H_EXPIRED(af<int>(self, 0x1170))) {
         af<float>(self, 0x1160) = FUN_1801bd590() * spread + af<float>(self, 0x1110);
         af<float>(self, 0x1164) = FUN_1801bd590() * spread + af<float>(self, 0x1114);
         af<float>(self, 0x1168) = FUN_1801bd590() * spread + af<float>(self, 0x1118);
@@ -72,7 +72,7 @@ void FUN_1802030b0(cObj* self, float spread, int delay)
 void FUN_180203160(cObj* self, float spread, int delay)
 {
     cObj* player = FUN_1802dbac0();
-    if (af<int>(self, 0x1170)-- == 0) {
+    if (F6H_EXPIRED(af<int>(self, 0x1170))) {
         af<float>(self, 0x1160) = FUN_1801bd590() * spread + player->m_worldPos->x;
         af<float>(self, 0x1164) = FUN_1801bd590() * spread + player->m_worldPos->y;
         af<float>(self, 0x1168) = FUN_1801bd590() * spread + player->m_worldPos->z;
@@ -83,7 +83,7 @@ void FUN_180203160(cObj* self, float spread, int delay)
 // FUNCTION: MAIN 0x180203230
 void FUN_180203230(cObj* self)
 {
-    if (af<int>(self, 0x1170)-- == 0) {
+    if (F6H_EXPIRED(af<int>(self, 0x1170))) {
         float x = FUN_1801bd590();
         af<float>(self, 0x1164) = 0.0f;
         af<float>(self, 0x1160) = x * 50.0f + af<float>(self, 0x1110);
@@ -321,7 +321,7 @@ unsigned int FUN_180202ea0(cObj* self, float distance, float angle, float limit)
 // FUNCTION: MAIN 0x180203890
 void FUN_180203890(cObj* self)
 {
-    if (++af<short>(self, 0x1228) > 2) {
+    if (F6H_COUNTUP(af<short>(self, 0x1228)) > 2) {
         FUN_1801989f0(FUN_18019a000(self->getE88()), 2, self, 0, -1, -1);
         af<short>(self, 0x1228) = 0;
     }
@@ -331,7 +331,7 @@ void FUN_180203890(cObj* self)
 // FUNCTION: MAIN 0x180203c70
 void FUN_180203c70(cObj* self, int effect)
 {
-    if (++af<signed char>(self, 0x11b3) > 2) {
+    if (F6H_COUNTUP(af<signed char>(self, 0x11b3)) > 2) {
         FUN_1801989f0(FUN_18019a000(self->getE88()), effect, self, 0, -1, -1);
         af<signed char>(self, 0x11b3) = 0;
     }

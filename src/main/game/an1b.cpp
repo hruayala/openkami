@@ -1,4 +1,5 @@
 #include "game/SetPieces.h"
+#include "game/F6Hand.h"
 
 using wk::math::cVec;
 template<class T> static __forceinline T& af(void* p, unsigned int o)
@@ -48,8 +49,8 @@ void FUN_1801fa390(cObj* p)
     }
     case 1:
         if (FUN_1804b9c80(p)) af<unsigned int>(p, 0xe34) = 0x301;
-        p->m_worldPos->x += af<float>(p, 0xe10);
-        p->m_worldPos->z = af<float>(p, 0xe18) + p->m_worldPos->z;
-        af<float>(p, 0xe10) *= 0.95f; af<float>(p, 0xe18) *= 0.95f;
+        p->m_worldPos->x += F6HK(af<float>(p, 0xe10));
+        p->m_worldPos->z = F6HK(af<float>(p, 0xe18)) + p->m_worldPos->z;
+        af<float>(p, 0xe10) *= F6HPow(0.95f); af<float>(p, 0xe18) *= F6HPow(0.95f);
     }
 }
