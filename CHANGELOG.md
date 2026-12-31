@@ -3,6 +3,12 @@
 Changes that players, builders or contributors notice. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers are in `config/version.txt`.
 
+## Unreleased
+
+### Fixed
+- Some textures showed as coloured noise on graphics drivers that are strict about where a texture's data starts in
+  memory.
+
 ## 1.2.1 - 2026-12-29
 
 ### Fixed

@@ -1503,6 +1503,14 @@ void Context::queueTextureUpload(Texture2D* t, UINT sub, const D3D11_BOX* box, c
     m_textureUploads.push_back(std::move(u));
 }
 
+// SDL_UploadToGPUTexture wants a texture's data at a multiple of its block size in the transfer buffer. 16 bytes is the
+// largest one (BC7, R32G32B32A32) and a multiple of all others. The buffer ranges before the textures are only 4-byte
+// aligned: without this, a driver that relies on the rule reads the blocks from the wrong place and shows noise.
+static size_t alignTextureUpload(size_t offset)
+{
+    return (offset + 15) & ~(size_t)15;
+}
+
 void Context::flushUploads()
 {
     // Take the queues over (other threads may add to them meanwhile; their entries go into the next flush).
@@ -1542,7 +1550,7 @@ void Context::flushUploads()
         total += hi - lo;
     }
     for (const TextureUpload& u : textureUploads)
-        total += u.data.size();
+        total = alignTextureUpload(total) + u.data.size();
     if (total == 0)
         return;
     // On failure the uploads go back to the front of the queues, for the next flush.
@@ -1599,6 +1607,7 @@ void Context::flushUploads()
         offset += r.hi - r.lo;
     }
     for (const TextureUpload& u : textureUploads) {
+        offset = alignTextureUpload(offset);
         std::memcpy(mapped + offset, u.data.data(), u.data.size());
         offset += u.data.size();
     }
@@ -1622,6 +1631,7 @@ void Context::flushUploads()
         offset += r.hi - r.lo;
     }
     for (const TextureUpload& u : textureUploads) {
+        offset = alignTextureUpload(offset);
         SDL_GPUTextureTransferInfo src{tb, (Uint32)offset, u.pixelsPerRow, u.rows};
         SDL_GPUTextureRegion dst{};
         dst.texture = u.texture->gpu;
