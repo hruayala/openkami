@@ -43,6 +43,8 @@ enum Scene {
     kBlendOverlay,
     kDepthTriangles,
     kIndexedStripRestart,
+    kIndexedStripAgain,
+    kStripDepthEqual,
     kCoverageDither,
     kDeferredFrame,     // deferred context: forceDraw-style mid-frame list, carried state, release on a thread
     kDeferredOrder,     // command lists executed out of recording order, restore TRUE/FALSE, nested execution

@@ -18,6 +18,8 @@ Changes that players, builders or contributors notice. The format follows
   and memory use grew without limit.
 
 ### Changed
+- Triangle strips that the game draws in one call are drawn in one call again. Before, they were split into thousands of single
+  draws per frame, most of all while loading.
 - For builders: clang 23 leaves out what a destructor writes last, which the game still reads while closing. The builds now pass
   `-fno-lifetime-dse` where the compiler knows it. The published versions are not affected.
 

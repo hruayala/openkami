@@ -512,6 +512,105 @@ bool indexedStripRestart(Rig& rig)
     return true;
 }
 
+// The same strips drawn several times (gpu11 makes one list of triangles of them at the submit), 16-bit and 32-bit, with odd
+// lengths, doubled indices, cuts in a row and at both ends, a start index, a base vertex and an index offset, back faces
+// left out. Then the indices change, which must show at once. Every draw adds colour, so none may be missing or doubled.
+bool indexedStripAgain(Rig& rig)
+{
+    rig.clear(0.0f, 0.0f, 0.0f, 1.0f);
+    if (!rig.setRaster(D3D11_CULL_BACK, FALSE) || !rig.setBlend(TRUE, D3D11_BLEND_ONE, D3D11_BLEND_ONE))
+        return false;
+    rig.applyStates();
+    std::vector<Vertex> v;
+    for (int row = 0; row < 4; row++)       // four zigzag bands of 8 vertices
+        for (int i = 0; i < 8; i++)
+            v.push_back(vtx(2.0f + 8.0f * (float)(i / 2) + 3.0f * (float)(row & 1), 2.0f + 15.0f * (float)row + (i & 1 ? 12.0f : 0.0f), 0.5f,
+                            rgba(8 + 2 * row, 14 - 3 * row, 5 + 3 * row, 20)));
+    Com<ID3D11Buffer> vb, ib16, ib32;
+    if (!rig.makeBuffer(v.data(), (UINT)(v.size() * sizeof(Vertex)), D3D11_USAGE_IMMUTABLE, D3D11_BIND_VERTEX_BUFFER,
+                        vb.put()))
+        return false;
+    const uint16_t C = 0xFFFF;
+    const uint16_t first[24] = {C, 0, 1, 2, 3, 4, C, C, 3, 4, 5, 6, 7, C, 8, 9, 10, 10, 11, 12, 13, C, 14, 15};
+    const uint16_t second[24] = {8, 9, 10, 11, C, 0, 1, 2, 3, 4, 5, 6, C, 9, 10, 11, 12, C, 6, 5, 4, 3, 2, C};
+    uint32_t wide[24];
+    for (int i = 0; i < 24; i++)
+        wide[i] = first[i] == C ? 0xFFFFFFFFu : first[i];
+    if (!rig.makeBuffer(first, sizeof(first), D3D11_USAGE_DEFAULT, D3D11_BIND_INDEX_BUFFER, ib16.put()) ||
+        !rig.makeBuffer(wide, sizeof(wide), D3D11_USAGE_IMMUTABLE, D3D11_BIND_INDEX_BUFFER, ib32.put()))
+        return false;
+    rig.bindVertices(vb.get());
+    rig.ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+    rig.ctx->PSSetShader(rig.ps.get(), nullptr, 0);
+    for (int i = 0; i < 3; i++) {
+        rig.ctx->IASetIndexBuffer(ib16.get(), DXGI_FORMAT_R16_UINT, 0);
+        rig.ctx->DrawIndexed(24, 0, 0);
+        rig.ctx->IASetIndexBuffer(ib32.get(), DXGI_FORMAT_R32_UINT, 8);
+        rig.ctx->DrawIndexed(19, 1, 16);
+        rig.ctx->Flush();
+    }
+    rig.ctx->UpdateSubresource(ib16.get(), 0, nullptr, second, 0, 0);
+    for (int i = 0; i < 3; i++) {
+        rig.ctx->IASetIndexBuffer(ib16.get(), DXGI_FORMAT_R16_UINT, 0);
+        rig.ctx->DrawIndexed(24, 0, 0);
+        rig.ctx->DrawIndexed(17, 3, 16);
+        rig.ctx->Flush();
+    }
+    return true;
+}
+
+// Slanted strips drawn one by one first and as one list later (gpu11 changes over at a submit) must get the same depth to the
+// last bit: the later draws only add colour where the depth is equal. The game draws one surface several times like this.
+bool stripDepthEqual(Rig& rig)
+{
+    rig.clear(0.0f, 0.0f, 0.0f, 1.0f);
+    if (!rig.setRaster(D3D11_CULL_NONE, FALSE) || !rig.setDepth(TRUE))
+        return false;
+    std::vector<Vertex> v;
+    std::vector<uint16_t> indices;
+    uint32_t seed = 7;
+    auto next = [&seed](float low, float high) {
+        seed = seed * 1664525u + 1013904223u;
+        return low + (high - low) * (float)(seed >> 8) / 16777216.0f;
+    };
+    for (int strip = 0; strip < 12; strip++) {
+        for (int i = 0; i < 9; i++) {
+            indices.push_back((uint16_t)v.size());
+            v.push_back(vtx(8.0f * (float)i + next(-7.0f, 7.0f), (i & 1 ? 40.0f : 4.0f) + next(0.0f, 20.0f), next(0.05f, 0.95f),
+                            rgba(40 + 5 * strip, 100 - 5 * strip, 30 + 10 * i, 60)));
+        }
+        indices.push_back(0xFFFF);
+    }
+    Com<ID3D11Buffer> vb, ib;
+    if (!rig.makeBuffer(v.data(), (UINT)(v.size() * sizeof(Vertex)), D3D11_USAGE_IMMUTABLE, D3D11_BIND_VERTEX_BUFFER,
+                        vb.put()) ||
+        !rig.makeBuffer(indices.data(), (UINT)(indices.size() * 2), D3D11_USAGE_IMMUTABLE, D3D11_BIND_INDEX_BUFFER, ib.put()))
+        return false;
+    rig.bindVertices(vb.get());
+    rig.ctx->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
+    rig.ctx->IASetIndexBuffer(ib.get(), DXGI_FORMAT_R16_UINT, 0);
+    rig.ctx->PSSetShader(rig.ps.get(), nullptr, 0);
+    if (!rig.setBlend(TRUE, D3D11_BLEND_ZERO, D3D11_BLEND_ONE))     // depth only
+        return false;
+    rig.applyStates();
+    for (int i = 0; i < 2; i++) {
+        rig.ctx->DrawIndexed((UINT)indices.size(), 0, 0);
+        rig.ctx->Flush();
+    }
+    D3D11_DEPTH_STENCIL_DESC equal{};
+    equal.DepthEnable = TRUE;
+    equal.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+    equal.DepthFunc = D3D11_COMPARISON_EQUAL;
+    Com<ID3D11DepthStencilState> equalState;
+    if (FAILED(rig.dev->CreateDepthStencilState(&equal, equalState.put())) ||
+        !rig.setBlend(TRUE, D3D11_BLEND_ONE, D3D11_BLEND_ONE))
+        return false;
+    rig.applyStates();
+    rig.ctx->OMSetDepthStencilState(equalState.get(), 0);
+    rig.ctx->DrawIndexed((UINT)indices.size(), 0, 0);
+    return true;
+}
+
 // GX alpha-to-coverage on a single-sample target: the pixel shader dithers alpha into SV_Coverage (cb13 .w = 1), with a
 // horizontal alpha ramp over a background quad. Exercises cb13 in the pixel stage and cb12 (screen size) in VS_4.
 bool coverageDither(Rig& rig)
@@ -1204,6 +1303,8 @@ bool render(int scene, void* device, void* context, const Shaders& shaders, std:
     case kBlendOverlay: ok = blendOverlay(rig); break;
     case kDepthTriangles: ok = depthTriangles(rig); break;
     case kIndexedStripRestart: ok = indexedStripRestart(rig); break;
+    case kIndexedStripAgain: ok = indexedStripAgain(rig); break;
+    case kStripDepthEqual: ok = stripDepthEqual(rig); break;
     case kCoverageDither: ok = coverageDither(rig); break;
     case kDeferredFrame: ok = deferredFrame(rig); break;
     case kDeferredOrder: ok = deferredOrder(rig); break;
