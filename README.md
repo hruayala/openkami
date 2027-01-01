@@ -157,9 +157,10 @@ of 1.0.0 and 1.0.1 contain a compiled translation of both libraries; see [THIRD-
 | 1.2 | Released: own movie and sound players in place of the CRI library, many fixes for 60 Hz, a contributor guide |
 | 1.3 | Planned: ARM processors, starting with a native version for Macs with Apple Silicon |
 | 1.4 | Planned: Android |
+| Open | Another try at frame rates above 60, starting with 120, with the game logic itself running at that rate |
 | Later | Readable code: names and structure for lifted code, with behaviour locked by tests. Engine review: frame pipeline, instant menus |
 
-Not planned: frame rates above 60 Hz, frame interpolation, recorded replays.
+Not planned: frame interpolation, recorded replays.
 
 ## Contributing
 
