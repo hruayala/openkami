@@ -7793,7 +7793,7 @@ extern "C" __declspec(safebuffers) void FUN_18041de50_lbody(LiftRegs *io_, const
   rcx = (u32)((u32)rcx & (u32)0x1fu);
   { u32 a_ = (u32)r9; u8 c_ = ((u8)rcx & 31); u32 r_ = (u32)(a_ >> c_); r9 = (u32)(r_); }
   r8 = (r8 + rdx * 4);
-  r8 = (r8 + 0xb20608);
+  r8 = (r8 + 0xb20608 + ((u64)ext::DAT_180b20608 - (u64)&__ImageBase - 0xb20608));
 L_18041dea0:;
   rdx = (u32)(M32((r8)));
   rcx = (u32)((u32)r9);

@@ -184,7 +184,7 @@ python -I tools/bufcheck.py
    with `OPENKAMI_NO_ORIG=1` (proving `orig\main.dll` is never read at link time).
 6. Static play-build gates: `F6PLAY` (60 Hz conversions), `INT3CHECK` (0 reachable `int3` traps), `NOSTORE` (0
    store-platform names in `OpenKami.exe` and `main.dll`), `DECOMPSCAN` (0 decompilation stack/forwarding defects), and
-   `CRTINIT` (0 static C++ dynamic initializers in `MAIN` objects).
+   `CRTINIT` (0 static C++ dynamic initializers in `MAIN` objects) and `IBCHECK` (converted code reaches data through symbols).
 
 `tools/bufcheck.py` must report **`0 undersized buffers`**.
 

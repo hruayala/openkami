@@ -7746,7 +7746,7 @@ L_18055f24b:;
   rdi = r14;
   { u64 a_ = rdi; u8 c_ = 4; u64 r_ = (u64)(a_ << c_); rdi = r_; }
   xmm1 = _mm_mul_ss(xmm1, _mm_load_ss(MF((u64)ext::DAT_180671e04)));
-  rdx = (rdi + 0x7c7670);
+  rdx = (rdi + 0x7c7670 + ((u64)ext::DAT_1807c7670 - (u64)&__ImageBase - 0x7c7670));
   rdx = rdx + r8;
   xmm1 = _mm_add_ss(xmm1, _mm_load_ss(MF((rbx + 0x5c))));
   _mm_store_ss(MF((rbx + 0x5c)), xmm1);

@@ -288,6 +288,13 @@ def static_init_check():
     return True
 
 
+def symbol_check():
+    """IBCHECK: converted code reaches data through symbols (tools/ibcheck.py)."""
+    code, out = run_tool("ibcheck.py")
+    print(out.strip())
+    return code == 0
+
+
 def compiler_version():
     """Version of the Visual C++ 2015 compiler that the comparison build uses, e.g. 19.00.24210."""
     r = subprocess.run(["cmd", "/c", str(ROOT / "tools" / "msvc140.cmd"), "cl"], capture_output=True, text=True,
@@ -349,7 +356,7 @@ def main():
     failed = False
 
     if args.play:
-        ok = clang_check(True) and static_init_check()
+        ok = clang_check(True) and static_init_check() and symbol_check()
         print("PLAY CHECK", "PASSED (nothing was compared with the original)" if ok else "FAILED")
         return 0 if ok else 1
 
@@ -402,6 +409,8 @@ def main():
             failed = True
 
     if "MAIN" in mods and not failed and not static_init_check():
+        failed = True
+    if "MAIN" in mods and not symbol_check():
         failed = True
 
     if args.update:
