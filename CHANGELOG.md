@@ -7,6 +7,9 @@ Changes that players, builders or contributors notice. The format follows
 
 ### Fixed
 - At 60 frames per second, Cherry Bombs exploded after half their time.
+- At 60 frames per second, the attacks of the Crimson Helm did not fit its movements: its blast of fire came in half the time, before
+  the swords hit the ground. It also turned and jumped too fast and waited too short between attacks. The fight is now as at 30.
+  The same is corrected for three ordinary enemies that share its code.
 - At 60 frames per second, Ninetails waited too short between attacks, parts of it moved, turned and faded up to twice as
   fast, and some of its effects appeared twice as often. The fight is now as at 30.
 - Entering an area in a certain part of the story could crash the game. Twelve more calls of the same kind are corrected.

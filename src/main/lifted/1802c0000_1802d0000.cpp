@@ -121,7 +121,7 @@ L_1802c0aa5:;
   rax = (u32)(M32((rdi + 0x1714)));
   { u32 a_ = (u32)rax, b_ = (u32)rax; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1802c0cb6;
-  rax = (u32)((u32)rax - 1);
+  rax = (u32)((u32)rax - F6LN30());   // F6: waits in 30 Hz frames
   rcx = (rsp + 0x60);
   M32((rdi + 0x1714)) = (u32)((u32)rax);
   rdx = M64((rsi + 0xa8));
@@ -133,6 +133,7 @@ L_1802c0aa5:;
   { u64 v_ = LIFT_CALL(ext::FUN_1802ca540, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1802c197b;
 L_1802c0cb6:;
+  if (!F6LTick30()) goto L_1802c197b;   // F6: the next attack is drawn once per 30 Hz frame
   { u32 a_ = M32((rdi + 0xe88)), b_ = (u32)0x211u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
   xmm6 = _mm_load_ss(MF((u64)ext::DAT_180672a40));
   if (!zf) goto L_1802c0d22;
@@ -1028,7 +1029,7 @@ L_1802c1a8f:;
   rcx = rdi;
   { u64 v_ = LIFT_CALL(ext::FUN_180238800, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm1 = _mm_load_ss(MF((rdi + 0x16b8)));
-  xmm2 = _mm_load_ss(MF((rdi + 0xf54)));
+  xmm2 = F6K(_mm_load_ss(MF((rdi + 0xf54))));   // F6: the attack's own frame counters, in 30 Hz frames
   xmm0 = xmm2;
   _mm_store_ss(MF((rdi + 0x16c0)), xmm1);
   xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rdi + 0x1080))));
@@ -1093,7 +1094,7 @@ L_1802c1bb6:;
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm9)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   xmm10 = _mm_load_ss(MF((u64)ext::DAT_180671c08));
   if ((cf | zf)) goto L_1802c1cb2;
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((rdi + 0x1080))));
+  xmm0 = _mm_sub_ss(xmm0, F6K(_mm_load_ss(MF((rdi + 0x1080)))));   // F6
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm9), _mm_cvtss_f32(xmm0)); cf = (u8)(c_ & 1); }
   _mm_store_ss(MF((rdi + 0x1720)), xmm0);
   if (cf) goto L_1802c1cb2;
@@ -1351,7 +1352,7 @@ L_1802c20ec:;
   rcx = (rsp + 0x60);
   xmm3 = xmm0;
   _mm_store_ss(MF((rsp + 0x20)), xmm10);
-  xmm3 = _mm_mul_ss(xmm3, xmm8);
+  xmm3 = _mm_mul_ss(xmm3, F6LAppr(xmm8));   // F6: the armour comes nearer
   xmm2 = xmm9;
   xmm1 = xmm9;
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180671350), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -1359,7 +1360,7 @@ L_1802c20ec:;
   rdx = (rbx + 0x50);
   r8 = (rsp + 0x60);
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180670df0), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
-  xmm3 = _mm_load_ss(MF((u64)ext::DAT_180679c0c));
+  xmm3 = F6K(_mm_load_ss(MF((u64)ext::DAT_180679c0c)));
   xmm2 = xmm9;
   rdx = M64((rdi + 0xa8));
   rcx = M64((rdi + 0x1728));
@@ -1373,7 +1374,7 @@ L_1802c2175:;
 L_1802c2189:;
   xmm0 = _mm_load_ss(MF((rdi + 0x1734)));
   xmm2 = _mm_load_ss(MF((rdi + 0x1080)));
-  xmm0 = _mm_sub_ss(xmm0, xmm2);
+  xmm0 = _mm_sub_ss(xmm0, F6K(xmm2));   // F6: the time without armour
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm9), _mm_cvtss_f32(xmm0)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   _mm_store_ss(MF((rdi + 0x1734)), xmm0);
   if (!(cf | zf)) goto L_1802c21cb;
@@ -2639,6 +2640,7 @@ L_1802c41c8:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_18067c078)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rbx + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c4201:;
   rcx = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rbx + 0x16b8)))));
@@ -2673,16 +2675,16 @@ L_1802c4281:;
   goto L_1802c42f2;
 L_1802c4299:;
   xmm0 = _mm_load_ss(MF((rbx + 0x16f0)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax))));
   _mm_store_ss(MF((rax)), xmm0);
   rax = M64((rbx + 0xa8));
-  xmm0 = _mm_load_ss(MF((rbx + 0x16f4)));
+  xmm0 = F6K(_mm_load_ss(MF((rbx + 0x16f4))));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x4))));
   _mm_store_ss(MF((rax + 0x4)), xmm0);
   xmm0 = _mm_load_ss(MF((rbx + 0x16f8)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
@@ -2803,17 +2805,17 @@ L_1802c4563:;
   { u64 v_ = LIFT_CALL(ext::FUN_180239420, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rbx + 0x16f0)));
   rdx = (u32)((u32)0x7u);
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rcx = rbx;
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax))));
   _mm_store_ss(MF((rax)), xmm0);
   rax = M64((rbx + 0xa8));
-  xmm0 = _mm_load_ss(MF((rbx + 0x16f4)));
+  xmm0 = F6K(_mm_load_ss(MF((rbx + 0x16f4))));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x4))));
   _mm_store_ss(MF((rax + 0x4)), xmm0);
   xmm0 = _mm_load_ss(MF((rbx + 0x16f8)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
@@ -3038,6 +3040,7 @@ L_1802c49fe:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_18067c078)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rbx + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c4a37:;
   rcx = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rbx + 0x16b8)))));
@@ -3068,16 +3071,16 @@ L_1802c4aa4:;
   goto L_1802c4b15;
 L_1802c4abc:;
   xmm0 = _mm_load_ss(MF((rbx + 0x16f0)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax))));
   _mm_store_ss(MF((rax)), xmm0);
   rax = M64((rbx + 0xa8));
-  xmm0 = _mm_load_ss(MF((rbx + 0x16f4)));
+  xmm0 = F6K(_mm_load_ss(MF((rbx + 0x16f4))));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x4))));
   _mm_store_ss(MF((rax + 0x4)), xmm0);
   xmm0 = _mm_load_ss(MF((rbx + 0x16f8)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
@@ -3110,16 +3113,16 @@ L_1802c4b8f:;
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_180239420, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rbx + 0x16f0)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax))));
   _mm_store_ss(MF((rax)), xmm0);
   rax = M64((rbx + 0xa8));
-  xmm0 = _mm_load_ss(MF((rbx + 0x16f4)));
+  xmm0 = F6K(_mm_load_ss(MF((rbx + 0x16f4))));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x4))));
   _mm_store_ss(MF((rax + 0x4)), xmm0);
   xmm0 = _mm_load_ss(MF((rbx + 0x16f8)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
@@ -3154,12 +3157,12 @@ L_1802c4c7c:;
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_180239420, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rbx + 0x16f0)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax))));
   _mm_store_ss(MF((rax)), xmm0);
   xmm0 = _mm_load_ss(MF((rbx + 0x16f8)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
@@ -3208,16 +3211,16 @@ L_1802c4d54:;
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_180239420, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm0 = _mm_load_ss(MF((rbx + 0x16f0)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax))));
   _mm_store_ss(MF((rax)), xmm0);
   rax = M64((rbx + 0xa8));
-  xmm0 = _mm_load_ss(MF((rbx + 0x16f4)));
+  xmm0 = F6K(_mm_load_ss(MF((rbx + 0x16f4))));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x4))));
   _mm_store_ss(MF((rax + 0x4)), xmm0);
   xmm0 = _mm_load_ss(MF((rbx + 0x16f8)));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080))));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((rbx + 0x1080)))));
   rax = M64((rbx + 0xa8));
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x8))));
   _mm_store_ss(MF((rax + 0x8)), xmm0);
@@ -3476,6 +3479,7 @@ L_1802c52ac:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_18067ec68)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rdi + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1802c52fd;
 L_1802c52f6:;
@@ -3556,6 +3560,7 @@ L_1802c5418:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_180683178)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rdi + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = (rsp + 0x80);
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180671378), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
@@ -3845,6 +3850,7 @@ L_1802c595d:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_1806816fc)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rbx + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c59aa:;
   rcx = rbx;
@@ -3880,7 +3886,7 @@ L_1802c5a31:;
   M32((rsp + 0x20)) = (u32)((u32)0xffffffffu);
   rcx = (u32)((u32)0xbdu);
   rdx = (u32)((r9 + 0x19));
-  { u64 v_ = LIFT_CALL(ext::FUN_1801989f0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LTick30() || F6EstHasOneFrame((u32)rcx, (int)(u32)rdx)) { u64 v_ = LIFT_CALL(ext::FUN_1801989f0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6: an effect of every frame
   { u8 a_ = (u8)rdi, b_ = (u8)rdi; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (!zf) goto L_1802c5aac;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rbx + 0x16b8)))));
@@ -3897,6 +3903,7 @@ L_1802c5a31:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_1806827a8)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rbx + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c5aac:;
   { u32 a_ = M32((rbx + 0xe88)), b_ = (u32)0x211u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
@@ -4031,7 +4038,7 @@ L_1802c5cf4:;
   if (!zf) goto L_1802c5d2b;
   xmm0 = _mm_load_ss(MF((rbx + 0x1080)));
   rax = M64((rbx + 0xa8));
-  xmm0 = _mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180683194)));
+  xmm0 = F6K(_mm_mul_ss(xmm0, _mm_load_ss(MF((u64)ext::DAT_180683194))));   // F6: rises while it spins
   xmm0 = _mm_add_ss(xmm0, _mm_load_ss(MF((rax + 0x4))));
   _mm_store_ss(MF((rax + 0x4)), xmm0);
 L_1802c5d2b:;
@@ -4169,6 +4176,7 @@ L_1802c5f0e:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_18067ec68)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rdi + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c5f56:;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rdi + 0x16b8)))));
@@ -4543,6 +4551,7 @@ L_1802c6575:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_18067ec68)));
   rcx = rbx;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rbx + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c65e9:;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rbx + 0x16b8)))));
@@ -4716,6 +4725,7 @@ L_1802c68a2:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_180683180)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rdi + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c68e1:;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rdi + 0x16b8)))));
@@ -4798,6 +4808,7 @@ L_1802c6a2d:;
   xmm1 = _mm_sub_ss(xmm1, _mm_load_ss(MF((u64)ext::DAT_18067832c)));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm1)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_1802c6fbc;
+  if (!F6LTick30()) goto L_1802c6fbc;   // F6: one draw per 30 Hz frame
 L_1802c6a64:;
   { u64 v_ = LIFT_CALL(ext::FUN_1801bd580, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm1 = _mm_load_ss(MF((u64)ext::DAT_180678894));
@@ -4961,6 +4972,7 @@ L_1802c6d59:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_18068317c)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rdi + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c6d98:;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rdi + 0x16b8)))));
@@ -5056,6 +5068,7 @@ L_1802c6d98:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_180679c34)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rdi + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c6f73:;
   rcx = rdi;
@@ -5227,6 +5240,7 @@ L_1802c71ce:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_1806827a8)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rdi + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c7216:;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rdi + 0x16b8)))));
@@ -5325,6 +5339,7 @@ L_1802c7216:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_180679c34)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rdi + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c741c:;
   rcx = rdi;
@@ -5423,6 +5438,7 @@ L_1802c752a:;
   xmm2 = _mm_mul_ss(xmm2, xmm7);
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rbx + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c75af:;
   xmm2 = _mm_load_ss(MF((u64)ext::DAT_180672edc));
@@ -5470,6 +5486,7 @@ L_1802c7639:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((u64)ext::DAT_18067c078)));
   rdx = M64((rax + 0xa8));
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rbx + 0xf54))));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c767f:;
   xmm0 = IP(_mm_cvtsi32_si128((int)M32((rbx + 0x1020))));
@@ -5509,6 +5526,7 @@ L_1802c771e:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rbx + 0xf54))));
   rcx = rbx;
   rdx = M64((rax + 0xa8));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c7735:;
   rcx = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rbx + 0x16b8)))));
@@ -5587,7 +5605,7 @@ L_1802c7887:;
   xmm0 = _mm_cvtepi32_ps(PI(xmm0));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(_mm_load_ss(MF((u64)ext::DAT_180675aac)))); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_1802c78b1;
-  M32((rbx + 0x175c)) = (u32)(M32((rbx + 0x175c)) + 1);
+  M32((rbx + 0x175c)) = (u32)(M32((rbx + 0x175c)) + F6LN30());   // F6: the length of the flame
   goto L_1802c78b8;
 L_1802c78a7:;
   rdx = (u32)((u32)0xcu);
@@ -5796,6 +5814,7 @@ L_1802c7c03:;
   xmm2 = _mm_mul_ss(xmm2, _mm_load_ss(MF((rbx + 0xf54))));
   rcx = rbx;
   rdx = M64((rax + 0xa8));
+  xmm2 = F6K(xmm2);   // F6: the largest turn per 30 Hz frame
   { u64 v_ = LIFT_CALL(ext::FUN_18020e210, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802c7c1a:;
   rax = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rbx + 0x16b8)))));

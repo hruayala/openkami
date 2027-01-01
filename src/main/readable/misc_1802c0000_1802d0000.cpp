@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 // Readable source of main.dll functions without a class, 1802c0000_1802d0000: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -301,7 +302,7 @@ LAB_1802c7d26:
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
       fVar3 = (float)(*(float *)(param_1 + 0x1080) * 0.13962634f);
     }
-    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(fVar3 * *(float *)(param_1 + 0xf54)));
+    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(fVar3 * *(float *)(param_1 + 0xf54))));
   }
   xo_AL = (char)(((u64(*)(s64))ext::FUN_180239420)((s64)(param_1)));
   if (xo_AL != '\0') {
@@ -344,7 +345,7 @@ LAB_1802c7ed6:
   if ((4.0f < fVar3) && (fVar3 <= 35.0f)) {
     if (fVar3 <= 8.0f) {
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
-      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(*(float *)(param_1 + 0x1080) * 0.2617994f * *(float *)(param_1 + 0xf54)));
+      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(*(float *)(param_1 + 0x1080) * 0.2617994f * *(float *)(param_1 + 0xf54))));
     }
     if (15.0f < (float)(int)*(float *)(param_1 + 0x16b8)) {
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
@@ -354,13 +355,13 @@ LAB_1802c7ed6:
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
       fVar3 = (float)(*(float *)(param_1 + 0x1080) * 0.06981317f);
     }
-    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(fVar3 * *(float *)(param_1 + 0xf54)));
+    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(fVar3 * *(float *)(param_1 + 0xf54))));
   }
   fVar3 = (float)((float)*(u16 *)(*(s64 *)(param_1 + 0xf38) + 4));
   if (fVar3 - 50.0f < *(float *)(param_1 + 0xf48)) {
     if (fVar3 - 20.0f < *(float *)(param_1 + 0xf48)) {
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
-      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(*(float *)(param_1 + 0x1080) * 0.017453292f * *(float *)(param_1 + 0xf54)));
+      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(*(float *)(param_1 + 0x1080) * 0.017453292f * *(float *)(param_1 + 0xf54))));
     }
     if (*(float *)(param_1 + 0xf48) <= (float)*(u16 *)(*(s64 *)(param_1 + 0xf38) + 4) - 40.0f
        ) {
@@ -371,7 +372,7 @@ LAB_1802c7ed6:
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
       fVar3 = (float)(*(float *)(param_1 + 0x1080) * 0.034906585f);
     }
-    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(fVar3 * *(float *)(param_1 + 0xf54)));
+    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(fVar3 * *(float *)(param_1 + 0xf54))));
   }
   xo_AL = (char)(((u64(*)(s64))ext::FUN_180239420)((s64)(param_1)));
   if (xo_AL != '\0') {
@@ -414,7 +415,7 @@ LAB_1802c8186:
   if ((4.0f < fVar3) && (fVar3 <= 35.0f)) {
     if (fVar3 <= 8.0f) {
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
-      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(*(float *)(param_1 + 0x1080) * 0.2617994f * *(float *)(param_1 + 0xf54)));
+      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(*(float *)(param_1 + 0x1080) * 0.2617994f * *(float *)(param_1 + 0xf54))));
     }
     if (15.0f < (float)(int)*(float *)(param_1 + 0x16b8)) {
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
@@ -424,13 +425,13 @@ LAB_1802c8186:
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
       fVar3 = (float)(*(float *)(param_1 + 0x1080) * 0.06981317f);
     }
-    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(fVar3 * *(float *)(param_1 + 0xf54)));
+    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(fVar3 * *(float *)(param_1 + 0xf54))));
   }
   fVar3 = (float)((float)*(u16 *)(*(s64 *)(param_1 + 0xf38) + 4));
   if (fVar3 - 50.0f < *(float *)(param_1 + 0xf48)) {
     if (fVar3 - 20.0f < *(float *)(param_1 + 0xf48)) {
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
-      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(*(float *)(param_1 + 0x1080) * 0.017453292f * *(float *)(param_1 + 0xf54)));
+      ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(*(float *)(param_1 + 0x1080) * 0.017453292f * *(float *)(param_1 + 0xf54))));
     }
     if (*(float *)(param_1 + 0xf48) <= (float)*(u16 *)(*(s64 *)(param_1 + 0xf38) + 4) - 40.0f
        ) {
@@ -441,7 +442,7 @@ LAB_1802c8186:
       lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
       fVar3 = (float)(*(float *)(param_1 + 0x1080) * 0.034906585f);
     }
-    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(fVar3 * *(float *)(param_1 + 0xf54)));
+    ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(fVar3 * *(float *)(param_1 + 0xf54))));
   }
   xo_AL = (char)(((u64(*)(s64))ext::FUN_180239420)((s64)(param_1)));
   if (xo_AL != '\0') {
@@ -586,7 +587,7 @@ extern "C" void FUN_1802c8760(s64 param_1)
     *(u32 *)(param_1 + 0x115c) = 0x3f800000;
   }
   else {
-    *(float *)(param_1 + 0x115c) = *(float *)(param_1 + 0x115c) + 0.05f;
+    *(float *)(param_1 + 0x115c) = *(float *)(param_1 + 0x115c) + F6RK(0.05f);
   }
   if (*(int *)(param_1 + 0xe88) - 0x266U < 2) {
     lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
@@ -596,7 +597,7 @@ extern "C" void FUN_1802c8760(s64 param_1)
     lVar2 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
     fVar3 = (float)(*(float *)(param_1 + 0x1080) * 0.02617994f);
   }
-  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), (float)(fVar3 * *(float *)(param_1 + 0xf54)));
+  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)(*(u8 **)(lVar2 + 0xa8)), F6RK((float)(fVar3 * *(float *)(param_1 + 0xf54))));
   xo_AL = (char)(((u64(*)(s64))ext::FUN_180239420)((s64)(param_1)));
   if (xo_AL != '\0') {
     *(u32 *)(param_1 + 0x115c) = 0x3f800000;
@@ -625,8 +626,8 @@ extern "C" float FUN_1802c88a0(s64 param_1)
     return (float)(fVar2);
   }
   ((u64(*)(s64))ext::FUN_180239420)((s64)(param_1));
-  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0x16d0)), (float)(*(float *)(param_1 + 0x16e0) * *(float *)(param_1 + 0x1080) *
-                *(float *)(param_1 + 0xf54)));
+  ((u64(*)(s64, u64, float))ext::FUN_18020e210)((s64)(param_1), (u64)((d2cVec *)(param_1 + 0x16d0)), F6RK((float)(*(float *)(param_1 + 0x16e0) * *(float *)(param_1 + 0x1080) *
+                *(float *)(param_1 + 0xf54))));
   fVar2 = (float)(((float(*)(u64, u64))(*(void **)ext::DAT_180670660))((u64)((d2cVec *)(param_1 + 0x16d0)), (u64)(*(d2cVec **)(param_1 + 0xa8))));
   if (fVar2 < 3.0f) {
     xo_XMM0_Da = (float)(((float(*)(s64, char))ext::FUN_1802ca3d0)((s64)(param_1), '\x01'));
