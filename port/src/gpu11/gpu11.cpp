@@ -3835,7 +3835,7 @@ bool Context::present(SDL_Window* window, Texture2D* back)
     Uint32 w = 0, h = 0;
     if (!SDL_WaitAndAcquireGPUSwapchainTexture(c, window, &swap, &w, &h)) {
         setError("SDL_WaitAndAcquireGPUSwapchainTexture: %s", SDL_GetError());
-        submit(false);
+        submit(true);
         return false;
     }
     if (swap != nullptr && back != nullptr) {   // NULL: hidden or minimised window, nothing to show
@@ -3853,7 +3853,9 @@ bool Context::present(SDL_Window* window, Texture2D* back)
     } else {
         m_lastPresentBlitted = false;
     }
-    submit(false);
+    // Only an acquired picture limits how many frames wait for the GPU. Without one, wait here: a GPU slower than the
+    // game would otherwise fall behind without end, and every waiting frame holds memory.
+    submit(swap == nullptr);
     return true;
 }
 
