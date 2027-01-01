@@ -139,7 +139,7 @@ extern "C" void FUN_180360640(s64 param_1)
     if (bVar1 != 0) {
       do {
         xo_RAX = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), (int)(iVar2)));
-        ((u64(*)(s64, u32, int, int, u32))ext::FUN_1803de5b0)((s64)(xo_RAX), 2, 0, 3, 0x3f800000);
+        ((u64(*)(s64, u32, int, int, float))ext::FUN_1803de5b0)((s64)(xo_RAX), 2, 0, 3, 1.0f);
         iVar2 = (int)(iVar2 + 1);
       } while (iVar2 < (int)(u32)bVar1);
     }

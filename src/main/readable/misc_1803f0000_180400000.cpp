@@ -449,7 +449,7 @@ extern "C" void FUN_1803f29d0(u64 param_1, u64 param_2, u32 param_3)
   else {
     fVar2 = (float)(32.0f);
   }
-  ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e2290)((s64)((u64)(((u8 *)ext::DAT_1807a8d30))), (u64)(param_2), (float)(256.0f), (float)(224.0f), (float)(fVar3 + 512.0f), (float)(448.0f - (fVar2 + fVar2)), 0, 0, 0x3f800000, 0x3f800000, (u32)(param_3));
+  ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e2290)((s64)((u64)(((u8 *)ext::DAT_1807a8d30))), (u64)(param_2), (float)(256.0f), (float)(224.0f), (float)(fVar3 + 512.0f), (float)(448.0f - (fVar2 + fVar2)), 0.0f, 0.0f, 1.0f, 1.0f, (u32)(param_3));
   D2_LOCKCAS2_OR(*(u32 *)&(*(u32*)ext::DAT_180b6b2b0), 0x10000);
   return;
 }

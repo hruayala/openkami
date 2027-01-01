@@ -769,7 +769,7 @@ extern "C" void FUN_180535f20()
 {
   s64 *plVar1;
   plVar1 = (s64 *)((s64 *)((u64(*)())ext::FUN_1802dbac0)());
-  ((u64(*)(u64, s64 *, float, float, float, u32))ext::FUN_1803f3bc0)((u64)((*(u8 **)ext::DAT_1807a8cb0)), (s64 *)(plVar1), (float)(0.0f), (float)(694.0f), (float)(-698.5f), 0);
+  ((u64(*)(u64, s64 *, float, float, float, float))ext::FUN_1803f3bc0)((u64)((*(u8 **)ext::DAT_1807a8cb0)), (s64 *)(plVar1), (float)(0.0f), (float)(694.0f), (float)(-698.5f), 0.0f);
   ((u64(*)(s64, int))ext::FUN_180481cc0)((s64)((u64)(((u8 *)ext::DAT_180b661e0))), 0);
   ((u64(*)(s64 *, u16))ext::FUN_1804567c0)((s64 *)(*(s64 **)((*(u8 **)ext::DAT_1807a8cb0) + 0x30)), 1);
   ((u64(*)(s64 *, short))ext::FUN_1803ee0a0)((s64 *)(((u8 *)ext::DAT_180af75a0)), 0x17);

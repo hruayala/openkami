@@ -1216,13 +1216,13 @@ extern "C" void FUN_18013ad40(u64 param_1, char param_2, s64 param_3, s64 param_
   s64 lVar3;
   float fVar4;
   float fVar5;
-  u64 uVar6;
-  fVar4 = (float)(((float(*)(s64, char, u8, u8, u32))ext::FUN_180132750)((s64)(((u8 *)ext::DAT_1807e4f00)), (char)(param_2), (u8)(*(u8 *)(param_3 + 3)), (u8)(*(u8 *)(param_3 + 4)), (u32)((float)(int)*(short *)(param_3 + 6))));
-  fVar5 = (float)(((float(*)(s64, char, u8, u8, u32))ext::FUN_180132750)((s64)(((u8 *)ext::DAT_1807e4f00)), (char)(param_2), (u8)(*(u8 *)(param_4 + 3)), (u8)(*(u8 *)(param_4 + 4)), (u32)((float)(int)*(short *)(param_4 + 6))));
-  uVar6 = (u64)(((u64(*)(s64, char))ext::FUN_180132710)((s64)(((u8 *)ext::DAT_1807e4f00)), (char)(param_2)));
+  float fVar6;
+  fVar4 = (float)(((float(*)(s64, char, u8, u8, float))ext::FUN_180132750)((s64)(((u8 *)ext::DAT_1807e4f00)), (char)(param_2), (u8)(*(u8 *)(param_3 + 3)), (u8)(*(u8 *)(param_3 + 4)), (float)(int)*(short *)(param_3 + 6)));
+  fVar5 = (float)(((float(*)(s64, char, u8, u8, float))ext::FUN_180132750)((s64)(((u8 *)ext::DAT_1807e4f00)), (char)(param_2), (u8)(*(u8 *)(param_4 + 3)), (u8)(*(u8 *)(param_4 + 4)), (float)(int)*(short *)(param_4 + 6)));
+  fVar6 = (float)(((float(*)(s64, char))ext::FUN_180132710)((s64)(((u8 *)ext::DAT_1807e4f00)), (char)(param_2)));
   bVar1 = (u8)(*(u8 *)(param_4 + 10));
   bVar2 = (u8)(*(u8 *)(param_3 + 10));
-  fVar4 = (float)((fVar5 - (float)uVar6) / (fVar5 - fVar4));
+  fVar4 = (float)((fVar5 - fVar6) / (fVar5 - fVar4));
   lVar3 = (s64)(*(s64 *)((*(u64*)ext::DAT_1807e4f20) + (s64)param_2 * 0x48));
   *(u8 *)(lVar3 + 0xd7c) = 0;
   *(char *)(lVar3 + 0xd7b) = (char)(s64)((1.0f - fVar4) * (float)bVar1 + (float)bVar2 * fVar4);

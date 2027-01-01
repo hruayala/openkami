@@ -82,7 +82,7 @@ extern "C" void FUN_1803fff70(layout::cCockLifeGauge *self)
       *(u8 *)(lVar3 + 0x3b) = 0x80;
     }
     else if ((iVar7 < iVar8) && (*(u8 *)(lVar3 + 0x3b) = 0, iVar7 != iVar6)) {
-      ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e2290)((s64)((s64)local_98), (u64)(uVar4), (float)(*(float *)(lVar3 + 0x3c)), (float)(*(float *)(lVar3 + 0x40)), (float)(10.0f), (float)(10.0f), 0, 0, 0x3f800000, 0x3f800000, 0x80000000);
+      ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e2290)((s64)((s64)local_98), (u64)(uVar4), (float)(*(float *)(lVar3 + 0x3c)), (float)(*(float *)(lVar3 + 0x40)), (float)(10.0f), (float)(10.0f), 0.0f, 0.0f, 1.0f, 1.0f, 0x80000000);
     }
     iVar7 = (int)(iVar7 + 1);
   } while (iVar7 < 0x14);

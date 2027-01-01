@@ -43,7 +43,7 @@ extern "C" void FUN_180400f50(s64 param_1)
       uVar2 = (u64)(((s64(*)(s64, int, u32))ext::FUN_1801b8750)((s64)((*(u8 **)ext::DAT_18079ba28)), 1, 0x5f));
       uVar4 = (u32)(0x80000080);
     }
-    ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e2290)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar2), (float)(370.0f), (float)(350.0f), (float)(64.0f), (float)(80.0f), 0x3c23d70a, 0x3c23d70a, 0x3f7d70a4, 0x3f7d70a4, (u32)(uVar4));
+    ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e2290)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar2), (float)(370.0f), (float)(350.0f), (float)(64.0f), (float)(80.0f), 0.01f, 0.01f, 0.99f, 0.99f, (u32)(uVar4));
   }
   uVar2 = (u64)(((s64(*)(s64, int, u32))ext::FUN_1801b8750)((s64)((*(u8 **)ext::DAT_18079ba28)), 1, 0x10));
   iVar3 = (int)(*(int *)(param_1 + 0x70));
@@ -67,7 +67,7 @@ extern "C" void FUN_180400f50(s64 param_1)
       *(u32 *)((*(u8 **)ext::DAT_1807a8b50) + 0x1c) = 0x40000000;
       *(u32 *)(puVar1 + 0x18) = 0x40000000;
     }
-    ((u64(*)(s64, u64, float, float, float, float, float, u32, u32, u32, u32, u32, float, int))ext::FUN_1803e2890)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar2), (float)((float)(int)uVar4 * 50.0f + 50.0f), (float)((float)(uVar4 & 1) * 15.0f + 350.0f), (float)(32.0f), (float)(32.0f), (float)(1.5707964f), 0x3c23d70a, 0x3c23d70a, 0x3f7d70a4, 0x3f7d70a4, 0x80000000, (float)(1.0f), 0);
+    ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, float, u32, float, int))ext::FUN_1803e2890)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar2), (float)((float)(int)uVar4 * 50.0f + 50.0f), (float)((float)(uVar4 & 1) * 15.0f + 350.0f), (float)(32.0f), (float)(32.0f), (float)(1.5707964f), 0.01f, 0.01f, 0.99f, 0.99f, 0x80000000, (float)(1.0f), 0);
     uVar4 = (u32)(uVar4 + 1);
   } while ((int)uVar4 < iVar3);
   return;
@@ -100,7 +100,7 @@ extern "C" void FUN_1804014d0(s64 param_1)
       uVar2 = (u64)(((s64(*)(s64, int, u32))ext::FUN_1801b8750)((s64)((*(u8 **)ext::DAT_18079ba28)), 1, 0x5f));
       uVar4 = (u32)(0x80000080);
     }
-    ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e2290)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar2), (float)(370.0f), (float)(350.0f), (float)(64.0f), (float)(80.0f), 0x3c23d70a, 0x3c23d70a, 0x3f7d70a4, 0x3f7d70a4, (u32)(uVar4));
+    ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e2290)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar2), (float)(370.0f), (float)(350.0f), (float)(64.0f), (float)(80.0f), 0.01f, 0.01f, 0.99f, 0.99f, (u32)(uVar4));
   }
   uVar2 = (u64)(((s64(*)(s64, int, u32))ext::FUN_1801b8750)((s64)((*(u8 **)ext::DAT_18079ba28)), 1, 0x10));
   iVar3 = (int)(*(int *)(param_1 + 0x70));
@@ -124,7 +124,7 @@ extern "C" void FUN_1804014d0(s64 param_1)
       *(u32 *)((*(u8 **)ext::DAT_1807a8b50) + 0x1c) = 0x40000000;
       *(u32 *)(puVar1 + 0x18) = 0x40000000;
     }
-    ((u64(*)(s64, u64, float, float, float, float, float, u32, u32, u32, u32, u32, float, int))ext::FUN_1803e2890)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar2), (float)((float)(int)uVar4 * 50.0f + 50.0f), (float)((float)(uVar4 & 1) * 15.0f + 350.0f), (float)(32.0f), (float)(32.0f), (float)(1.5707964f), 0x3c23d70a, 0x3c23d70a, 0x3f7d70a4, 0x3f7d70a4, 0x80808080, (float)(1.0f), 0);
+    ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, float, u32, float, int))ext::FUN_1803e2890)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar2), (float)((float)(int)uVar4 * 50.0f + 50.0f), (float)((float)(uVar4 & 1) * 15.0f + 350.0f), (float)(32.0f), (float)(32.0f), (float)(1.5707964f), 0.01f, 0.01f, 0.99f, 0.99f, 0x80808080, (float)(1.0f), 0);
     uVar4 = (u32)(uVar4 + 1);
   } while ((int)uVar4 < iVar3);
   return;
@@ -156,7 +156,7 @@ extern "C" void FUN_1804017c0(s64 param_1)
   local_38 = (u32)(*(u32 *)(param_1 + 0xa8));
   local_28 = (u32)(8);
   local_24 = (u32)(1);
-  ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e21e0)((s64)((s64)local_58), (u64)(uVar1), (float)(-91.0f), (float)(-42.0f), (float)(700.0f), (float)(528.0f), 0x3c23d70a, 0x3c23d70a, 0x40400000, 0x40000000, 0x5a0a0a0a);
+  ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e21e0)((s64)((s64)local_58), (u64)(uVar1), (float)(-91.0f), (float)(-42.0f), (float)(700.0f), (float)(528.0f), 0.01f, 0.01f, 3.0f, 2.0f, 0x5a0a0a0a);
   return;
 }
 
@@ -1634,7 +1634,7 @@ extern "C" void FUN_18040e6e0(u32 *param_1, u32 param_2, int param_3, int param_
   ((u64(*)(s64, u8, float))ext::FUN_1801b7010)((s64)((s64)(param_1 + 2)), 8, (float)(1.3f));
   ((u64(*)(s64, u8, u8, char))ext::FUN_1801b6ba0)((s64)(param_1 + 2), 0x15, 0x20, 0x78);
   ((u64(*)(s64, u8, float, float))ext::FUN_1801b6d40)((s64)((s64)(param_1 + 2)), 0x15, (float)(0.0f), (float)(-36.0f));
-  ((u64(*)(s64, u8, u32))ext::FUN_1801b6e30)((s64)((s64)(param_1 + 2)), 4, 0);
+  ((u64(*)(s64, u8, float))ext::FUN_1801b6e30)((s64)((s64)(param_1 + 2)), 4, 0.0f);
   if (param_5 == 0) {
     *(u8 *)((s64)param_1 + 0x39) = 2;
   }
@@ -1682,7 +1682,7 @@ extern "C" void FUN_18040eb30(u32 *param_1, int param_2, u32 param_3, int param_
   ((u64(*)(s64, u8, float))ext::FUN_1801b7010)((s64)((s64)(param_1 + 2)), 8, (float)(1.3f));
   ((u64(*)(s64, u8, u8, char))ext::FUN_1801b6ba0)((s64)(param_1 + 2), 0x15, 0x10, 0x78);
   ((u64(*)(s64, u8, float, float))ext::FUN_1801b6d40)((s64)((s64)(param_1 + 2)), 0x15, (float)(0.0f), (float)(-36.0f));
-  ((u64(*)(s64, u8, u32))ext::FUN_1801b6e30)((s64)((s64)(param_1 + 2)), 4, 0);
+  ((u64(*)(s64, u8, float))ext::FUN_1801b6e30)((s64)((s64)(param_1 + 2)), 4, 0.0f);
   param_1[0x10] = param_2;
   param_1[0x11] = param_3;
   param_1[0x12] = param_4;

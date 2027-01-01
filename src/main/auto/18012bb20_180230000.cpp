@@ -5745,9 +5745,9 @@ namespace ext { extern u8 DAT_180671380[]; extern u8 DAT_180678270[]; extern u8 
 namespace ext { extern u8 DAT_1809a2540[]; void FUN_180198640(); }
 // FUNCTION: MAIN 0x1801a1810
 // Returns what the original leaves in rax: the result of the call it ends with (callers read it; L2 voidcheck)
-extern "C" u32 FUN_1801a1810(u32 param_1)
+extern "C" float FUN_1801a1810(u32 param_1)
 {
-  return ((u32(*)(s64, int))ext::FUN_180198640)((s64)(((u8 *)ext::DAT_1809a2540)), (int)(param_1));
+  return ((float(*)(s64, int))ext::FUN_180198640)((s64)(((u8 *)ext::DAT_1809a2540)), (int)(param_1));
 }
 
 namespace ext { extern u8 DAT_1809a2540[]; void FUN_1801985a0(); }

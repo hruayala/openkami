@@ -6,6 +6,7 @@ Changes that players, builders or contributors notice. The format follows
 ## Unreleased
 
 ### Fixed
+- Two more places read wrong numbers for the same reason: one while judging a brush stroke, one in another object of the game.
 - Some textures showed as coloured noise on graphics drivers that are strict about where a texture's data starts in
   memory.
 

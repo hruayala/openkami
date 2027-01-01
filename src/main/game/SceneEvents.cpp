@@ -21,7 +21,7 @@ extern unsigned char g_unk_180AF75A0[];
 void FUN_180439d60(void*);
 unsigned char* FUN_1801c9430(void*, unsigned short);
 void FUN_1801c88a0(void*, unsigned short);
-unsigned char FUN_1801327b0(void*, unsigned short);
+unsigned char FUN_1801327b0(void*, unsigned short, char type);
 void FUN_1802ddd40(void*);
 void FUN_1802dddb0(void*);
 void FUN_1803ef360(void*, void*);
@@ -109,11 +109,11 @@ extern "C" unsigned char FUN_180138470(void*, signed char i)
 }
 
 // FUNCTION: MAIN 0x1801384a0
-extern "C" unsigned char FUN_1801384a0(void*, unsigned short id)
+extern "C" unsigned char FUN_1801384a0(void*, unsigned short id, char type)
 {
     if (id == 0xFFFF)
         return 0xFF;
-    return FUN_1801327b0(g_unk_1807E4F00, id);
+    return FUN_1801327b0(g_unk_1807E4F00, id, type);
 }
 
 // FUNCTION: MAIN 0x1801384c0

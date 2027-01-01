@@ -739,7 +739,7 @@ extern "C" void FUN_180413060(s64 param_1)
     this_ = (u8 *)(this_ + 0x10);
     lVar2 = (s64)(lVar2 + -1);
   } while (lVar2 != 0);
-  ((u64(*)(s64, float *, u64, float, float, float, float, float, u32, u32, u32, u32, u32, float, int))ext::FUN_1803e22d0)((s64)((s64)local_148), (float *)(local_b8), (u64)(uVar1), (float)(*(float *)(param_1 + 0x8c) + 256.0f), (float)(224.0f), (float)(682.0f), (float)(480.0f), (float)(0.0f), 0x3c23d70a, 0x3c23d70a, 0x40c00000, 0x40a00000, 0x80808080, (float)(1.0f), 0);
+  ((u64(*)(s64, float *, u64, float, float, float, float, float, float, float, float, float, u32, float, int))ext::FUN_1803e22d0)((s64)((s64)local_148), (float *)(local_b8), (u64)(uVar1), (float)(*(float *)(param_1 + 0x8c) + 256.0f), (float)(224.0f), (float)(682.0f), (float)(480.0f), (float)(0.0f), 0.01f, 0.01f, 6.0f, 5.0f, 0x80808080, (float)(1.0f), 0);
   uStack_a4 = (u32)(uStack_84);
   uStack_a0 = (u32)(uStack_80);
   uStack_9c = (u32)(uStack_7c);

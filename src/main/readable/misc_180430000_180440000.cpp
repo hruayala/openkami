@@ -759,7 +759,7 @@ extern "C" void FUN_180438730(s64 param_1)
     if (((*(u32*)ext::DAT_180b6b2ac) >> 0xe & 1) == 0) {
       (*(u32*)ext::DAT_180b4eb38) = (*(u32*)ext::DAT_180b4eb38) | 0x40000;
     }
-    ((u64(*)(s64, u32, u32, u32, u32))ext::FUN_18044c1d0)((s64)((u64)(((u8 *)ext::DAT_180b4dff0))), 0, 0x30, 2, 0x41200000);
+    ((u64(*)(s64, u32, u32, u32, float))ext::FUN_18044c1d0)((s64)((u64)(((u8 *)ext::DAT_180b4dff0))), 0, 0x30, 2, 1e+01f);
     ((u64(*)(u64))ext::FUN_1804392e0)((u64)((*(u8 **)ext::DAT_1807a9c18)));
     *(u16 *)(param_1 + 1) = 2;
     *(u8 *)(param_1 + 3) = 0;
@@ -783,7 +783,7 @@ extern "C" void FUN_180438a60(s64 param_1)
 {
   if ((*(u8 **)ext::DAT_1807a9c20)[0x25] == '\0') {
     (*(u32*)ext::DAT_180b4eb38) = (*(u32*)ext::DAT_180b4eb38) | 0x40000;
-    ((u64(*)(s64, u32, u32, u32, u32))ext::FUN_18044c1d0)((s64)((u64)(((u8 *)ext::DAT_180b4dff0))), 0, 0x30, 2, 0x41f00000);
+    ((u64(*)(s64, u32, u32, u32, float))ext::FUN_18044c1d0)((s64)((u64)(((u8 *)ext::DAT_180b4dff0))), 0, 0x30, 2, 3e+01f);
     ((u64(*)(u64))ext::FUN_180439380)((u64)((*(u8 **)ext::DAT_1807a9c18)));
     *(u16 *)(param_1 + 1) = 2;
     *(u8 *)(param_1 + 3) = 0;
@@ -1510,7 +1510,7 @@ extern "C" void FUN_18043f050(s64 param_1)
   local_7c = (u32)(0x3f4ccccd);
   local_80 = (u32)(0x3f4ccccd);
   local_84 = (u32)(0x3f4ccccd);
-  ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e21e0)((s64)((s64)local_a8), (u64)(uVar1), (float)(*(float *)(param_1 + 0xb4)), (float)(-1.0f), (float)(514.0f), (float)(450.0f), 0, 0, 0x40c00000, 0x40a00000, 0x80808080);
+  ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e21e0)((s64)((s64)local_a8), (u64)(uVar1), (float)(*(float *)(param_1 + 0xb4)), (float)(-1.0f), (float)(514.0f), (float)(450.0f), 0.0f, 0.0f, 6.0f, 5.0f, 0x80808080);
   return;
 }
 

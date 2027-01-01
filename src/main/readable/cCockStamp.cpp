@@ -57,7 +57,7 @@ extern "C" void FUN_180406e50(layout::cCockStamp *self)
     *(float *)((*(u8 **)ext::DAT_1807a8b50) + 0x1c) = fVar7;
     *(float *)(puVar2 + 0x18) = fVar7;
     *(float *)((*(u8 **)ext::DAT_1807a8b50) + 0x20) = (1.5f - fVar1) * 0.5f * (*(float *)&self->m_78);
-    ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e2290)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar3), (float)(fVar8 + 50.0f), (float)(220.0f), (float)(32.0f), (float)(64.0f), 0, 0, 0x3f800000, 0x3f800000, 0x80808080);
+    ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e2290)((s64)((s64)(*(u8 **)ext::DAT_1807a8b50)), (u64)(uVar3), (float)(fVar8 + 50.0f), (float)(220.0f), (float)(32.0f), (float)(64.0f), 0.0f, 0.0f, 1.0f, 1.0f, 0x80808080);
     pfVar4 = (float *)(pfVar4 + -1);
     iVar5 = (int)(iVar5 + -1);
   } while (-1 < iVar5);
