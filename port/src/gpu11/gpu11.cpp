@@ -538,6 +538,18 @@ public:
     bool queued = false;            // in the context's upload list
     bool uploadAll = false;         // next flush uploads everything (GPU content unknown)
     bool mappedWrite = false;
+    std::atomic<uint32_t> version{0};   // counts the writes
+
+    // Strips with cuts in an index buffer, as one list of triangles (Context::stripList). Used by the immediate context only.
+    struct StripList {
+        uint32_t offset, start, length, stride;     // the call
+        uint32_t version;       // of the content
+        uint32_t firstSubmit;   // when this content was drawn first
+        bool wanted, done;      // to be made at the next submit; looked at
+        uint32_t count;         // indices in `list`
+        Ref<Buffer> list;
+    };
+    SysVector<StripList> strips;
 };
 
 class Texture2D final : public Child<ID3D11Texture2D> {
@@ -1206,6 +1218,7 @@ public:
     // thread (hx::TextureLoadASyncManager) creates textures with initial data, which Device queues here.
     void queueBuffer(Buffer* buffer)
     {
+        buffer->version.fetch_add(1, std::memory_order_release);
         std::lock_guard<std::mutex> guard(m_queueLock);
         if (buffer->gpu != nullptr && !buffer->queued) {
             buffer->queued = true;
@@ -1268,7 +1281,12 @@ private:
         return true;
     }
     bool beginPass();
-    bool prepareDraw(SDL_GPUPrimitiveType* primitive);
+    bool prepareDraw(SDL_GPUPrimitiveType* primitive, bool asList = false);
+    Buffer::StripList* stripList(UINT indexCount, UINT startIndexLocation);
+    void makeStripLists();
+    void makeStripList(Buffer* ib, Buffer::StripList& entry);
+    SysVector<Ref<Buffer>> m_newStrips;     // index buffers with a wanted list
+    uint32_t m_submits = 0;
     void pushUniforms(Stage stage, const PortShader* port, const Ref<Buffer>* cbs);
     void resolveDownload(Texture2D* texture);
     void resolveTexture(Texture2D* texture);
@@ -1407,6 +1425,7 @@ Context::~Context()
     m_cur = InterpFrame();
     m_prev = InterpFrame();
     m_saved.reset();
+    m_newStrips.clear();
     submit(true);
     if (m_upload != nullptr)
         SDL_ReleaseGPUTransferBuffer(m_device->gpu, m_upload);
@@ -1492,6 +1511,8 @@ void Context::checkSubmit(bool ok)
 void Context::submit(bool wait)
 {
     endPass();
+    makeStripLists();
+    m_submits++;
     flushUploads();
     if (m_cmd == nullptr) {
         if (wait)
@@ -1757,7 +1778,7 @@ void Context::pushUniforms(Stage stage, const PortShader* port, const Ref<Buffer
     }
 }
 
-bool Context::prepareDraw(SDL_GPUPrimitiveType* primitive)
+bool Context::prepareDraw(SDL_GPUPrimitiveType* primitive, bool asList)
 {
     if (!m_s.vs || !m_s.layout) {
         setError("draw without a vertex shader or input layout");
@@ -1767,6 +1788,8 @@ bool Context::prepareDraw(SDL_GPUPrimitiveType* primitive)
         setError("unsupported primitive topology %d", (int)m_s.topology);
         return false;
     }
+    if (asList)
+        *primitive = SDL_GPU_PRIMITIVETYPE_TRIANGLELIST;
     if (m_s.ps && m_s.ps->kind == PortKind::MSDepthResolve) {
         setError("draw refused: %s reads multisampled depth, which SDL_GPU cannot sample or resolve", m_s.ps->port->entry);
         return false;
@@ -1883,6 +1906,126 @@ void Context::Draw(UINT vertexCount, UINT startVertexLocation)
     SDL_DrawGPUPrimitives(m_pass, vertexCount, 1, startVertexLocation, 0);
 }
 
+// The game draws many short triangle strips in one call, separated by cut indices. SDL_GPU has no cuts, and one draw per
+// strip means thousands of draws in a frame. So a call that comes again after a submit with unchanged indices gets a list
+// of the same triangles in the same order, kept with the index buffer. Returns nullptr when the strips are to be drawn one
+// by one (new, just changed, no cut).
+Buffer::StripList* Context::stripList(UINT indexCount, UINT startIndexLocation)
+{
+    if (m_s.topology != D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP)
+        return nullptr;
+    Buffer* const ib = m_s.ib.get();
+    const uint32_t stride = m_s.ibFormat == DXGI_FORMAT_R32_UINT ? 4 : 2;
+    if ((size_t)m_s.ibOffset + ((size_t)startIndexLocation + indexCount) * stride > ib->shadow.size())
+        return nullptr;
+    const uint32_t version = ib->version.load(std::memory_order_acquire);
+    Buffer::StripList* entry = nullptr;
+    for (Buffer::StripList& e : ib->strips) {
+        if (e.start == startIndexLocation && e.length == indexCount && e.offset == m_s.ibOffset && e.stride == stride) {
+            entry = &e;
+            break;
+        }
+    }
+    if (entry == nullptr || entry->version != version) {
+        if (entry == nullptr) {
+            if (ib->strips.size() >= 256)
+                ib->strips.clear();     // filled anew all the time, each time with other calls
+            ib->strips.push_back(Buffer::StripList());
+            entry = &ib->strips.back();
+        }
+        entry->offset = m_s.ibOffset;
+        entry->start = startIndexLocation;
+        entry->length = indexCount;
+        entry->stride = stride;
+        entry->version = version;
+        entry->firstSubmit = m_submits;
+        entry->wanted = entry->done = false;
+        entry->count = 0;
+        entry->list.reset();
+        return nullptr;
+    }
+    if (entry->list)
+        return entry;
+    if (!entry->done && !entry->wanted && entry->firstSubmit != m_submits) {
+        entry->wanted = true;
+        m_newStrips.push_back(Ref<Buffer>(ib));
+    }
+    return nullptr;
+}
+
+// Makes the wanted lists. All together at a submit: an upload in the middle of a frame interrupts the render pass, which
+// costs far more than the list.
+void Context::makeStripLists()
+{
+    for (const Ref<Buffer>& ib : m_newStrips) {
+        for (Buffer::StripList& e : ib->strips) {
+            if (!e.wanted)
+                continue;
+            e.wanted = false;
+            if (!ib->mappedWrite && e.version == ib->version.load(std::memory_order_acquire))
+                makeStripList(ib.get(), e);
+        }
+    }
+    m_newStrips.clear();
+}
+
+void Context::makeStripList(Buffer* ib, Buffer::StripList& entry)
+{
+    entry.done = true;
+    const size_t stride = entry.stride;
+    const uint32_t cut = stride == 4 ? 0xffffffffu : 0xffffu;
+    const uint8_t* const data = ib->shadow.data() + entry.offset + (size_t)entry.start * stride;
+    auto indexAt = [&](size_t i) {
+        uint32_t v = 0;
+        std::memcpy(&v, data + i * stride, stride);
+        return v;
+    };
+    Bytes list;
+    list.reserve((size_t)entry.length * 3 * stride);
+    auto add = [&](uint32_t v) {
+        const size_t end = list.size();
+        list.resize(end + stride);
+        std::memcpy(list.data() + end, &v, stride);
+    };
+    bool cuts = false;
+    size_t segment = 0;
+    for (size_t i = 0; i < entry.length; i++) {
+        const uint32_t c = indexAt(i);
+        if (c == cut) {
+            cuts = true;
+            segment = i + 1;
+            continue;
+        }
+        if (i < segment + 2)
+            continue;
+        const uint32_t a = indexAt(i - 2), b = indexAt(i - 1);
+        if (a == b || b == c || a == c)
+            continue;   // no area
+        // Every second triangle of a strip is turned round. Its corners must come in just this order: the GPU rounds depth and
+        // colours by the order, and with the other two turns Intel drew surfaces that touch a little differently than as strips.
+        const bool odd = ((i - segment) & 1) != 0;
+        add(odd ? b : a);
+        add(odd ? a : b);
+        add(c);
+    }
+    if (!cuts)
+        return;
+    entry.count = (uint32_t)(list.size() / stride);
+    if (list.empty())
+        list.resize(stride);
+    D3D11_BUFFER_DESC desc{};
+    desc.ByteWidth = (UINT)list.size();
+    desc.Usage = D3D11_USAGE_IMMUTABLE;
+    desc.BindFlags = D3D11_BIND_INDEX_BUFFER;
+    D3D11_SUBRESOURCE_DATA init{};
+    init.pSysMem = list.data();
+    ID3D11Buffer* made = nullptr;
+    if (FAILED(m_device->CreateBuffer(&desc, &init, &made)))
+        return;
+    entry.list = Ref<Buffer>(static_cast<Buffer*>(made));
+    made->Release();
+}
+
 void Context::DrawIndexed(UINT indexCount, UINT startIndexLocation, INT baseVertexLocation)
 {
     if (recordingTopLevel()) {
@@ -1899,9 +2042,19 @@ void Context::DrawIndexed(UINT indexCount, UINT startIndexLocation, INT baseVert
             setError("DrawIndexed without an index buffer");
         return;
     }
+    const bool wide = m_s.ibFormat == DXGI_FORMAT_R32_UINT;
+    if (Buffer::StripList* strips = stripList(indexCount, startIndexLocation)) {
+        const Ref<Buffer> list = strips->list;
+        const uint32_t count = strips->count;
+        if (count == 0 || !prepareDraw(&primitive, true))
+            return;
+        SDL_GPUBufferBinding ib{list->gpu, 0};
+        SDL_BindGPUIndexBuffer(m_pass, &ib, wide ? SDL_GPU_INDEXELEMENTSIZE_32BIT : SDL_GPU_INDEXELEMENTSIZE_16BIT);
+        SDL_DrawGPUIndexedPrimitives(m_pass, count, 1, 0, baseVertexLocation, 0);
+        return;
+    }
     if (!prepareDraw(&primitive))
         return;
-    const bool wide = m_s.ibFormat == DXGI_FORMAT_R32_UINT;
     SDL_GPUBufferBinding ib{m_s.ib->gpu, m_s.ibOffset};
     SDL_BindGPUIndexBuffer(m_pass, &ib, wide ? SDL_GPU_INDEXELEMENTSIZE_32BIT : SDL_GPU_INDEXELEMENTSIZE_16BIT);
     const bool strip =

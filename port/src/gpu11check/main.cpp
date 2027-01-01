@@ -38,7 +38,7 @@ namespace fs = std::filesystem;
 namespace scenes {
 const char* name(int scene)
 {
-    static const char* const names[] = {"textured_quad", "blend_overlay", "depth_triangles", "indexed_strip_restart",
+    static const char* const names[] = {"textured_quad", "blend_overlay", "depth_triangles", "indexed_strip_restart", "indexed_strip_again", "strip_depth_equal",
                                         "coverage_dither", "deferred_frame", "deferred_order",
                                         "scaler_filters", "scaler_depth", "msaa_resolve", "swap_chain",
                                         "swap_chain_resized", "textured_quad_shifted"};
