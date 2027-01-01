@@ -36,7 +36,7 @@ void FUN_1804aec20(void*, unsigned char, unsigned char, unsigned char);
 void FUN_180446490(unsigned char, int);
 void FUN_1803ef340(void*, int, unsigned char);
 void FUN_18044ae30(void*, unsigned char, int);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 void FUN_1803edef0(void*, short, void*, unsigned __int64);
 void FUN_1803ee160(void*, short, int);
 unsigned char FUN_1804af530(void*);

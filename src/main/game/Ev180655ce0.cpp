@@ -77,7 +77,7 @@ void FUN_1804aec20(void*, unsigned char, unsigned char, unsigned char);
 short FUN_180496f80(void*, int);
 void FUN_1803edef0(void*, short, void*, unsigned __int64);
 void FUN_1803ee160(void*, short, int);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 int FUN_18044b8f0(void*, unsigned int);
 
 template<class T> static __forceinline T& Field(void* p, unsigned int offset)

@@ -11,7 +11,7 @@ short FUN_180496f80(void*, int);
 void FUN_1804aec20(void*, unsigned char, unsigned char, unsigned char);
 void FUN_1803edb40(unsigned int);
 int FUN_18044b8f0(void*, int);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 void FUN_1802df720(int, float);
 
 // FUNCTION: MAIN 0x180657070

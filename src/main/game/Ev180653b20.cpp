@@ -24,7 +24,7 @@ void FUN_180467bc0(int, int);
 void FUN_18035a780(void*);
 void FUN_180305180(void*);
 void FUN_180213a40(void*, unsigned char);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 void FUN_1804971c0(void*, int, const wk::math::cVec*, float, float, float);
 void FUN_1802397c0(void*);
 void FUN_18023adb0(void*);

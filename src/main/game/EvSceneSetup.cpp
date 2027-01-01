@@ -55,7 +55,7 @@ void* FindCmpEntry(const char*);
 void FUN_1804afcf0(void*, void*, void*);
 void FUN_1802f7990();
 void FUN_1801993f0(void*, int, unsigned char);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 void FUN_18044ae30(void*, unsigned char, int);
 void FUN_180228a30(void*, int);
 void FUN_1801bcfa0(wk::math::cMatrix*, const wk::math::cVec*, int);

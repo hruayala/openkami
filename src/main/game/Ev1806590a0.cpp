@@ -16,7 +16,7 @@ void FUN_1803ed1c0(void*, int);
 void FUN_1803f4730(void*, int);
 void FUN_1804965d0(void*, int, int);
 void FUN_18048c720(void*, int);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 void* FindCmpEntry(const char*);
 void FUN_180658e30(unsigned char);
 void FUN_180658f50(unsigned char);

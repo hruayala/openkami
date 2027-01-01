@@ -37,7 +37,7 @@ unsigned int FUN_1804678d0(const unsigned char* p)
 }
 
 void* FUN_180165a30();
-char FUN_180165070(void* pad, unsigned short port, unsigned int buttons);
+char FUN_180165070(void* pad, unsigned int port, unsigned int buttons);
 extern unsigned char* g_unk_180B205C0;
 
 int FUN_18046f220(const unsigned char* p);

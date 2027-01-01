@@ -6,6 +6,7 @@ Changes that players, builders or contributors notice. The format follows
 ## Unreleased
 
 ### Fixed
+- Entering an area in a certain part of the story could crash the game. Twelve more calls of the same kind are corrected.
 - Picking up a treasure or another item that the game keeps a list of could crash the game, and the item was missing from the list.
 - Two more places read wrong numbers for the same reason: one while judging a brush stroke, one in another object of the game.
 - Three effects of the game could start with the wrong colour, place or size, and a few lines could be drawn to the wrong place.

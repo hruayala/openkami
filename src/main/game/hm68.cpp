@@ -60,7 +60,7 @@ void FUN_18032efe0(void*);
 void FUN_18032f500(void*);
 void FUN_18032f7a0(void*);
 void FUN_18032faf0(void*);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 void FUN_18044a160(void*, int, int);
 void FUN_1801989f0(int, int, void*, int, int, __int64);
 void FUN_18019c730(int, int, int, const cVec*, float, int);
