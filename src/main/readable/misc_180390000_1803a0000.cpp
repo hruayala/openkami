@@ -257,7 +257,7 @@ extern "C" void FUN_180392990(s64 *param_1)
   case '\x01':
     ((u64(*)(s64 *))ext::FUN_1804b9c80)((s64 *)(param_1));
     xo_RAX = (s64)(((u64(*)(u64, int))ext::FUN_18020cf90)((u64)(param_1), 1));
-    fVar6 = (float)((*(float*)ext::DAT_1807a7b9c) + *(float *)(xo_RAX + 0x60));
+    fVar6 = (float)(F6RK((*(float*)ext::DAT_1807a7b9c)) + *(float *)(xo_RAX + 0x60));
     *(float *)(xo_RAX + 0x60) = fVar6;
     if (fVar6 < -1.0f) {
       *(float *)(xo_RAX + 0x60) = fVar6 + 1.0f;
@@ -265,7 +265,7 @@ extern "C" void FUN_180392990(s64 *param_1)
     if (1.0f < *(float *)(xo_RAX + 0x60)) {
       *(float *)(xo_RAX + 0x60) = *(float *)(xo_RAX + 0x60) - 1.0f;
     }
-    sVar2 = (short)(*(short *)((s64)param_1 + 0xe3c) + -1);
+    sVar2 = (short)(*(short *)((s64)param_1 + 0xe3c) - F6RN30());   // F6 (enemy): 30 Hz countdown
     *(short *)((s64)param_1 + 0xe3c) = sVar2;
     if (sVar2 < 1) {
       *(char *)((s64)param_1 + 0xe35) = *(char *)((s64)param_1 + 0xe35) + '\x01';
@@ -273,9 +273,11 @@ extern "C" void FUN_180392990(s64 *param_1)
     else if ((*(u8 *)(param_1 + 0x46c) & 7) == 0) {
       ((s64(*)(s64))ext::FUN_180134f50)((s64)(local_98));
       local_58 = (u32)((u32)param_1[0x18]);
+      if (F6RTick30() || F6EstHasOneFrame(0xb9, 0x14))   // F6 (enemy): effect of every 30 Hz frame
       ((u64(*)(u32, int, s64, s64, u64, s64))ext::FUN_1801989f0)(0xb9, 0x14, (s64)(param_1), (s64)(local_98), (u64)(CONCAT44(in_stack_ffffffffffffff3c,0xffffffff)), 0xffffffffffffffff);
     }
     else {
+      if (F6RTick30() || F6EstHasOneFrame(2, 0x1e))   // F6 (enemy): effect of every 30 Hz frame
       ((u64(*)(u32, u32, u64, u8, u32, u32, u32, u32, u32))ext::FUN_18019c620)(2, 0x1e, (u64)(param_1), 0, 0, 0, 0, 0x3f800000, 0xffffffff);
     }
     break;
@@ -303,7 +305,7 @@ extern "C" void FUN_180392990(s64 *param_1)
   case '\x04':
     *(u16 *)((s64)param_1 + 0xe3c) = 0x1e;
   case '\x05':
-    if (((*(u8 *)(param_1 + 0x46c) & 7) != 0) || (sVar2 = *(short *)((s64)param_1 + 0xe3c) + -1,*(short *)((s64)param_1 + 0xe3c) = sVar2, sVar2 < 1)) {
+    if (((*(u8 *)(param_1 + 0x46c) & 7) != 0) || (sVar2 = *(short *)((s64)param_1 + 0xe3c) - F6RN30(),*(short *)((s64)param_1 + 0xe3c) = sVar2, sVar2 < 1)) {
       ((u64(*)(s64 *))ext::FUN_18035a780)((s64 *)(param_1));
     }
   }
@@ -352,7 +354,7 @@ extern "C" float FUN_180392d00(s64 param_1)
     xo_XMM0_Da = (float)(((u8(*)(s64, int))ext::FUN_180166f40)((s64)(param_1 + 0x2310), 1));
     return (float)(xo_XMM0_Da);
   }
-  sVar2 = (short)(*(short *)(param_1 + 0xe3c) + -1);
+  sVar2 = (short)(*(short *)(param_1 + 0xe3c) - F6RN30());   // F6 (enemy): 30 Hz countdown
   *(short *)(param_1 + 0xe3c) = sVar2;
   fVar3 = (float)((float)(0xf - sVar2) / 15.0f);
   *(float *)(param_1 + 0xd2c) = fVar3;
@@ -363,7 +365,7 @@ extern "C" float FUN_180392d00(s64 param_1)
     *(u32 *)(param_1 + 0x1180) = 1;
     return (float)(fVar3);
   }
-  *(short *)(param_1 + 0xe3e) = *(short *)(param_1 + 0xe3e) + -1;
+  *(short *)(param_1 + 0xe3e) = *(short *)(param_1 + 0xe3e) - F6RN30();   // F6 (enemy): 30 Hz countdown
   return (float)(fVar3);
 }
 
@@ -389,7 +391,7 @@ extern "C" float FUN_180392eb0(s64 param_1)
     *(u64 *)(param_1 + 0xe34) = 0;
     return (float)(xin_XMM0_Da);
   }
-  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) + -1;
+  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) - F6RN30();   // F6 (enemy): 30 Hz countdown
   fVar2 = (float)((float)(int)*(short *)(param_1 + 0xe3c) / 15.0f);
   *(float *)(param_1 + 0xd2c) = fVar2;
   if (*(short *)(param_1 + 0xe3c) < 1) {

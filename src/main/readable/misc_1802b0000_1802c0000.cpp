@@ -750,7 +750,7 @@ extern "C" float FUN_1802b9ad0(s64 param_1)
        (*(u32 *)(param_1 + 0xe34) = 0x901, (*(u8 *)(param_1 + 0x1418) & 1) != 0)) {
       fVar2 = (float)(*(float *)(param_1 + 0x1438));
       if (0.0f < fVar2) {
-        fVar2 = (float)(fVar2 - *(float *)(param_1 + 0x1080));
+        fVar2 = (float)(fVar2 - F6RK(*(float *)(param_1 + 0x1080)));   // F6 (enemy): 30 Hz wait timer
         *(float *)(param_1 + 0x1438) = fVar2;
       }
       if (*(float *)(param_1 + 0x1438) <= 0.0f) {
@@ -762,7 +762,7 @@ extern "C" float FUN_1802b9ad0(s64 param_1)
   }
   fVar2 = (float)(*(float *)(param_1 + 0x1438));
   if (0.0f < fVar2) {
-    fVar2 = (float)(fVar2 - *(float *)(param_1 + 0x1080));
+    fVar2 = (float)(fVar2 - F6RK(*(float *)(param_1 + 0x1080)));   // F6 (enemy): 30 Hz wait timer
     *(float *)(param_1 + 0x1438) = fVar2;
   }
   if (0.0f < *(float *)(param_1 + 0x1438)) {
@@ -1259,7 +1259,7 @@ LAB_1802bc544:
     *(u16 *)((s64)param_1 + 0x13fd) = 0;
     *(u8 *)((s64)param_1 + 0x13ff) = 0;
   }
-  fVar3 = (float)(*(float *)((s64)param_1 + 0x1444) - *(float *)(param_1 + 0x210));
+  fVar3 = (float)(*(float *)((s64)param_1 + 0x1444) - F6RK(*(float *)(param_1 + 0x210)));   // F6 (enemy): 30 Hz timer
   *(float *)((s64)param_1 + 0x1444) = fVar3;
   if (fVar3 <= 0.0f) {
     ((u64(*)(s64 *, int, int))ext::FUN_180238df0)((s64 *)(param_1), 0, 0);
@@ -1400,13 +1400,13 @@ extern "C" float FUN_1802bf0f0(s64 param_1)
     *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
   }
 LAB_1802bf1eb:
-  fVar3 = (float)(*(float *)(param_1 + 0x11a0) - *(float *)(param_1 + 0x1080));
+  fVar3 = (float)(*(float *)(param_1 + 0x11a0) - F6RK(*(float *)(param_1 + 0x1080)));   // F6 (enemy): 30 Hz timer
   *(float *)(param_1 + 0x11a0) = fVar3;
   if (fVar3 <= 0.0f) {
     ((u64(*)(u32, u32, u64, u32, u32, u32, u32, u32, u32))ext::FUN_18019c620)(0xb9, 0x30, (u64)(param_1), 5, 0, 0, 0, 0x3f800000, 0xffffffff);
     *(u32 *)(param_1 + 0x11a0) = 0x40400000;
   }
-  *(short *)(param_1 + 0xe3e) = *(short *)(param_1 + 0xe3e) + -1;
+  *(short *)(param_1 + 0xe3e) = *(short *)(param_1 + 0xe3e) - F6RN30();   // F6 (enemy): 30 Hz countdown
   if (*(short *)(param_1 + 0xe3e) < 1) {
     ((u64(*)(s64, u32, s64, u32, u32))ext::FUN_18044ea00)((s64)(((u8 *)ext::DAT_180b4dff0)), 0x52, (s64)(param_1), 0, 0);
     *(u16 *)(param_1 + 0xe3e) = 0x2d;
@@ -1426,12 +1426,12 @@ LAB_1802bf1eb:
   if (*(float *)(param_1 + 0x10a4) <= 55.0f && *(float *)(param_1 + 0x10a4) != 55.0f) {
     ((u64(*)(s64, float))ext::FUN_18023a2e0)((s64)(param_1), (float)(0.034906585f));
   }
-  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) + -1;
+  *(short *)(param_1 + 0xe3c) = *(short *)(param_1 + 0xe3c) - F6RN30();   // F6 (enemy): 30 Hz countdown
   if ((*(short *)(param_1 + 0xe3c) < 1) || (*(float *)(param_1 + 0x10a4) <= 25.0f && *(float *)(param_1 + 0x10a4) != 25.0f)) {
     *(u32 *)(param_1 + 0xe34) = 0x101;
   }
-  ((u64(*)(s64, float))ext::FUN_1802da410)((s64)(param_1), (float)(*(float *)(param_1 + 0x1080) * *(float *)(param_1 + 0xe18)));
-  fVar3 = (float)(*(float *)(param_1 + 0x1080) * 0.5f + *(float *)(param_1 + 0xe18));
+  ((u64(*)(s64, float))ext::FUN_1802da410)((s64)(param_1), (float)(F6RK(*(float *)(param_1 + 0x1080) * *(float *)(param_1 + 0xe18))));
+  fVar3 = (float)(F6RPerFrame(*(float *)(param_1 + 0x1080) * 0.5f) + *(float *)(param_1 + 0xe18));
   *(float *)(param_1 + 0xe18) = fVar3;
   if (11.0f < fVar3) {
     *(u32 *)(param_1 + 0xe18) = 0x41300000;

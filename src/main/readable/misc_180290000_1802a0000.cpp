@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 // Readable source of main.dll functions without a class, 180290000_1802a0000: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -30,14 +31,14 @@ extern "C" void FUN_180291940(s64 param_1)
     local_38.y = local_38.y + 15.0f;
     pcVar1 = (d2cVec *)(((u64(*)(u64, u64, u64))(*(void **)ext::DAT_180671248))((u64)(&local_38), (u64)(&local_18), (u64)((d2cVec *)(param_1 + 0x11c0))));
     ((u64(*)(u64, u64))(*(void **)ext::DAT_180671360))((u64)(&local_28), (u64)(pcVar1));
-    pcVar1 = (d2cVec *)(((u64(*)(u64, u64, float))(*(void **)ext::DAT_180670df8))((u64)(&local_28), (u64)(&local_18), (float)(0.1f)));
+    pcVar1 = (d2cVec *)(((u64(*)(u64, u64, float))(*(void **)ext::DAT_180670df8))((u64)(&local_28), (u64)(&local_18), (float)(F6RAppr(0.1f))));
     ((u64(*)(u64, u64))(*(void **)ext::DAT_180670e00))((u64)((d2cVec *)(param_1 + 0x11c0)), (u64)(pcVar1));
     *(u32 *)(param_1 + 0x11d4) = 0x42700000;
     if ((*(u8 *)(param_1 + 0x11da) & 1) == 0) {
-      fVar2 = (float)(*(float *)(param_1 + 0x11d0) + 0.06981317f);
+      fVar2 = (float)(*(float *)(param_1 + 0x11d0) + F6RK(0.06981317f));
     }
     else {
-      fVar2 = (float)(*(float *)(param_1 + 0x11d0) - 0.06981317f);
+      fVar2 = (float)(*(float *)(param_1 + 0x11d0) - F6RK(0.06981317f));
     }
     fVar2 = (float)((float)((float(*)(float))ext::FUN_18013f2e0)((float)(fVar2)));
     *(float *)(param_1 + 0x11d0) = fVar2;
@@ -57,7 +58,7 @@ extern "C" void FUN_180291940(s64 param_1)
       *(u32 *)(param_1 + 0xe34) = 0x201;
     }
   }
-  fVar2 = (float)(*(float *)(param_1 + 0x11b8) - *(float *)(param_1 + 0x1080));
+  fVar2 = (float)(*(float *)(param_1 + 0x11b8) - F6RK(*(float *)(param_1 + 0x1080)));   // F6 (enemy): 30 Hz timer
   *(float *)(param_1 + 0x11b8) = fVar2;
   if (fVar2 <= 0.0f) {
     *(u32 *)(param_1 + 0xe34) = 0x101;
@@ -87,7 +88,7 @@ extern "C" float FUN_180291b80(s64 param_1)
   else if (*(char *)(param_1 + 0xe36) != '\x01') {
     return (float)(xin_XMM0_Da);
   }
-  fVar2 = (float)(*(float *)(param_1 + 0x11b8) - *(float *)(param_1 + 0x1080));
+  fVar2 = (float)(*(float *)(param_1 + 0x11b8) - F6RK(*(float *)(param_1 + 0x1080)));   // F6 (enemy): 30 Hz timer
   *(u32 *)(param_1 + 0xe54) = 0;
   *(float *)(param_1 + 0x11b8) = fVar2;
   if (fVar2 <= 0.0f) {
@@ -129,7 +130,7 @@ extern "C" void FUN_180291cb0(s64 param_1)
     pcVar1 = (d2cVec *)(((u64(*)(u64, u64, u64))(*(void **)ext::DAT_180671248))((u64)(*(d2cVec **)(*(s64 *)(param_1 + 0x11a0) + 0xa8)), (u64)(&local_18), (u64)(*(d2cVec **)(param_1 + 0xa8))));
     ((u64(*)(u64, u64))(*(void **)ext::DAT_180671360))((u64)((d2cVec *)(param_1 + 0xe10)), (u64)(pcVar1));
     ((u64(*)(u64, u64))(*(void **)ext::DAT_180670dc0))((u64)((d2cVec *)(param_1 + 0xe10)), (u64)((d2cVec *)(param_1 + 0xe10)));
-    ((u64(*)(u64, float))(*(void **)ext::DAT_180670668))((u64)((d2cVec *)(param_1 + 0xe10)), (float)(2.0f));
+    ((u64(*)(u64, float))(*(void **)ext::DAT_180670668))((u64)((d2cVec *)(param_1 + 0xe10)), (float)(F6RK(2.0f)));
     ((u64(*)(u64, u64))(*(void **)ext::DAT_180670e00))((u64)(*(d2cVec **)(param_1 + 0xa8)), (u64)((d2cVec *)(param_1 + 0xe10)));
     ((u64(*)(u64, u64, u64))(*(void **)ext::DAT_180671248))((u64)(*(d2cVec **)(*(s64 *)(param_1 + 0x11a0) + 0xa8)), (u64)(&local_28), (u64)(*(d2cVec **)(param_1 + 0xa8)));
     fVar2 = (float)(sqrtf(local_28.y * local_28.y + local_28.x * local_28.x + local_28.z * local_28.z));
@@ -139,12 +140,12 @@ extern "C" void FUN_180291cb0(s64 param_1)
   }
   *(u32 *)(param_1 + 0xe34) = 3;
 LAB_180291e97:
-  fVar2 = (float)(*(float *)(param_1 + 0x115c) - *(float *)(param_1 + 0x1080) * 0.02f);
+  fVar2 = (float)(*(float *)(param_1 + 0x115c) - F6RK(*(float *)(param_1 + 0x1080) * 0.02f));
   *(float *)(param_1 + 0x115c) = fVar2;
   if (fVar2 < 0.0f) {
     *(u32 *)(param_1 + 0x115c) = 0;
   }
-  fVar2 = (float)(*(float *)(param_1 + 0x11b8) - *(float *)(param_1 + 0x1080));
+  fVar2 = (float)(*(float *)(param_1 + 0x11b8) - F6RK(*(float *)(param_1 + 0x1080)));   // F6 (enemy): 30 Hz timer
   *(float *)(param_1 + 0x11b8) = fVar2;
   if (fVar2 <= 0.0f) {
     *(u32 *)(param_1 + 0xe34) = 3;
@@ -171,9 +172,9 @@ extern "C" void FUN_180291f00(s64 param_1, float param_2)
   fVar2 = (float)(sqrtf(local_38[0].z * local_38[0].z + local_38[0].x * local_38[0].x));
   fVar2 = (float)(atan2f(_Y,fVar2));
   fVar2 = (float)(((float(*)(float))ext::FUN_18013f2e0)((float)(fVar2)));
-  fVar2 = (float)(((float(*)(float, float, float, float))ext::FUN_1802da570)((float)(fVar2), (float)(*(float *)(param_1 + 0xb0)), (float)(0.15f), (float)(param_2 * *(float *)(param_1 + 0x1080))));
+  fVar2 = (float)(((float(*)(float, float, float, float))ext::FUN_1802da570)((float)(fVar2), (float)(*(float *)(param_1 + 0xb0)), (float)(F6RAppr(0.15f)), (float)(F6RK(param_2 * *(float *)(param_1 + 0x1080)))));
   *(float *)(param_1 + 0xb0) = fVar2;
-  fVar2 = (float)(((float(*)(float *, float, float *, float))ext::FUN_1802ddf90)((float *)(*(u64 *)(param_1 + 0xa8)), (float)(*(float *)(param_1 + 0xb4)), (float *)(*(u64 *)(lVar1 + 0xa8)), (float)(param_2 * *(float *)(param_1 + 0x1080))));
+  fVar2 = (float)(((float(*)(float *, float, float *, float))ext::FUN_1802ddf90)((float *)(*(u64 *)(param_1 + 0xa8)), (float)(*(float *)(param_1 + 0xb4)), (float *)(*(u64 *)(lVar1 + 0xa8)), (float)(F6RK(param_2 * *(float *)(param_1 + 0x1080)))));
   fVar2 = (float)(((float(*)(float))ext::FUN_18013f2e0)((float)(fVar2 + *(float *)(param_1 + 0xb4))));
   *(float *)(param_1 + 0xb4) = fVar2;
   return;

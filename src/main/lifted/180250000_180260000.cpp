@@ -2920,7 +2920,7 @@ L_1802545f0:;
   M32((rsp + 0x20)) = (u32)((u32)0xffffffffu);
   rdx = (u32)((r9 + 0x2));
   rcx = (u32)((rdx + 0x5b));
-  { u64 v_ = LIFT_CALL(ext::FUN_1801989f0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LTick30() || F6EstHasOneFrame((u32)rcx, (int)(u32)rdx)) { u64 v_ = LIFT_CALL(ext::FUN_1801989f0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): effect of every 30 Hz frame
 L_180254624:;
   rcx = rbx;
   rsp = rsp + (u64)0x70ull;
@@ -3301,7 +3301,7 @@ L_180255440:;
   M32((rdi + 0xe34)) = (u32)((u32)0x801u);
   goto L_180255456;
 L_18025544c:;
-  rax = (rax & ~0xffffull) | (u16)((u16)rax - 1);
+  rax = (rax & ~0xffffull) | (u16)((u16)rax - F6LN30());   // F6 (enemy): 30 Hz countdown
   M16((rdi + 0xe3c)) = (u16)((u16)rax);
 L_180255456:;
   { u8 a_ = M8((rdi + 0xe38)), b_ = (u8)0x1u; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
@@ -3329,7 +3329,7 @@ L_1802554ad:;
   rcx = M64((rdi + 0xa8));
   r8 = (rdi + 0xec0);
   rdx = (rdi + 0x50);
-  M32((r8)) = (u32)((u32)0xbf000000u);
+  M32((r8)) = (u32)(F6LBits((u32)0xbf000000u));   // F6 (enemy): step to the side * s
   M32((rdi + 0xec8)) = (u32)((u32)rsi);
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180670df0), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1802554e4:;
@@ -3341,7 +3341,7 @@ L_1802554ed:;
   rcx = M64((rdi + 0xa8));
   r8 = (rdi + 0xec0);
   rdx = (rdi + 0x50);
-  M32((r8)) = (u32)((u32)0x3f000000u);
+  M32((r8)) = (u32)(F6LBits((u32)0x3f000000u));   // F6 (enemy): step to the side * s
   M32((rdi + 0xec8)) = (u32)((u32)rsi);
   rsi = M64((rsp + 0x58));
   rsp = rsp + (u64)0x40ull;
@@ -4192,7 +4192,7 @@ L_180256ae6:;
   xmm1 = _mm_load_ss(MF((rbx + 0x1080)));
   rcx = rbx;
   xmm1 = _mm_mul_ss(xmm1, _mm_load_ss(MF((rbx + 0xe18))));
-  xmm1 = F6K(xmm1); { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): speed * s
+  { u64 v_ = LIFT_CALL(ext::FUN_1802da410, 0x20, 16); rax = v_; xmm0 = lr_.ret; }   // F6 (enemy): one jump, not a speed
 L_180256afe:;
   rdx = M64((rbx + 0xe80));
   r9 = (u32)((u32)r9 ^ (u32)r9);

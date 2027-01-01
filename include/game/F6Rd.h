@@ -91,3 +91,11 @@ static inline void F6RVecAdd(float *p, const float *v)
   p[1] += v[1] * s;
   p[2] += v[2] * s;
 }
+
+// F6: the change of a speed by a rule per 30 Hz frame (`v += c`), added on the tick that ends the frame. With the
+// position moved by v * s, both ticks together are the original frame.
+#if defined(OPENKAMI_F6) || defined(__clang__)
+static inline float F6RPerFrame(float c) { return F6RStep() == 1.0f ? c : c * (float)F6CN30End(); }
+#else
+static inline float F6RPerFrame(float c) { return c; }
+#endif

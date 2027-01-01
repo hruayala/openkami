@@ -6,6 +6,9 @@ Changes that players, builders or contributors notice. The format follows
 ## Unreleased
 
 ### Fixed
+- At 60 frames per second, Cherry Bombs exploded after half their time.
+- At 60 frames per second, Ninetails waited too short between attacks, parts of it moved, turned and faded up to twice as
+  fast, and some of its effects appeared twice as often. The fight is now as at 30.
 - Entering an area in a certain part of the story could crash the game. Twelve more calls of the same kind are corrected.
 - Picking up a treasure or another item that the game keeps a list of could crash the game, and the item was missing from the list.
 - Two more places read wrong numbers for the same reason: one while judging a brush stroke, one in another object of the game.
