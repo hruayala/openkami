@@ -28,6 +28,7 @@
 #include <memory>
 #if defined(OPENKAMI_MSABI_ELF)
 #include <ok_msabi.h>
+extern "C" [[noreturn]] __attribute__((sysv_abi)) void _exit(int);  // glibc's; the game world's headers have neither
 #endif
 #include <new>
 #include <mutex>
@@ -1212,6 +1213,7 @@ public:
         }
     }
     void submit(bool wait);
+    void checkSubmit(bool ok);
     // Swap chain Present: finishes the frame, blits `back` into the window's swapchain texture, submits.
     bool present(SDL_Window* window, Texture2D* back);
     bool lastPresentShown() const { return m_lastPresentBlitted; }
@@ -1272,6 +1274,7 @@ private:
     void resolveTexture(Texture2D* texture);
 
     SDL_GPUCommandBuffer* m_cmd = nullptr;
+    int m_failedSubmits = 0;    // in a row
     SDL_GPURenderPass* m_pass = nullptr;
     Ref<RenderTargetView> m_passRtv[8];     // targets of the open render pass
     Ref<DepthStencilView> m_passDsv;
@@ -1456,6 +1459,36 @@ void Context::resolveTexture(Texture2D* t)
     t->resolveDirty = false;
 }
 
+// The graphics device is gone (a driver or GPU reset), nothing can be drawn any more. Going on would record frame after
+// frame that SDL can neither submit nor free: gigabytes within seconds, until the whole system stands still.
+void graphicsLost(const char* error)
+{
+    std::fprintf(stderr, "OpenKami: the graphics device stopped working (%s), the game ends\n", error);
+    char text[768];
+    std::snprintf(text, sizeof(text),
+                  "The graphics driver has stopped working and OpenKami has to close. Please restart the game.\n\n%s", error);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "OpenKami", text, nullptr);
+#if defined(OPENKAMI_MSABI_ELF)
+    _exit(1);
+#else
+    std::_Exit(1);
+#endif
+}
+
+void Context::checkSubmit(bool ok)
+{
+    if (ok) {
+        m_failedSubmits = 0;
+        return;
+    }
+    char error[512];
+    std::snprintf(error, sizeof(error), "%s", SDL_GetError());
+    setError("submit: %s", error);
+    // Every failed submission keeps its command buffer and memory in SDL.
+    if (std::strstr(error, "DEVICE_LOST") != nullptr || ++m_failedSubmits >= 10)
+        graphicsLost(error);
+}
+
 void Context::submit(bool wait)
 {
     endPass();
@@ -1467,14 +1500,13 @@ void Context::submit(bool wait)
     }
     if (wait) {
         SDL_GPUFence* fence = SDL_SubmitGPUCommandBufferAndAcquireFence(m_cmd);
+        checkSubmit(fence != nullptr);
         if (fence != nullptr) {
             SDL_WaitForGPUFences(m_device->gpu, true, &fence, 1);
             SDL_ReleaseGPUFence(m_device->gpu, fence);
-        } else {
-            setError("SDL_SubmitGPUCommandBufferAndAcquireFence: %s", SDL_GetError());
         }
     } else {
-        SDL_SubmitGPUCommandBuffer(m_cmd);
+        checkSubmit(SDL_SubmitGPUCommandBuffer(m_cmd));
     }
     m_cmd = nullptr;
 }
