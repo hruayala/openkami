@@ -1,5 +1,6 @@
 #include "auto/lift.h"
 #include "game/F6Lift.h"
+#include "game/F6EspOrder.h"
 #include "game/F6Diag.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
@@ -1435,7 +1436,8 @@ L_180191c4f:;
   r8 = (u32)(M32((rsp + 0x34)));
   rdx = rbx;
   rcx = (u64)ext::DAT_1809cf240;
-  { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LStep() != 1.0f) F6EspInsert(rsi, rcx, rdx, (int)(u32)r8, (int)(u32)r9);   // F6: exact depth, no flicker
+  else { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_180191c7d:;
   rcx = M64((rbp + 0x90));
   rcx = rcx ^ rsp;
@@ -11124,7 +11126,8 @@ L_18019f62d:;
   r8 = (u32)((u32)r12);
   rdx = rbx;
   rcx = (u64)ext::DAT_1809cf240;
-  { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LStep() != 1.0f) F6EspInsert(rsi, rcx, rdx, (int)(u32)r8, (int)(u32)r9);   // F6: exact depth, no flicker
+  else { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_18019f667:;
   rcx = M64((rbp + 0x90));
   rcx = rcx ^ rsp;

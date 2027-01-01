@@ -10,6 +10,8 @@ Changes that players, builders or contributors notice. The format follows
 - Two more places read wrong numbers for the same reason: one while judging a brush stroke, one in another object of the game.
 - Three effects of the game could start with the wrong colour, place or size, and a few lines could be drawn to the wrong place.
 - The button prompt while fishing did not see the button in one of the control modes.
+- At 60 frames per second, the flames of torches and other fires no longer swap places while the camera moves, which looked like
+  flickering.
 - Some textures showed as coloured noise on graphics drivers that are strict about where a texture's data starts in
   memory.
 - When the graphics driver stopped working during play, the game went on and filled the memory within seconds. It now
