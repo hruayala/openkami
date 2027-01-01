@@ -1886,7 +1886,7 @@ L_180173190:;
   rdi = (r14 + 0x1f30);
   rax = (s64)(s32)(u32)r15;
   rbx = (rbx + rax * 2);
-  rbx = (rbx + 0x888dcc);
+  rbx = (rbx + 0x888dcc + ((u64)ext::DAT_180888dcc - (u64)&__ImageBase - 0x888dcc));
   M64((rbp + 0x868)) = (u64)(rbx);
 L_1801731d0:;
   xmm3 = xmm6;
