@@ -1,5 +1,6 @@
 #include "auto/lift.h"
 #include "game/F6Lift.h"
+#include "game/F6EspOrder.h"
 // Statically recompiled from the original's machine code by tools/lift.py (mission M5): behaviour by
 // construction, checked by tools/difftest.py. Readable decompiled source replaces these function by
 // function.
@@ -613,7 +614,8 @@ L_1801a0b36:;
   r8 = (u32)((u32)rax);
   rdx = rbx;
   rcx = (u64)ext::DAT_1809cf240;
-  { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LStep() != 1.0f) F6EspInsert(rsi, rcx, rdx, (int)(u32)r8, (int)(u32)r9);   // F6: exact depth, no flicker
+  else { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801a0b5d:;
   rcx = M64((rbp + 0x30));
   rcx = rcx ^ rsp;
@@ -1308,7 +1310,8 @@ L_1801a15fb:;
   r8 = (u32)((u32)rax);
   rdx = rbx;
   rcx = (u64)ext::DAT_1809cf240;
-  { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LStep() != 1.0f) F6EspInsert(rsi, rcx, rdx, (int)(u32)r8, (int)(u32)r9);   // F6: exact depth, no flicker
+  else { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   rcx = M64((rbp + 0x70));
   rcx = rcx ^ rsp;
   ((void (*)(u64))ext::FUN_18065c8a0)(rcx);
@@ -4555,7 +4558,8 @@ L_1801a54fd:;
   r8 = (u32)((u32)r14);
   rdx = rax;
   rcx = (u64)ext::DAT_1809cf240;
-  { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LStep() != 1.0f) F6EspInsert(rbx, rcx, rdx, (int)(u32)r8, (int)(u32)r9);   // F6: exact depth, no flicker
+  else { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801a5514:;
   rcx = M64((rbp + 0x380));
   rcx = rcx ^ rsp;
@@ -6141,6 +6145,7 @@ extern "C" __declspec(safebuffers) void FUN_1801a73b0_lbody(LiftRegs *io_, const
   rcx = io_->g[0]; rdx = io_->g[1]; r8 = io_->g[2]; r9 = io_->g[3]; xmm0 = io_->x[0]; xmm1 = io_->x[1]; xmm2 = io_->x[2]; xmm3 = io_->x[3]; rax = io_->a;
   for (int k_ = -4; k_ < 16; ++k_) M64(rsp + 0x28 + 8 * k_) = q_[k_];
   LiftRegs lr_;
+  u64 esp_ = 0;   // F6: the sprite (rbx is reused below)
   rax = rsp;
   rsp -= 8; M64(rsp) = rbp;
   rsp -= 8; M64(rsp) = r14;
@@ -6521,6 +6526,7 @@ L_1801a7916:;
   rdx = (rsp + 0x30);
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_18018fbb0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  esp_ = rbx;
   rbx = (u32)((u32)rax);
   r8 = (u32)((u32)0x3u);
   rdx = (u32)((u32)r15);
@@ -6530,7 +6536,8 @@ L_1801a7916:;
   r9 = (u32)(M32((rsp + 0x30)));
   r8 = (u32)((u32)rbx);
   rcx = (u64)ext::DAT_1809cf240;
-  { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LStep() != 1.0f) F6EspInsert(esp_, rcx, rdx, (int)(u32)r8, (int)(u32)r9);   // F6: exact depth, no flicker
+  else { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801a79a7:;
   rcx = M64((rbp + 0x90));
   rcx = rcx ^ rsp;
@@ -8561,6 +8568,7 @@ extern "C" __declspec(safebuffers) void FUN_1801aaf70_lbody(LiftRegs *io_, const
   rcx = io_->g[0]; rdx = io_->g[1]; r8 = io_->g[2]; r9 = io_->g[3]; xmm0 = io_->x[0]; xmm1 = io_->x[1]; xmm2 = io_->x[2]; xmm3 = io_->x[3]; rax = io_->a;
   for (int k_ = -4; k_ < 16; ++k_) M64(rsp + 0x28 + 8 * k_) = q_[k_];
   LiftRegs lr_;
+  u64 esp_ = 0;   // F6: the sprite (rbx is reused below)
   rax = rsp;
   rsp -= 8; M64(rsp) = rbp;
   rsp -= 8; M64(rsp) = r14;
@@ -8930,6 +8938,7 @@ L_1801ab4a6:;
   rdx = (rsp + 0x30);
   rcx = rbx;
   { u64 v_ = LIFT_CALL(ext::FUN_18018fbb0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  esp_ = rbx;
   rbx = (u32)((u32)rax);
   r8 = (u32)(M32((rsp + 0x38)));
   r8 = (u32)((u32)r8 + (u32)0x3u);
@@ -8940,7 +8949,8 @@ L_1801ab4a6:;
   r9 = (u32)(M32((rsp + 0x30)));
   r8 = (u32)((u32)rbx);
   rcx = (u64)ext::DAT_1809cf240;
-  { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (F6LStep() != 1.0f) F6EspInsert(esp_, rcx, rdx, (int)(u32)r8, (int)(u32)r9);   // F6: exact depth, no flicker
+  else { u64 v_ = LIFT_CALL(ext::FUN_1803e54e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
 L_1801ab53a:;
   rcx = M64((rbp + 0x90));
   rcx = rcx ^ rsp;
