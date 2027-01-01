@@ -12,6 +12,8 @@ Changes that players, builders or contributors notice. The format follows
 - The button prompt while fishing did not see the button in one of the control modes.
 - Some textures showed as coloured noise on graphics drivers that are strict about where a texture's data starts in
   memory.
+- When the graphics driver stopped working during play, the game went on and filled the memory within seconds. It now
+  says what happened and closes.
 
 ### Changed
 - For builders: clang 23 leaves out what a destructor writes last, which the game still reads while closing. The builds now pass
