@@ -8868,7 +8868,7 @@ L_1802bfe90:;
   { u8 a_ = M8((rsi + 0x1740)), b_ = (u8)r13; u8 r_ = (u8)(a_ - b_); zf = r_ == 0; }
   if (zf) goto L_1802bfef6;
   xmm0 = _mm_load_ss(MF((rsi + 0x174c)));
-  xmm0 = _mm_sub_ss(xmm0, xmm6);
+  xmm0 = _mm_sub_ss(xmm0, F6K(xmm6));   // F6: the sound of the burning armour
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm7), _mm_cvtss_f32(xmm0)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   _mm_store_ss(MF((rsi + 0x174c)), xmm0);
   if ((cf | zf)) goto L_1802bfef6;
@@ -9250,13 +9250,13 @@ L_1802c0563:;
   xmm0 = _mm_load_ss(MF((rsi + 0x16b0)));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm7)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_1802c0594;
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((rsi + 0x1080))));
+  xmm0 = _mm_sub_ss(xmm0, F6K(_mm_load_ss(MF((rsi + 0x1080)))));   // F6
   _mm_store_ss(MF((rsi + 0x16b0)), xmm0);
 L_1802c0594:;
   xmm0 = _mm_load_ss(MF((rsi + 0x16b4)));
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(xmm7)); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   if ((cf | zf)) goto L_1802c05b1;
-  xmm0 = _mm_sub_ss(xmm0, _mm_load_ss(MF((rsi + 0x1080))));
+  xmm0 = _mm_sub_ss(xmm0, F6K(_mm_load_ss(MF((rsi + 0x1080)))));   // F6
   _mm_store_ss(MF((rsi + 0x16b4)), xmm0);
 L_1802c05b1:;
   rax = M64((rsi));
