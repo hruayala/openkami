@@ -2550,8 +2550,9 @@ extern "C" bool FUN_18048f7e0(u64 param_1, u8 param_2)
   u8 local_88;
   u64 &local_80 = *(u64 *)((u8 *)d2lb_80_b.w);
   u64 &local_78 = *(u64 *)((u8 *)d2lb_80_b.w + 8);
-  u64 local_70;
-  u64 local_68;
+  D2Buf<16> d2lb_70_b;   // one mask of 121 buttons (tools/splitargcheck.py)
+  u64 &local_70 = *(u64 *)((u8 *)d2lb_70_b.w);
+  u64 &local_68 = *(u64 *)((u8 *)d2lb_70_b.w + 8);
   // the four button masks are one contiguous block in the original (local_58 .. local_28, 0x10 apart), indexed by
   // the prompt's button param_2; separate locals read the wrong mask and an uninitialized upper half (2026-11-30:
   // the fishing QTE sometimes took a wrong button and refused the right one)

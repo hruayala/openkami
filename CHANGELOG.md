@@ -7,6 +7,8 @@ Changes that players, builders or contributors notice. The format follows
 
 ### Fixed
 - Two more places read wrong numbers for the same reason: one while judging a brush stroke, one in another object of the game.
+- Three effects of the game could start with the wrong colour, place or size, and a few lines could be drawn to the wrong place.
+- The button prompt while fishing did not see the button in one of the control modes.
 - Some textures showed as coloured noise on graphics drivers that are strict about where a texture's data starts in
   memory.
 

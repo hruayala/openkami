@@ -2407,6 +2407,8 @@ namespace ext { extern u8 DAT_180671350[]; void FUN_1801bbea0(); }
 // FUNCTION: MAIN 0x1801bbc30
 extern "C" u8 FUN_1801bbc30(int *param_1, int *param_2, u16 *param_3)
 {
+  D2Buf<48> d2fr_f8_b;
+  D2Buf<48> d2fr_c8_b;
   u16 uVar1;
   int iVar2;
   char cVar3;
@@ -2415,12 +2417,12 @@ extern "C" u8 FUN_1801bbc30(int *param_1, int *param_2, u16 *param_3)
   float fVar6;
   u8 auStackY_138 [32];
   __declspec(align(16)) u8 local_108[16];
-  __declspec(align(16)) u8 local_f8[16];
-  __declspec(align(16)) u8 local_e8[16];
-  __declspec(align(16)) u8 local_d8[16];
-  __declspec(align(16)) u8 local_c8[16];
-  __declspec(align(16)) u8 local_b8[16];
-  __declspec(align(16)) u8 local_a8[16];
+  u8 *const local_f8 = (u8 *)((u8 *)d2fr_f8_b.w);
+  u8 *const local_e8 = (u8 *)((u8 *)d2fr_f8_b.w + 16);
+  u8 *const local_d8 = (u8 *)((u8 *)d2fr_f8_b.w + 32);
+  u8 *const local_c8 = (u8 *)((u8 *)d2fr_c8_b.w);
+  u8 *const local_b8 = (u8 *)((u8 *)d2fr_c8_b.w + 16);
+  u8 *const local_a8 = (u8 *)((u8 *)d2fr_c8_b.w + 32);
   u64 local_98;
   fVar6 = (float)((float)*(int *)param_3 * 0.5f);
   ((u64(*)(u64, float, float, float, float))(*(void **)ext::DAT_180671350))((u64)(local_108), (float)((float)*param_1), (float)((float)*param_2), (float)(0.0f), (float)(1.0f));
