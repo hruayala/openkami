@@ -14,6 +14,8 @@ Changes that players, builders or contributors notice. The format follows
   memory.
 - When the graphics driver stopped working during play, the game went on and filled the memory within seconds. It now
   says what happened and closes.
+- While its window had no picture to draw into, the game could hand the graphics card frames faster than it finished them,
+  and memory use grew without limit.
 
 ### Changed
 - For builders: clang 23 leaves out what a destructor writes last, which the game still reads while closing. The builds now pass
