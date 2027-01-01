@@ -139,7 +139,7 @@ struct Unk_1807E57C0 {
     unsigned int m_flags;   // +0x30 bit 30: disabled
 };
 extern Unk_1807E57C0 g_unk_1807E57C0;
-unsigned short FUN_180136160(Unk_1807E57C0* self, unsigned short id);
+unsigned short FUN_180136160(Unk_1807E57C0* self, unsigned int id);
 
 class UnkSceneObjList {
 public:

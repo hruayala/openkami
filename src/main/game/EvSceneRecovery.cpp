@@ -10,7 +10,7 @@ extern unsigned short g_unk_180B6B240;
 extern const char g_unk_1806B42AC[];
 void* FUN_1802dbac0();
 void* FindCmpEntry(const char*);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 void FUN_1803f2d90(void*, int);
 void FUN_18044ae30(void*, unsigned char, int);
 void FUN_180481a10(void*, void*, unsigned __int64, void*, float, unsigned int, unsigned char);

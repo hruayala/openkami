@@ -32,7 +32,7 @@ void FUN_1803ef6d0(void*, int, int);
 void FUN_18044ae30(void*, unsigned char, int);
 void FUN_1804c0cd0(void*, void*);
 void FUN_1806566a0();
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 cObj* FUN_1802df660(int, unsigned char, int);
 void FUN_180345a50(void*, unsigned char);
 void FUN_1803edf90(void*, unsigned short);

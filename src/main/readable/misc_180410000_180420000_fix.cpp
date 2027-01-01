@@ -40,7 +40,7 @@ extern "C" void FUN_180414690(s64 param_1)
   if (*(char *)(param_1 + 199) != '\0') {
     switch (*(u8 *)(param_1 + 0x9a)) {
     case 0:
-      ((u64(*)(u8 *, u8))ext::FUN_18048bdf0)(ext::DAT_180b65ed0, *(u8 *)(param_1 + 0xc6));
+      ((u64(*)(u8 *, u32))ext::FUN_18048bdf0)(ext::DAT_180b65ed0, *(u8 *)(param_1 + 0xc6));
       *(char *)(param_1 + 0x9a) = *(char *)(param_1 + 0x9a) + '\x01';
       *(u8 *)(param_1 + 0x9b) = 0;
     case 1:

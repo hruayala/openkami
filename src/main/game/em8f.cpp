@@ -26,7 +26,7 @@ extern unsigned char g_unk_180B321C0[];
 float FUN_18023b6d0(void*);
 void FUN_18035af90(void*, unsigned char);
 void FUN_180437b90(void*);
-void FUN_180437dd0(void*, unsigned char);
+void FUN_180437dd0(void*, int);
 void FUN_1802daaa0(unsigned char);
 unsigned char FUN_18043abe0();
 unsigned char FUN_18043b5d0();

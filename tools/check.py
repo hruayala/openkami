@@ -12,7 +12,7 @@
 2. Links the kernel and the launcher.
 3. Compiles the game logic again with clang and links the main.dll you play (build/s3/clang/main.dll).
 4. Runs the checks of that main.dll: aligncheck, f6playcheck, int3check,
-   leftover_code, decompscan, splitargcheck and superseded_check.
+   leftover_code, decompscan, splitargcheck, argwidthcheck and superseded_check.
 
 Exit code 1 on any failure. --update adds functions that newly match to config/baseline.json; only the maintainer
 uses it. It never removes entries: a function that stopped matching is something to fix.
@@ -179,6 +179,12 @@ def clang_check(link):
     # A structure on the stack cut into separate locals: the called function would read what clang put there instead
     code, out = run_tool("splitargcheck.py")
     print(out.strip().splitlines()[-1] if out.strip() else "SPLITARG: no output")
+    if code:
+        print("   ", "\n    ".join(out.strip().splitlines()[:-1][:20]))
+        return False
+    # An argument declared narrower than the called function reads it: clang leaves the upper bits as they were
+    code, out = run_tool("argwidthcheck.py")
+    print(out.strip().splitlines()[-1] if out.strip() else "ARGWIDTH: no output")
     if code:
         print("   ", "\n    ".join(out.strip().splitlines()[:-1][:20]))
         return False

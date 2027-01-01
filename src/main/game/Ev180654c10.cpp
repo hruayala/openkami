@@ -12,7 +12,7 @@ extern unsigned short g_unk_180B6B240;
 extern const char g_unk_1806B4798[];
 void FUN_180653b20();
 void FUN_180655200(int);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 void FUN_1801989f0(int, int, int, int, int, __int64);
 void FUN_180198670(int, int, int);
 void* FindCmpEntry(const char*);

@@ -42,7 +42,7 @@ int FUN_18016a010(void*);
 void FUN_1803f4730(void*, int);
 void FUN_18044a160(void*, int, int);
 void FUN_18044ae30(void*, unsigned char, int);
-void FUN_18044c200(void*, int, unsigned short);
+void FUN_18044c200(void*, int, unsigned int);
 void FUN_18048c720(void*, int);
 void FUN_1804ad5a0(void*, int);
 void FUN_1801989f0(int, int, int, int, int, __int64);

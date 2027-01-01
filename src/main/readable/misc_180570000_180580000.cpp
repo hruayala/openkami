@@ -887,7 +887,7 @@ extern "C" void FUN_180576000()
   s64 lVar1;
   s64 *plVar2;
   ((u64(*)(s64, u32, u32))ext::FUN_1803f0110)((s64)(((u8 *)ext::DAT_180af7ee0)), 1, 0);
-  ((u64(*)(s64, u8, char))ext::FUN_1803f4af0)((s64)((s64)(*(u8 **)ext::DAT_1807a8cb0)), 1, '\0');
+  ((u64(*)(s64, u32, char))ext::FUN_1803f4af0)((s64)((s64)(*(u8 **)ext::DAT_1807a8cb0)), 1, '\0');
   ((u64(*)(s64))ext::FUN_180472210)((s64)((u64)(((u8 *)ext::DAT_180b661e0))));
   xo_RAX = (u64)(((u64(*)(u64))ext::FUN_1801b19e0)((u64)(((u8 *)ext::DAT_1806b42ac))));
   ((u64(*)(s64, u64, u64, u64, float, u16, char))ext::FUN_180481a10)((s64)((u64)(((u8 *)ext::DAT_180b661e0))), (u64)(xo_RAX), 0, (u64)((u8 *)0x0), (float)(0.0f), 0, '\0');

@@ -24,10 +24,10 @@ inline unsigned char* DatEntry64(void* dat, int index)
 
 // Hit sensor embedded in several actors (object 0x180166eb0..).
 bool FUN_1801674c0(void* sensor);
-void FUN_180166f40(void* sensor, unsigned char v);
+void FUN_180166f40(void* sensor, int v);
 void FUN_180167110(void* sensor, unsigned char a, unsigned int b, unsigned int c, unsigned short d, unsigned short e,
                    void* f, void* owner);
-void FUN_180167240(void* sensor, unsigned char a, unsigned int b, unsigned int c, unsigned __int64 d);
+void FUN_180167240(void* sensor, short a, unsigned int b, unsigned int c, unsigned __int64 d);
 void FUN_180167030(void* sensor);
 void FUN_180166ed0(void* sensor);
 

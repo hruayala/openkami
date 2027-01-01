@@ -168,4 +168,4 @@ extern void* g_unk_1807AB210;
 extern float g_unk_180B66394;
 void FUN_18019c620(int bank, int effect, cObj* obj, int bone, float x, float y, float z, float scale, int id);
 void FUN_1802e2000(cObj* child, cObj* parent);
-void FUN_180456e70(void* self, cObj* obj, unsigned char variant);
+void FUN_180456e70(void* self, cObj* obj, unsigned int variant);
