@@ -72,6 +72,8 @@ replace the check.
 
 - `main` must always build. Releases are tags on `main` (`v1.0.0`).
 - Work on a short-lived branch named after the change: `fix/particle-bursts`, `feature/...`, `docs/...`, `build/...`.
+- The maintainer prepares and tests changes locally and publishes them when they are ready, so `main` can move in larger
+  steps. Please open an issue before you start something big, so that we don't do the same work twice.
 - One logical change per pull request, and one per commit. Keep reformatting apart from changes in behaviour.
 - Commit subject: what the commit does, as an instruction, about 60 characters ("Fix particle bursts that start twice at
   60 Hz"). Use the body for the reason and for how you checked it. Name the issue it closes ("Fixes #13").
