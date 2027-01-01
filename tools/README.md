@@ -48,6 +48,7 @@ write only to `build/` unless their description says otherwise.
 | `samecode.py` | Proves that a cleanup (names, comments, moved code) did not change the compiled game. |
 | `aligncheck.py` | Finds vectors that are not aligned to 16 bytes but are passed to code that needs it. |
 | `decompscan.py` | Finds two known mistakes in code translated from Ghidra: split stack arrays and wrongly forwarded calls. |
+| `splitargcheck.py` | Finds calls that pass the address of a local smaller than what the called function uses there. |
 | `f6playcheck.py` | Checks that the 60 Hz fixes are really in the `main.dll` you play. |
 | `int3check.py` | Checks that no code in the linked `main.dll` can jump into removed code. |
 | `leftover_code.py` | Checks that no function of the game is taken from your own `main.dll`: every one has source code. |

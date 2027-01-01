@@ -7,6 +7,7 @@ namespace ext { extern u8 DAT_180671350[]; extern u8 DAT_180671378[]; extern u8 
 // FUNCTION: MAIN 0x180560bd0
 extern "C" float FUN_180560bd0(s64 param_1)
 {
+  D2Buf<128> d2fr_a8_b;
   short *psVar1;
   short sVar2;
   u32 *puVar3;
@@ -18,20 +19,20 @@ extern "C" float FUN_180560bd0(s64 param_1)
   float xo_XMM0_Da;
   float fVar9;
   u32 in_stack_ffffffffffffff3c;
-  d2cVec local_a8;
-  d2cVec local_98;
-  d2cVec local_88;
-  u64 local_78;
-  u64 uStack_70;
-  u64 local_68;
-  u32 local_60;
-  u32 local_5c;
-  u64 local_58;
-  d2cVec local_48;
-  u32 local_38;
-  u8 local_34;
-  u16 local_32;
-  u64 local_30;
+  d2cVec &local_a8 = *(d2cVec *)((u8 *)d2fr_a8_b.w);
+  d2cVec &local_98 = *(d2cVec *)((u8 *)d2fr_a8_b.w + 16);
+  d2cVec &local_88 = *(d2cVec *)((u8 *)d2fr_a8_b.w + 32);
+  u64 &local_78 = *(u64 *)((u8 *)d2fr_a8_b.w + 48);
+  u64 &uStack_70 = *(u64 *)((u8 *)d2fr_a8_b.w + 56);
+  u64 &local_68 = *(u64 *)((u8 *)d2fr_a8_b.w + 64);
+  u32 &local_60 = *(u32 *)((u8 *)d2fr_a8_b.w + 72);
+  u32 &local_5c = *(u32 *)((u8 *)d2fr_a8_b.w + 76);
+  u64 &local_58 = *(u64 *)((u8 *)d2fr_a8_b.w + 80);
+  d2cVec &local_48 = *(d2cVec *)((u8 *)d2fr_a8_b.w + 96);
+  u32 &local_38 = *(u32 *)((u8 *)d2fr_a8_b.w + 112);
+  u8 &local_34 = *(u8 *)((u8 *)d2fr_a8_b.w + 116);
+  u16 &local_32 = *(u16 *)((u8 *)d2fr_a8_b.w + 118);
+  u64 &local_30 = *(u64 *)((u8 *)d2fr_a8_b.w + 120);
   in_stack_ffffffffffffff3c = (u32)(0);
   lVar7 = (s64)(((u64(*)())ext::FUN_1802dbac0)());
   if (*(char *)(param_1 + 0xe36) == '\0') {

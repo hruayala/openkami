@@ -46,8 +46,8 @@ extern "C" void FUN_18028e9a0(s64 param_1)
   s64 lVar2;
   u8 *this_;
   D2Buf<16> local_78_b; u8 *const local_78 = (u8 *)local_78_b.w;
-  D2Buf<16> local_68_b; u8 *const local_68 = (u8 *)local_68_b.w;
-  D2Buf<16> local_58_b; u8 *const local_58 = (u8 *)local_58_b.w;
+  D2Buf<32> local_68_b; u8 *const local_68 = (u8 *)local_68_b.w;   // two points in a row (tools/splitargcheck.py)
+  u8 *const local_58 = local_68 + 0x10;
   D2Buf<64> local_48_b; u8 *const local_48 = (u8 *)local_48_b.w;
   this_ = (u8 *)(local_68);
   lVar2 = (s64)(2);

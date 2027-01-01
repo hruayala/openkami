@@ -12470,8 +12470,8 @@ extern "C" void FUN_1803eb330(u8 *param_1, u8 *param_2, u32 param_3)
 {
   u8 *this_;
   s64 lVar1;
-  D2Buf<16> local_28_b; u8 *const local_28 = (u8 *)local_28_b.w;
-  D2Buf<16> local_18_b; u8 *const local_18 = (u8 *)local_18_b.w;
+  D2Buf<32> local_28_b; u8 *const local_28 = (u8 *)local_28_b.w;   // two points in a row (tools/splitargcheck.py)
+  u8 *const local_18 = local_28 + 0x10;
   this_ = (u8 *)(local_28);
   lVar1 = (s64)(2);
   do {
