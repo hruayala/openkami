@@ -71,6 +71,13 @@ def _seam_sdl_headers(sdl3: Path) -> None:
                  encoding="utf-8", newline="\n")
 
 
+def lifetime_flag(clang: Path) -> list[str]:
+    """Writes of a destructor stay (tools/clangbuild.py): Render::~Render clears m_device, which is read later. Clang 22
+    does not know the flag; its optimizer keeps those writes anyway."""
+    r = subprocess.run([str(clang), "-fno-lifetime-dse", "-fsyntax-only", "-x", "c++", os.devnull], capture_output=True)
+    return ["-fno-lifetime-dse"] if r.returncode == 0 else []
+
+
 def base_flags(clang: Path) -> list[str]:
     bool_flags, _ = elf_check.bool_mode_flags(clang)
     return [
@@ -82,6 +89,7 @@ def base_flags(clang: Path) -> list[str]:
         "-fno-exceptions", "-Xclang", "-fcxx-exceptions",
         "-ffreestanding", "-nostdlibinc", "-nostdinc++",
         "-fno-builtin-strcpy",
+        *lifetime_flag(clang),
         "-ferror-limit=5", "-fno-color-diagnostics", "-Wno-everything",
         "-U_WIN32", "-U_WIN64", "-D__linux__=1", "-D__unix__=1", "-DOPENKAMI_MSABI_ELF=1",
         "-DSDLCALL=__attribute__((sysv_abi))",

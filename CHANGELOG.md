@@ -13,6 +13,10 @@ Changes that players, builders or contributors notice. The format follows
 - Some textures showed as coloured noise on graphics drivers that are strict about where a texture's data starts in
   memory.
 
+### Changed
+- For builders: clang 23 leaves out what a destructor writes last, which the game still reads while closing. The builds now pass
+  `-fno-lifetime-dse` where the compiler knows it. The published versions are not affected.
+
 ## 1.2.1 - 2026-12-29
 
 ### Fixed

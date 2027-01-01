@@ -70,8 +70,10 @@ def flags_for(name):
     # truth value; game memory holds 0/1): 0x1801462f0 0x180152ca0 0x180163400 0x1805fe4f0. No clang mode copies raw.
     # -fcheck-new: MSVC 19.00 (/Zc:throwingNew- default) tests the result of operator new for null before running the
     # constructor; clang assumes a throwing new never returns null (0x180151f00 stored a constructed null)
+    # -fno-lifetime-dse: what a destructor writes stays, as with MSVC; clang drops writes nobody reads before the end of
+    # the object, but the game reads some afterwards
     return out + ["-fms-compatibility-version=19.00", "-fms-extensions", "/clang:-ferror-limit=5", "/clang:-fno-builtin-strcpy",
-                  "/clang:-fcheck-new", "/clang:-fno-strict-bool",
+                  "/clang:-fcheck-new", "/clang:-fno-strict-bool", "/clang:-fno-lifetime-dse",
                   "/clang:-fno-color-diagnostics", "-Wno-everything"]
 
 
