@@ -147,7 +147,7 @@ extern "C" void FUN_1802531e0(s64 *param_1)
 LAB_18025327f:
   ((u64(*)(s64 *, int, int))ext::FUN_180238df0)((s64 *)(param_1), 1, 0x3c);
   ((u64(*)(s64))ext::FUN_180239420)((s64)((s64)param_1));
-  fVar4 = (float)(*(float *)((s64)param_1 + 0x1424) - *(float *)(param_1 + 0x210));
+  fVar4 = (float)(*(float *)((s64)param_1 + 0x1424) - F6RK(*(float *)(param_1 + 0x210)));   // F6 (enemy): 30 Hz timer
   *(float *)((s64)param_1 + 0x1424) = fVar4;
   if (fVar4 <= 0.0f) {
     ((u64(*)(s64 *, int, int))ext::FUN_180238df0)((s64 *)(param_1), 0, 0);
@@ -350,8 +350,8 @@ extern "C" void FUN_180254010(s64 *param_1)
   }
   xo_AL_00 = (char)(((u64(*)(s64))ext::FUN_180239420)((s64)((s64)param_1)));
   if (xo_AL_00 == '\0') {
-    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(*(float *)(param_1 + 0x210) * *(float *)(param_1 + 0x1c9)));
-    fVar5 = (float)(*(float *)(param_1 + 0x210) * 0.7f + *(float *)(param_1 + 0x1c9));
+    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(F6RK(*(float *)(param_1 + 0x210) * *(float *)(param_1 + 0x1c9))));
+    fVar5 = (float)(F6RPerFrame(*(float *)(param_1 + 0x210) * 0.7f) + *(float *)(param_1 + 0x1c9));
     *(float *)(param_1 + 0x1c9) = fVar5;
     if (0.0f <= fVar5) {
       *(u32 *)(param_1 + 0x1c9) = 0;
@@ -945,7 +945,7 @@ switchD_180256c2a_caseD_1:
         }
       }
     }
-    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(*(float *)(param_1 + 0x210) * *(float *)(param_1 + 0x1c9)));
+    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(F6RK(*(float *)(param_1 + 0x210) * *(float *)(param_1 + 0x1c9))));
   }
   iVar3 = (int)((**(code **)(*param_1 + 0x60))(param_1));
   if (iVar3 == 0x27e) {
@@ -1062,8 +1062,8 @@ extern "C" void FUN_180257770(s64 *param_1)
     ((u64(*)(s64, float))ext::FUN_18023a2e0)((s64)((s64)param_1), (float)(0.20943952f));
     ((u64(*)(s64))ext::FUN_180239420)((s64)((s64)param_1));
     fVar4 = (float)(*(float *)(param_1 + 0x252));
-    *(float *)(param_1 + 0x252) = fVar4 - *(float *)(param_1 + 0x210);
-    if (fVar4 - *(float *)(param_1 + 0x210) <= 0.0f) {
+    *(float *)(param_1 + 0x252) = fVar4 - F6RK(*(float *)(param_1 + 0x210));
+    if (fVar4 - F6RK(*(float *)(param_1 + 0x210)) <= 0.0f) {
       *(char *)((s64)param_1 + 0xe36) = *(char *)((s64)param_1 + 0xe36) + '\x01';
       ((u64(*)(s64))ext::FUN_1802da3d0)((s64)((s64)param_1));
       return;
@@ -1143,9 +1143,9 @@ extern "C" void FUN_1802579f0(s64 *param_1)
         *(u32 *)(param_1 + 0x211) = *(u32 *)(param_1 + 0x211) | 8;
       }
     }
-    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(*(float *)(param_1 + 0x1c9) * *(float *)(param_1 + 0x210)));
+    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(F6RK(*(float *)(param_1 + 0x1c9) * *(float *)(param_1 + 0x210))));
     *(float *)(param_1 + 0x1c9) =
-         *(float *)(param_1 + 0x1c9) - *(float *)(param_1 + 0x210) * 0.19999999f;
+         *(float *)(param_1 + 0x1c9) - F6RPerFrame(*(float *)(param_1 + 0x210) * 0.19999999f);
   default:
     goto switchD_180257a29_default;
   }
@@ -1226,6 +1226,7 @@ switchD_180257ceb_caseD_1:
     *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
   }
 switchD_180257ceb_default:
+  if (F6RTick30() || F6EstHasOneFrame(0x5d, 8))   // F6 (enemy): effect of every 30 Hz frame
   ((u64(*)(u32, int, s64, s64, u64, s64))ext::FUN_1801989f0)(0x5d, 8, (s64)(param_1), 0, (u64)(CONCAT44(in_stack_ffffffffffffff4c,0xffffffff)), 0xffffffffffffffff);
   ((u64(*)(s64))ext::FUN_1802da3d0)((s64)(param_1));
   return;
@@ -1271,8 +1272,8 @@ extern "C" void FUN_180257fb0(s64 *param_1)
   case 3:
     ((u64(*)(s64))ext::FUN_180239420)((s64)((s64)param_1));
     fVar2 = (float)(*(float *)(param_1 + 0x252));
-    *(float *)(param_1 + 0x252) = fVar2 - *(float *)(param_1 + 0x210);
-    if (0.0f < fVar2 - *(float *)(param_1 + 0x210)) {
+    *(float *)(param_1 + 0x252) = fVar2 - F6RK(*(float *)(param_1 + 0x210));
+    if (0.0f < fVar2 - F6RK(*(float *)(param_1 + 0x210))) {
       *(u32 *)(param_1 + 0x211) = *(u32 *)(param_1 + 0x211) | 1;
       if ((*(char *)((s64)param_1 + 0x10c1) == '\0') && ((*(u8 *)((*(u64*)ext::DAT_180b205c0) + 0x360) & 2) == 0)) {
         fVar2 = (float)(*(float *)(param_1 + 0x19));

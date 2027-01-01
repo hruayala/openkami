@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 #include "game/layout/em61.h"
 // Readable source of em61: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
@@ -199,7 +200,7 @@ extern "C" float FUN_1802b7ad0(s64 *param_1)
     else if (cVar2 != '\x03') {
       return (float)(xin_XMM0_Da);
     }
-    fVar7 = (float)(*(float *)((s64)param_1 + 0x115c) - 0.01f);
+    fVar7 = (float)(*(float *)((s64)param_1 + 0x115c) - F6RK(0.01f));   // F6 (enemy): fade * s
     fVar6 = (float)(0.02f);
     *(float *)((s64)param_1 + 0x115c) = fVar7;
     if (fVar7 <= 0.02f) {

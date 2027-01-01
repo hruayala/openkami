@@ -1086,8 +1086,8 @@ extern "C" void FUN_180252ec0(s64 *param_1)
     ((u64(*)(s64 *, int, int))ext::FUN_180238df0)((s64 *)(param_1), 1, 0x3c);
     ((u64(*)(s64))ext::FUN_180239420)((s64)((s64)param_1));
     fVar1 = (float)(*(float *)(param_1 + 0x252));
-    *(float *)(param_1 + 0x252) = fVar1 - *(float *)(param_1 + 0x210);
-    if (fVar1 - *(float *)(param_1 + 0x210) <= 0.0f) {
+    *(float *)(param_1 + 0x252) = fVar1 - F6RK(*(float *)(param_1 + 0x210));
+    if (fVar1 - F6RK(*(float *)(param_1 + 0x210)) <= 0.0f) {
       *(char *)((s64)param_1 + 0xe36) = *(char *)((s64)param_1 + 0xe36) + '\x01';
     }
     goto switchD_180252ef9_default;
@@ -1230,7 +1230,7 @@ extern "C" void FUN_180258290(s64 *param_1)
     break;
   }
   ((u64(*)(s64))ext::FUN_180239420)((s64)((s64)param_1));
-  ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(*(float *)(param_1 + 0x210) * *(float *)(param_1 + 0x1c3)));
+  ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(F6RK(*(float *)(param_1 + 0x210) * *(float *)(param_1 + 0x1c3))));
   if (*(float *)(param_1[0x15] + 4) + *(float *)((s64)param_1 + 0xe54) <=
       *(float *)(param_1 + 0x1ca)) {
     *(u32 *)((s64)param_1 + 0xe34) = 0x101;

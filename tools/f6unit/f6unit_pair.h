@@ -15,10 +15,14 @@
 
 namespace f6p {
 
+#ifndef F6P_OBJECT
+#define F6P_OBJECT 0x2000    // size of the object under test; a boss needs more
+#endif
+
 typedef void (*Update)(void *);
 
 struct World {
-    alignas(16) unsigned char obj[0x2000];     // the object under test
+    alignas(16) unsigned char obj[F6P_OBJECT]; // the object under test
     alignas(16) unsigned char other[0x2000];   // its target: the player, the owner
     alignas(16) unsigned char part[8][0x400];  // the models' parts (FUN_18020cfd0)
     alignas(16) float pos[4], otherPos[4];
@@ -421,8 +425,12 @@ extern "C" void FUN_1802da460(unsigned char *o, float d, float a)
     p[0] += d * std::sin(a);
     p[2] += d * std::cos(a);
 }
+#ifndef F6P_OWN_MOVE
 extern "C" void FUN_1802da3f0(unsigned char *o, const float *v) { f6p::vAdd(*(float **)(o + 0xa8), v); }
+#endif
+#ifndef F6P_OWN_RANDOM
 extern "C" float FUN_1801bd580() { return 0.5f; }
+#endif
 extern "C" float FUN_1801bd590() { return 0.25f; }
 extern "C" float FUN_18023ad90(void *) { return 1.0f; }
 extern "C" void *FUN_1802dbac0() { return f6p::g_w.other; }

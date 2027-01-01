@@ -2,6 +2,7 @@
 // match because of a wrong callee signature or a wrong operand width. Same conventions as src/main/auto:
 // address-named placeholders in namespace ext, called through casts that carry the real signature.
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 #include "game/GameFlags.h"
 
 namespace ext {
@@ -125,7 +126,7 @@ extern "C" void FUN_1802a6c10(s64 param_1, int param_2);  // lifted (src/main/li
 extern "C" int FUN_1802b6740(s64 param_1)
 {
   if (0.0f < *(float *)(param_1 + 0x1438)) {
-    *(float *)(param_1 + 0x1438) = *(float *)(param_1 + 0x1438) - *(float *)(param_1 + 0x1080);
+    *(float *)(param_1 + 0x1438) = *(float *)(param_1 + 0x1438) - F6RK(*(float *)(param_1 + 0x1080));   // F6 (enemy): 30 Hz wait timer
   }
   return *(float *)(param_1 + 0x1438) <= 0.0f;
 }

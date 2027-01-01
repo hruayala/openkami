@@ -1,4 +1,5 @@
 #include "auto/d2auto.h"
+#include "game/F6Rd.h"
 #include "game/layout/em51.h"
 // Readable source of em51: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
@@ -89,7 +90,7 @@ extern "C" float FUN_180291850(layout::em51 *self)
   float fVar2;
   float xo_XMM0_Da;
   d2cVec local_18;
-  ((u64(*)(u64, float, float, float, float))(*(void **)ext::DAT_180671350))((u64)(&local_18), (float)(0.03f), (float)(0.03f), (float)(0.03f), (float)(1.0f));
+  ((u64(*)(u64, float, float, float, float))(*(void **)ext::DAT_180671350))((u64)(&local_18), (float)(F6RK(0.03f)), (float)(F6RK(0.03f)), (float)(F6RK(0.03f)), (float)(1.0f));
   ((u64(*)(u64, u64))(*(void **)ext::DAT_180670e00))((u64)((d2cVec *)(((s64)self) + 0xc0)), (u64)(&local_18));
   if (1.1f < self->m_c0) {
     (*(u32 *)&self->m_c0) = 0x3f8ccccd;
