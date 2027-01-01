@@ -3,7 +3,7 @@
 Changes that players, builders or contributors notice. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers are in `config/version.txt`.
 
-## Unreleased
+## 1.2.2 - 2026-12-31
 
 ### Fixed
 - At 60 frames per second, Cherry Bombs exploded after half their time.
