@@ -29,8 +29,8 @@ extern "C" void FUN_180148ed0(layout::cOptionHelp *self)
   u8 *this_;
   u8 *pcVar6;
   u8 bVar7;
-  u32 uVar8;
-  u32 uVar9;
+  float uVar8;
+  float uVar9;
   u32 &local_88 = *(u32 *)((u8 *)d2fr_88_b.w);
   u32 &local_84 = *(u32 *)((u8 *)d2fr_88_b.w + 4);
   s64 &local_80 = *(s64 *)((u8 *)d2fr_88_b.w + 8);
@@ -62,14 +62,14 @@ extern "C" void FUN_180148ed0(layout::cOptionHelp *self)
   this_ = (u8 *)(((u64(*)())(*(void **)ext::DAT_180671130))());
   bVar5 = (bool)(((bool(*)(u64))(*(void **)ext::DAT_180671138))((u64)(this_)));
   if ((bVar5) || ((*(u8*)ext::DAT_180b6ac5c) != '\0')) {
-    uVar8 = (u32)(0);
-    uVar9 = (u32)(0x3f800000);
+    uVar8 = 0.0f;
+    uVar9 = 1.0f;
   }
   else {
-    uVar9 = (u32)(0x3f600000);
-    uVar8 = (u32)(0x3e000000);
+    uVar9 = 0.875f;
+    uVar8 = 0.125f;
   }
-  ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e2290)((s64)((s64)local_78), (u64)(*(u64 *)(((s64)self) + 0xb0 + (u64)bVar7 * 0x30)), (float)(256.0f), (float)(224.0f), (float)(fVar2), (float)(fVar3), (u32)(uVar8), 0, (u32)(uVar9), 0x3f800000, 0x80808080);
+  ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e2290)((s64)((s64)local_78), (u64)(*(u64 *)(((s64)self) + 0xb0 + (u64)bVar7 * 0x30)), (float)(256.0f), (float)(224.0f), (float)(fVar2), (float)(fVar3), uVar8, 0.0f, uVar9, 1.0f, 0x80808080);
   local_88 = (u32)((*(u32*)ext::DAT_180b6ac48));
   pcVar6 = (u8 *)(((u64(*)())ext::FUN_180182ce0)());
   local_80 = (s64)(((s64)self) + 0x18);

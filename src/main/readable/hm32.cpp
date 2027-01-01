@@ -16,7 +16,7 @@ extern "C" void FUN_180325ad0(layout::hm32 *self)
   // passes self (the original's rcx; Ghidra dropped it; L2 clang difftest, tools/dropargcheck.py)
   ((u64(*)(u64))ext::FUN_1803062d0)((u64)self);
   (**(code **)(self->m_00 + 0xd8))(((s64 *)self),6);
-  ((u64(*)(s64, int, u32, float, u32, u16))ext::FUN_18030f230)((s64)(((s64 *)self)), 0x80, 5, 1.0f, 0, 0);
+  ((u64(*)(s64, int, u32, float, float, u16))ext::FUN_18030f230)((s64)(((s64 *)self)), 0x80, 5, 1.0f, 0.0f, 0);
   return;
 }
 

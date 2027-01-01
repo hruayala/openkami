@@ -19995,10 +19995,10 @@ extern "C" void FUN_18044ba70(s64 param_1)
 
 namespace ext { void FUN_18044c090(); }
 // FUNCTION: MAIN 0x18044c1c0
-extern "C" void FUN_18044c1c0(s64 param_1, u32 param_2, u64 param_3)
+extern "C" void FUN_18044c1c0(s64 param_1, u32 param_2, float param_3)
 {
   *(u32 *)(param_1 + 0xa9c) = param_2;
-  ((u64(*)(s64, u32, u64))ext::FUN_18044c090)(param_1, param_2, param_3);
+  ((u64(*)(s64, u32, float))ext::FUN_18044c090)(param_1, param_2, param_3);
   return;
 }
 
@@ -20762,9 +20762,9 @@ extern "C" void FUN_180452e10(s64 param_1)
 
 namespace ext { void FUN_18000d144(); void FUN_18000dc58(); }
 // FUNCTION: MAIN 0x180452e30
-extern "C" void FUN_180452e30(s64 param_1, u64 param_2)
+extern "C" void FUN_180452e30(s64 param_1, float param_2)
 {
-  ((u64(*)(u64, u64))ext::FUN_18000d144)((u64)(*(u64 *)(param_1 + 8)), param_2);
+  ((u64(*)(u64, float))ext::FUN_18000d144)((u64)(*(u64 *)(param_1 + 8)), param_2);
   ((u64(*)(s64))ext::FUN_18000dc58)((s64)(*(u64 *)(param_1 + 8)));
   return;
 }

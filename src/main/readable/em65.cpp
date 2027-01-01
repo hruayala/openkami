@@ -89,7 +89,7 @@ extern "C" float FUN_1802c05e0(s64 param_1)
   }
   iVar4 = (int)(2);
 LAB_1802c064d:
-  ((u64(*)(s64, u32, int, int, u32))ext::FUN_1803de5b0)((s64)(xo_RAX), 0, (int)(iVar3), (int)(iVar4), (u32)(*(u32 *)(param_1 + 0x171c)));
+  ((u64(*)(s64, u32, int, int, float))ext::FUN_1803de5b0)((s64)(xo_RAX), 0, (int)(iVar3), (int)(iVar4), *(float *)(param_1 + 0x171c));
   fVar5 = (float)(((float(*)())ext::FUN_1801bd590)());
   fVar5 = (float)(fVar5 * 0.02f + (*(float*)ext::DAT_18079ffc0) + *(float *)(param_1 + 0x171c));
   *(float *)(param_1 + 0x171c) = fVar5;
@@ -140,7 +140,7 @@ extern "C" float FUN_1802c06d0(s64 param_1)
   }
   iVar4 = (int)(2);
 LAB_1802c072f:
-  ((u64(*)(s64, u32, int, int, u32))ext::FUN_1803de5b0)((s64)(xo_RAX), 0, (int)(iVar3), (int)(iVar4), (u32)(*(u32 *)(param_1 + 0x1084)));
+  ((u64(*)(s64, u32, int, int, float))ext::FUN_1803de5b0)((s64)(xo_RAX), 0, (int)(iVar3), (int)(iVar4), *(float *)(param_1 + 0x1084));
   fVar5 = (float)(((float(*)())ext::FUN_1801bd590)());
   fVar5 = (float)(fVar5 * 0.02f + (*(float*)ext::DAT_18079ffc4) + *(float *)(param_1 + 0x1084));
   *(float *)(param_1 + 0x1084) = fVar5;

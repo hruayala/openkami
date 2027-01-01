@@ -1597,7 +1597,7 @@ extern "C" void FUN_180457060(s64 param_1)
     }
     iVar1 = (int)((((u32 *)ext::DAT_1806b351c))[uVar5 * 3]);
     if ((iVar1 != 5) && (*(char *)(param_1 + 0x491) != '\0')) {
-      ((u64(*)(s64, u32, u16, u32, u32, u32, int, int, u32, u64))ext::FUN_1803dae00)((s64)((s64)(*(u8 **)ext::DAT_1807a8b30)), 0x80808080, 0x21, 0x3f800000, 0x3f800000, 0x3f800000, 7, -1, 0x477fff00, (u64)(CONCAT44((*(u32*)ext::DAT_1807a8bd8),(*(u32*)ext::DAT_180af757c))));
+      ((u64(*)(s64, u32, u16, float, u32, u32, int, int, u32, u64))ext::FUN_1803dae00)((s64)((s64)(*(u8 **)ext::DAT_1807a8b30)), 0x80808080, 0x21, 1.0f, 0x3f800000, 0x3f800000, 7, -1, 0x477fff00, (u64)(CONCAT44((*(u32*)ext::DAT_1807a8bd8),(*(u32*)ext::DAT_180af757c))));
       ((u64(*)(s64, int))ext::FUN_1803dbe40)((s64)((s64)(*(u8 **)ext::DAT_1807a8b30)), 7);
       ((u64(*)(s64, int))ext::FUN_1803dbe00)((s64)((s64)(*(u8 **)ext::DAT_1807a8b30)), 10);
       puVar2 = (u8 *)((*(u8 **)ext::DAT_1807a8b30));

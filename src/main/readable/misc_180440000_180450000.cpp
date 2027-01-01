@@ -143,7 +143,7 @@ extern "C" void FUN_180440580(s64 param_1)
   local_7c = (u32)(0x3f4ccccd);
   local_80 = (u32)(0x3f4ccccd);
   local_84 = (u32)(0x3f4ccccd);
-  ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e21e0)((s64)((s64)local_a8), (u64)(uVar1), (float)(*(float *)(param_1 + 0xac)), (float)(-1.0f), (float)(514.0f), (float)(480.0f), 0, 0, 0x40c00000, 0x40a00000, 0x80808080);
+  ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e21e0)((s64)((s64)local_a8), (u64)(uVar1), (float)(*(float *)(param_1 + 0xac)), (float)(-1.0f), (float)(514.0f), (float)(480.0f), 0.0f, 0.0f, 6.0f, 5.0f, 0x80808080);
   return;
 }
 
@@ -659,7 +659,7 @@ extern "C" void FUN_1804432e0(s64 param_1)
   local_6c = (u32)(0x3f4ccccd);
   local_70 = (u32)(0x3f4ccccd);
   local_74 = (u32)(0x3f4ccccd);
-  ((u64(*)(s64, u64, float, float, float, float, u32, u32, u32, u32, u32))ext::FUN_1803e21e0)((s64)((s64)local_98), (u64)(uVar1), (float)(*(float *)(param_1 + 0xac)), (float)(-1.0f), (float)(514.0f), (float)(480.0f), 0, 0, 0x40c00000, 0x40a00000, 0x80808080);
+  ((u64(*)(s64, u64, float, float, float, float, float, float, float, float, u32))ext::FUN_1803e21e0)((s64)((s64)local_98), (u64)(uVar1), (float)(*(float *)(param_1 + 0xac)), (float)(-1.0f), (float)(514.0f), (float)(480.0f), 0.0f, 0.0f, 6.0f, 5.0f, 0x80808080);
   return;
 }
 
@@ -1269,7 +1269,7 @@ namespace ext { void FUN_180449b00(); }
 // FUNCTION: MAIN 0x180449ec0
 extern "C" void FUN_180449ec0(s64 param_1, int param_2, int param_3)
 {
-  ((u64(*)(s64, int, int, float, u32, float))ext::FUN_180449b00)((s64)(param_1), (int)(param_2), (int)(param_3), (float)(0.0f), 0x41700000, (float)(-1.0f));
+  ((u64(*)(s64, int, int, float, float, float))ext::FUN_180449b00)((s64)(param_1), (int)(param_2), (int)(param_3), (float)(0.0f), 15.0f, (float)(-1.0f));
   return;
 }
 

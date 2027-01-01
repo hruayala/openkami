@@ -167,7 +167,7 @@ extern "C" void FUN_1801e6d20(s64 param_1)
     ((u64(*)(s64, s64, u64, int, float, float, u16))ext::FUN_1804ba080)((s64)(param_1), (s64)((s64)puVar2 +
                           *(s64 *)((u64)puVar2[*puVar2] + 0x58 + (s64)puVar2)), (u64)(*(s64 *)((u64)puVar2[*puVar2] + 0xd8 + (s64)puVar2) +
                   (s64)puVar2), 2, (float)(1.0f), (float)(0.0f), 0);
-    ((u64(*)(s64, float, float, float, u32, char))ext::FUN_180202c40)((s64)(param_1), (float)(4.0f), (float)(2.0f), (float)(-1.0f), 0x40600000, '\x01');
+    ((u64(*)(s64, float, float, float, float, char))ext::FUN_180202c40)((s64)(param_1), (float)(4.0f), (float)(2.0f), (float)(-1.0f), 3.5f, '\x01');
     *(char *)(param_1 + 0xe36) = *(char *)(param_1 + 0xe36) + '\x01';
   case 1:
     uVar3 = (u8)(((bool(*)(s64))ext::FUN_180202dc0)((s64)(param_1)));
