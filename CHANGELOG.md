@@ -3,6 +3,17 @@
 Changes that players, builders or contributors notice. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Version numbers are in `config/version.txt`.
 
+## 1.2.3 - 2027-01-02
+
+### Fixed
+- At 60 frames per second, the vine brush could hang the wolf at a blossom for ever: about every second pull did not count the
+  rounds of the wolf's animation. The animation at the start of the pull was also missing then, and a slow start of a pull could count as
+  being stuck. Two other moves of the wolf and one object counted in the same way.
+- At 60 frames per second, the wheel demons (Fire Eye, Ice Mouth, Earth Nose, Thunder Ear) circled, turned, sped up and were thrown
+  back twice as fast as they should, and were stunned for half the time. They now move as at 30.
+- At 60 frames per second, dropped items appeared and grew twice as fast, and some flew to the wolf in half the time. How long they stay
+  was right and is unchanged.
+
 ## 1.2.2 - 2026-12-31
 
 ### Fixed
