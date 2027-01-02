@@ -9206,6 +9206,7 @@ L_18029eeed:;
   M8((rdi + 0x1136)) = (u8)((u8)0x0u);
   goto L_18029ef59;
 L_18029ef48:;
+  if (!F6LTick30()) goto L_18029ef59;   // F6 (enemy): an effect every third 30 Hz frame
   rax = (rax & ~0xffull) | (u8)((u8)rax + 1);
   M8((rdi + 0x1136)) = (u8)((u8)rax);
   goto L_18029ef59;

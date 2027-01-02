@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/em56.h"
+#include "game/F6Rd.h"
 // Readable source of em56: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -16,7 +17,7 @@ extern "C" float FUN_18029d3b0(layout::em56 *self)
   xin_XMM0_Da = (float)(0);
   cVar1 = (char)((*(char *)&self->m_13cc));
   if (cVar1 == '\0') {
-    fVar3 = (float)(self->m_15c0 - self->m_1080);
+    fVar3 = (float)(self->m_15c0 - F6RK(self->m_1080));
     self->m_15c0 = fVar3;
     if (fVar3 <= 0.0f) {
       self->m_13cc = 3;
@@ -37,7 +38,7 @@ extern "C" float FUN_18029d3b0(layout::em56 *self)
     xin_XMM0_Da = (float)(self->m_e50 + 70.0f + 10.0f);
     fVar3 = (float)(*(float *)(self->m_a8 + 4));
     if (fVar3 < xin_XMM0_Da) {
-      *(float *)(self->m_a8 + 4) = fVar3 + self->m_1080;
+      *(float *)(self->m_a8 + 4) = fVar3 + F6RK(self->m_1080);
       return (float)(xin_XMM0_Da);
     }
   }
@@ -47,7 +48,7 @@ extern "C" float FUN_18029d3b0(layout::em56 *self)
         fVar2 = (float)(self->m_e50 + 20.0f);
         fVar3 = (float)(*(float *)(self->m_a8 + 4));
         if (fVar2 < fVar3) {
-          fVar2 = (float)(self->m_1080 + self->m_1080);
+          fVar2 = (float)(F6RK(self->m_1080) + F6RK(self->m_1080));
           *(float *)(self->m_a8 + 4) = fVar3 - fVar2;
           return (float)(fVar2);
         }
@@ -57,7 +58,7 @@ extern "C" float FUN_18029d3b0(layout::em56 *self)
       }
       if (cVar1 == '\x04') {
         xin_XMM0_Da = (float)(0.0f);
-        fVar3 = (float)(self->m_15c0 - self->m_1080);
+        fVar3 = (float)(self->m_15c0 - F6RK(self->m_1080));
         self->m_15c0 = fVar3;
         if (fVar3 <= 0.0f) {
           (*(u32 *)&self->m_15c0) = 0x43160000;
@@ -69,7 +70,7 @@ extern "C" float FUN_18029d3b0(layout::em56 *self)
     xin_XMM0_Da = (float)((self->m_e50 + 70.0f) - 10.0f);
     fVar3 = (float)(*(float *)(self->m_a8 + 4));
     if (xin_XMM0_Da < fVar3) {
-      *(float *)(self->m_a8 + 4) = fVar3 - self->m_1080;
+      *(float *)(self->m_a8 + 4) = fVar3 - F6RK(self->m_1080);
       return (float)(xin_XMM0_Da);
     }
   }

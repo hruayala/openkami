@@ -99,3 +99,30 @@ static inline float F6RPerFrame(float c) { return F6RStep() == 1.0f ? c : c * (f
 #else
 static inline float F6RPerFrame(float c) { return c; }
 #endif
+
+// F6: 30 Hz frames that end in this tick (1 at 30 Hz; 0, then 1 at 60)
+#if defined(OPENKAMI_F6) || defined(__clang__)
+static inline int F6RN30End() { return F6RStep() == 1.0f ? 1 : (int)F6CN30End(); }
+#else
+static inline int F6RN30End() { return 1; }
+#endif
+
+// F6: 1 when a report of the animation's end counts (`if (ended) --n`): a looping animation reports it once per round at
+// any rate, a held one in every tick, which here counts once per 30 Hz frame (F6LAnimEndN of F6Lift.h)
+#if defined(OPENKAMI_F6) || defined(__clang__)
+static inline int F6RAnimEnded(unsigned long long obj)
+{
+  const unsigned char *anim = *(const unsigned char *const *)(obj + 0xf38);
+  return F6RTick30() || (anim && (anim[7] & 1)) ? 1 : 0;
+}
+#else
+static inline int F6RAnimEnded(unsigned long long) { return 1; }
+#endif
+
+// F6: the phase for `x += sin(phase) * a; phase += step` (step per 30 Hz frame): half the missing part of a frame back, so
+// that the ticks of a frame add up to what the frame adds
+#if defined(OPENKAMI_F6) || defined(__clang__)
+static inline float F6RBobPhase(float phase, float step) { float s = F6RStep(); return s == 1.0f ? phase : phase - step * (1.0f - s) * 0.5f; }
+#else
+static inline float F6RBobPhase(float phase, float) { return phase; }
+#endif
