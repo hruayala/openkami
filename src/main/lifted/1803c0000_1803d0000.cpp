@@ -3433,7 +3433,7 @@ L_1803c62ea:;
   { u64 v_ = LIFT_CALL(ext::FUN_180496260, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   goto L_1803c6444;
 L_1803c6321:;
-  xmm0 = _mm_load_ss(MF((u64)ext::DAT_180675a7c));
+  xmm0 = F6K(_mm_load_ss(MF((u64)ext::DAT_180675a7c)));   // F6: +0x10d0 is the way of one tick
   { int c_ = lift_fcmp(_mm_cvtss_f32(xmm0), _mm_cvtss_f32(_mm_load_ss(MF((rdi + 0x10d0))))); zf = c_ >= 2; cf = (u8)(c_ & 1); }
   _mm_storeu_ps(MF((rsp + 0x80)), xmm6);
   _mm_storeu_ps(MF((rsp + 0x70)), xmm7);
@@ -3521,9 +3521,9 @@ L_1803c64cb:;
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1803c64f4;
   rcx = (u32)(M16((rdi + 0xe3c)));
-  rax = (u32)((rcx - F6LN30End()));
+  rax = (u32)((rcx - F6LAnimEndN(rdi)));
   M16((rdi + 0xe3c)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30End() != 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LAnimEndN(rdi) != 0; }   // F6: counts the animation's ends
   if (!zf) goto L_1803c64f4;
   M8((rdi + 0xe36)) = (u8)((u8)0x2u);
 L_1803c64f4:;
@@ -3574,7 +3574,7 @@ L_1803c64f4:;
   LIFT_RET
 L_1803c6617:;
   rbx = (u32)((u32)rbx ^ (u32)rbx);
-  { u32 a_ = M32((rdi + 0x11f0)), b_ = (u32)rbx; u32 r_ = (u32)(a_ - b_); zf = r_ == 0 && F6LN30() != 0; }
+  { u32 a_ = M32((rdi + 0x11f0)), b_ = (u32)rbx; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }   // F6: +0x11f0 counts ticks, so the start is always seen
   if (!zf) goto L_1803c6683;
   rdx = M64((rdi + 0xe80));
   r9 = (u32)((rbx + 0x5));
@@ -3600,7 +3600,7 @@ L_1803c6617:;
 L_1803c6683:;
   rax = (u32)(M32((rdi + 0x11f0)));
   M32((rdi + 0xe54)) = (u32)((u32)rbx);
-  { u32 a_ = (u32)rax, b_ = (u32)0xau; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; }
+  zf = (u32)rax >= F6LTicks(0xau);   // F6: 10 30 Hz frames
   if (!zf) goto L_1803c66c7;
   rax = (u32)((u32)0x2u);
   M32((rdi + 0x11f0)) = (u32)((u32)rbx);
@@ -3613,7 +3613,7 @@ L_1803c6683:;
   rbx = M64(rsp); rsp += 8;
   LIFT_RET
 L_1803c66c7:;
-  rax = (u32)((u32)rax + F6LN30End());
+  rax = (u32)((u32)rax + 1);
   M32((rdi + 0x11f0)) = (u32)((u32)rax);
   rsp = rsp + (u64)0x98ull;
   rdi = M64(rsp); rsp += 8;
@@ -6476,9 +6476,9 @@ L_1803ca78c:;
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1803ca800;
   rcx = (u32)(M16((rsi + 0xe3c)));
-  rax = (u32)((rcx - F6LN30End()));
+  rax = (u32)((rcx - F6LAnimEndN(rsi)));
   M16((rsi + 0xe3c)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30End() != 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LAnimEndN(rsi) != 0; }   // F6: counts the animation's ends
   if (!zf) goto L_1803ca800;
   rax = (u32)(M32((rsi + 0x11c8)));
   { u64 a_ = rax, b_ = rbx; u64 r_ = (u64)(a_ & b_); zf = r_ == 0; rax = r_; }
