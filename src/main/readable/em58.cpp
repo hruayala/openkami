@@ -1,5 +1,6 @@
 #include "auto/d2auto.h"
 #include "game/layout/em58.h"
+#include "game/F6Rd.h"
 // Readable source of em58: translated from the original's code (Ghidra C, tools/d2auto.py), each function
 // accepted by tools/readable_accept.py against the original (config/readable_proven.txt).
 
@@ -96,8 +97,8 @@ extern "C" void FUN_1802a7150(s64 *param_1)
     if (xo_AL != '\0') {
       *(char *)((s64)param_1 + 0xe36) = *(char *)((s64)param_1 + 0xe36) + '\x01';
     }
-    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(*(float *)(param_1 + 0x1c9)));
-    fVar4 = (float)(*(float *)(param_1 + 0x210) * 1.5f + *(float *)(param_1 + 0x1c9));
+    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(F6RK(*(float *)(param_1 + 0x1c9))));
+    fVar4 = (float)(F6RPerFrame(*(float *)(param_1 + 0x210) * 1.5f) + *(float *)(param_1 + 0x1c9));
     *(float *)(param_1 + 0x1c9) = fVar4;
     if (0.0f <= fVar4) {
       *(u32 *)(param_1 + 0x1c9) = 0;
@@ -115,8 +116,8 @@ extern "C" void FUN_1802a7150(s64 *param_1)
     if ((xo_AL_00 != '\0') && (*(char *)((s64)param_1 + 0xe37) == '\x01')) {
       *(u8 *)((s64)param_1 + 0xe36) = 4;
     }
-    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(*(float *)(param_1 + 0x1c9)));
-    fVar4 = (float)(*(float *)(param_1 + 0x210) * 1.5f + *(float *)(param_1 + 0x1c9));
+    ((u64(*)(s64, float))ext::FUN_1802da410)((s64)((s64)param_1), (float)(F6RK(*(float *)(param_1 + 0x1c9))));
+    fVar4 = (float)(F6RPerFrame(*(float *)(param_1 + 0x210) * 1.5f) + *(float *)(param_1 + 0x1c9));
     *(float *)(param_1 + 0x1c9) = fVar4;
     if (0.0f <= fVar4) {
       *(u32 *)(param_1 + 0x1c9) = 0;

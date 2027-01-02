@@ -911,7 +911,7 @@ extern "C" float FUN_180497c70(s64 param_1)
   float fVar2;
   xin_XMM0_Da = (float)(0);
   if (((*(u32*)ext::DAT_180b6b2ac) >> 0x1d & 1) == 0) {
-    fVar2 = (float)(*(float *)(param_1 + 0x11e0) + *(float *)(param_1 + 0x11dc));
+    fVar2 = (float)(*(float *)(param_1 + 0x11e0) + F6RK(*(float *)(param_1 + 0x11dc)));
     *(float *)(param_1 + 0x11e0) = fVar2;
     xin_XMM0_Da = (float)(0.0f);
     if ((0.0f <= fVar2) && (xin_XMM0_Da = 1.0f, fVar2 <= 1.0f)) {
@@ -948,7 +948,7 @@ extern "C" float FUN_180497d60(s64 param_1)
     else {
       fVar1 = (float)(0.1f);
     }
-    fVar1 = (float)(fVar1 + *(float *)(param_1 + 0x11d4));
+    fVar1 = (float)(F6RK(fVar1) + *(float *)(param_1 + 0x11d4));
     *(float *)(param_1 + 0x11d4) = fVar1;
     xin_XMM0_Da = (float)(0.7f);
     if ((0.7f <= fVar1) && (xin_XMM0_Da = 1.0f, fVar1 <= 1.0f)) {
@@ -1065,10 +1065,10 @@ extern "C" void FUN_1804984e0(s64 *param_1)
       ((u64(*)(s64, char))ext::FUN_1803ee060)((s64)((s64)(param_1 + 0x20e)), '\0');
     }
     ((u64(*)(s64))ext::FUN_180498000)((s64)((s64)param_1));
-    if ((char)param_1[0x237] != '\0') {
+    if ((char)param_1[0x237] != '\0' && F6RTick30()) {   // F6: counted on 30 Hz instants
       *(char *)(param_1 + 0x237) = (char)param_1[0x237] + -1;
     }
-    if (*(char *)((s64)param_1 + 0x11b5) != '\0') {
+    if (*(char *)((s64)param_1 + 0x11b5) != '\0' && F6RTick30()) {
       *(char *)((s64)param_1 + 0x11b5) = *(char *)((s64)param_1 + 0x11b5) + -1;
     }
   }
@@ -1289,14 +1289,18 @@ extern "C" float FUN_180499410(s64 param_1)
     return (float)(xin_XO_XMM0_Da);
   }
   ((u64(*)(s64, float))ext::FUN_18020e920)((s64)(param_1), (float)(0.4f));
+  // F6: the item flies to the player in 30 frames, each time by the n-th part of the way that is left. A tick of 1/60 s
+  // takes half of it; the second one of a frame divides by what is left then (as in FUN_180498640).
+  const float s = F6RStep();
+  const float left = s == 1.0f ? 0.0f : (F6RN30() ? 0.0f : 0.5f);
   pfVar2 = (float *)(*(float **)(param_1 + 0xa8));
   pfVar3 = (float *)(*(float **)(lVar4 + 0xa8));
-  *pfVar2 = (*pfVar3 - *pfVar2) / (float)(int)*(short *)(param_1 + 0xe3c) + *pfVar2;
+  *pfVar2 = (*pfVar3 - *pfVar2) * s / ((float)(int)*(short *)(param_1 + 0xe3c) - left) + *pfVar2;
   lVar4 = (s64)(*(s64 *)(param_1 + 0xa8));
-  fVar5 = (float)((float)(int)*(short *)(param_1 + 0xe3c));
-  *(float *)(lVar4 + 8) = (pfVar3[2] - *(float *)(lVar4 + 8)) / fVar5 + *(float *)(lVar4 + 8);
+  fVar5 = (float)((float)(int)*(short *)(param_1 + 0xe3c) - left);
+  *(float *)(lVar4 + 8) = (pfVar3[2] - *(float *)(lVar4 + 8)) * s / fVar5 + *(float *)(lVar4 + 8);
   psVar1 = (short *)((short *)(param_1 + 0xe3c));
-  *psVar1 = *psVar1 + -1;
+  *psVar1 = *psVar1 - (short)F6RN30End();
   if (*psVar1 < 0) {
     xo_XMM0_Da_00 = (float)(((float(*)(s64 *))ext::FUN_180499950)((s64 *)((s64 *)param_1)));
     fVar5 = (float)(xo_XMM0_Da_00);

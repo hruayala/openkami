@@ -8237,8 +8237,10 @@ extern "C" __declspec(safebuffers) void FUN_18049de70_lbody(LiftRegs *io_, const
   { u8 a_ = (u8)rcx, b_ = (u8)rcx; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_18049de95;
   rax = (u32)((u8)rcx);
-  rcx = (rcx & ~0xffull) | (u8)((u8)rcx - 1);
-  M8((rbx + 0xb)) = (u8)((u8)rcx);
+  if (F6LTick30()) {   // F6: 30-frame retry cooldown counts 30 Hz frames, as in FUN_18049e090
+    rcx = (rcx & ~0xffull) | (u8)((u8)rcx - 1);
+    M8((rbx + 0xb)) = (u8)((u8)rcx);
+  }
   { u32 a_ = (u32)rax, b_ = (u32)rax; u32 r_ = (u32)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_18049de95;
 L_18049de8d:;

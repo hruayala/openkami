@@ -1293,6 +1293,7 @@ L_1802a45a6:;
   if (!zf) goto L_1802a4537;
   rcx = (rsp + 0x80);
   { u64 v_ = LIFT_CALL(M64((u64)ext::DAT_180671378), 0x20, 16); rax = v_; xmm0 = lr_.ret; }
+  if (!F6LTick30()) goto L_1802a4734;   // F6 (enemy): what happens at a frame of the animation happens once
   rcx = (u32)((u32)_mm_cvttss_si32(_mm_load_ss(MF((rbx + 0xf48)))));
   { u32 a_ = (u32)rcx, b_ = (u32)0x1u; u32 r_ = (u32)(a_ - b_); zf = r_ == 0; rcx = (u32)(r_); }
   if (zf) goto L_1802a4655;
@@ -2854,6 +2855,7 @@ L_1802a807e:;
   { u64 v_ = LIFT_CALL(ext::FUN_1804ba080, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   xmm1 = _mm_load_ss(MF((u64)ext::DAT_18067e504));
   rcx = rdi;
+  xmm1 = _mm_div_ss(xmm1, F6LS());   // F6 (enemy): a whole turn at once; the callee takes the tick's part of it
   { u64 v_ = LIFT_CALL(ext::FUN_18023a2e0, 0x20, 16); rax = v_; xmm0 = lr_.ret; }
   M8((rdi + 0xe36)) = (u8)(M8((rdi + 0xe36)) + 1);
 L_1802a80d5:;
