@@ -9151,9 +9151,9 @@ L_1803bc49f:;
   { u8 a_ = (u8)rax, b_ = (u8)rax; u8 r_ = (u8)(a_ & b_); zf = r_ == 0; }
   if (zf) goto L_1803bc4d0;
   rcx = (u32)(M16((rbx + 0xe3c)));
-  rax = (u32)((rcx - F6LN30End()));
+  rax = (u32)((rcx - F6LAnimEndN(rbx)));
   M16((rbx + 0xe3c)) = (u16)((u16)rax);
-  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LN30End() != 0; }
+  { u16 a_ = (u16)rcx, b_ = (u16)rcx; u16 r_ = (u16)(a_ & b_); zf = r_ == 0 && F6LAnimEndN(rbx) != 0; }   // F6: counts the animation's ends
   if (!zf) goto L_1803bc4d0;
   M8((rbx + 0xe36)) = (u8)((u8)0x4u);
 L_1803bc4d0:;

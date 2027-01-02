@@ -130,6 +130,22 @@ static __forceinline __m128 F6LAnimEndK(u64 obj, __m128 v)
     return anim && (anim[7] & 1) ? v : F6K(v);
 }
 
+// a count per report of the animation's end (`if (ended && n-- == 0)`): a looping animation reports it in one tick per
+// round, so every report counts; a held one reports it in every tick, so the 30 Hz frames count. F6LN30End alone would
+// never count the rounds of an animation that always ends on the other tick.
+static __forceinline u32 F6LAnimEndN(u64 obj)
+{
+    const u8 *anim = *(const u8 *const *)(obj + 0xf38);
+    return anim && (anim[7] & 1) ? 1u : F6LN30End();
+}
+
+// the ticks that n 30 Hz frames take, for a counter that counts every tick from 0
+static __forceinline u32 F6LTicks(u32 n)
+{
+    float s = F6LStep();
+    return s == 1.0f ? n : (u32)((float)n / s + 0.5f);
+}
+
 // `x += (t - x) / (n + 1); if (n) n -= 1` per 30 Hz frame: the target is reached when the last frame ends. `d` holds
 // the original divisor n + 1 as a whole number; 60 Hz uses the 30 Hz frames left at this tick, over s. Count n down with F6LN30End.
 static __forceinline __m128 F6LTween(__m128 d, s16 n)
